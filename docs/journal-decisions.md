@@ -69,6 +69,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-62 | Tests de parcours : naviguer, finir soi-même, et voir où l'on décroche | Validé |
 | DEC-63 | Correctif v2 d'un parcours : l'IA corrige le code, pas une image | Validé |
 | DEC-64 | Liens créés directement par le studio, pari facultatif (jusqu'à la révélation) | Validé |
+| DEC-65 | MCP pour travailler depuis le projet : fichiers et serveur local, voir, corriger, écrire, partager | Validé |
 
 ---
 
@@ -587,6 +588,30 @@ Les écrans corrigés sont signalés « à vérifier avant de parier », comme l
 **Vérifié en vrai.** Une analyse lancée sans aucune intervention a donné 2 tests figés, avec leurs liens ouverts et le panel IA lancé (12 parcours simulés chacun). Un pari posé ensuite a été accepté, puis un second refusé. La révélation d'un test sans pari est restée lisible.
 
 Le pari reste disponible pour qui veut mesurer sa lucidité, par exemple en soutenance (jury contre designer), mais il n'est plus sur le chemin du lien.
+
+## DEC-65 — Un MCP taillé pour travailler depuis le projet lui-même
+
+**Demande.** Jules ne veut pas d'une app « agentique » de plus : l'agent, c'est Claude Code ouvert sur le projet à tester. Le MCP doit donc tout lui permettre.
+
+**Décision.**
+- **Le projet local comme source.** `studio_generate` accepte le type « fichiers » : l'agent envoie les fichiers du projet (écrans, composants, styles, layout, package.json), et le studio les lit comme un dépôt GitHub (routes repérées, imports suivis sur deux niveaux, styles partagés). Ça marche aussi pour un projet privé, et pour une application monopage sans routes par fichiers (pages, vues, écrans, composant racine). Le type « url » accepte le serveur de dev de l'ordinateur (`localhost`), le rendu réel étant le plus fidèle.
+- **Voir avant de partager.** `get_screen` renvoie l'image de l'écran recréé (ce que verront les participants), son HTML et ses éléments cliquables avec leur destination. L'agent, qui a le vrai code sous les yeux, compare.
+- **Corriger.** `update_screen` remplace un écran (le HTML est nettoyé et le rendu refait). `link_element` relie un élément désigné par son texte visible ; s'il ne trouve rien, il liste les éléments cliquables de l'écran et rappelle qu'un simple texte se rend cliquable avec `update_screen`.
+- **Écrire ses tests et partager.** `add_test`, `update_test`, `share_test` (qui renvoie le lien, et le même lien si on le redemande). `studio_list` liste les analyses ; `list_tests` donne le type de test et le lien participant ; `get_results` détaille le parcours (entonnoir, arrêts, chemins, gestes sans effet).
+- **Un prompt guidé, « tester_mon_projet ».** Il déroule la marche à suivre : repérer les parcours à risque, générer sans partager, regarder et corriger chaque écran, relire les missions, partager, rendre un tableau des liens. Il rappelle que le pari reste au designer.
+
+**Règle de modification.** Un prototype se corrige tant que personne n'a commencé ses tests et qu'aucun pari n'y est scellé, même si son lien est déjà ouvert : un lien encore vierge peut changer sans fausser une seule réponse. Dès le premier participant, tout est figé.
+
+**Sécurité.** Le serveur local (`localhost`, `127.x`, `::1`) n'est accepté que par le MCP, protégé par son jeton. Le reste du réseau local (box, autres machines) reste refusé partout, et l'interface web refuse toujours `localhost`, ce qui a été vérifié.
+
+**Connexion.** Le serveur MCP s'ajoute en portée « utilisateur », pour être disponible dans tous les projets. Le jeton est lu dans `web/.env.local` par la commande, sans être recopié à la main.
+
+**Vérifié par de vrais appels MCP** sur un build de production :
+- un petit projet Next.js fictif envoyé en fichiers a donné 4 écrans dont 1 imaginé et 3 tests, pour 0,07 € ;
+- l'image d'un écran revient bien (PNG) ;
+- un lien a été posé par texte ;
+- un écran a été corrigé, puis un test ajouté, modifié et partagé ;
+- une page du serveur de dev local a été recréée pour 0,08 €.
 
 ---
 

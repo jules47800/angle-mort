@@ -71,21 +71,47 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 
 Les résultats du panel et des agents restent scellés jusqu'à la révélation, comme le pari. Une maquette retouchée par l'IA arrive en brouillon, avec un avertissement : on vérifie chaque texte avant de parier.
 
-## Serveur MCP
+## Serveur MCP : tester un projet depuis Claude Code (DEC-65)
 
-L'app expose un serveur MCP (Streamable HTTP) sur `http://localhost:3000/api/mcp`. Claude Code, Claude Desktop ou n'importe quel agent peut piloter Angle mort : créer un test, faire relire la mission, lancer le panel et les agents, ouvrir une séance, révéler, lire les résultats et le diagnostic, générer la v2.
+L'app expose un serveur MCP (Streamable HTTP) sur `http://localhost:3000/api/mcp`. Ouvre Claude Code **dans le projet à tester** : il peut envoyer son code au studio, regarder chaque écran recréé, le corriger avec le vrai code, écrire les tests et te rendre les liens de partage.
 
-1. Mets un jeton dans `web/.env.local` : `ANGLE_MORT_MCP_TOKEN=...` (16 caractères au moins ; la commande pour en générer un est dans `.env.example`).
-2. Lance l'app (`npm run dev`).
-3. Branche Claude Code :
+**Brancher (une fois, pour tous tes projets).** Il faut un jeton dans `web/.env.local` (`ANGLE_MORT_MCP_TOKEN`, 16 caractères au moins ; la commande pour en générer un est dans `.env.example`), et l'app lancée (`npm run dev`). Depuis le dossier `angle-mort`, sans recopier le jeton à la main :
 
 ```bash
-claude mcp add --transport http angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer <ton jeton>"
+# Git Bash
+TOKEN=$(grep -E '^ANGLE_MORT_MCP_TOKEN=' web/.env.local | cut -d= -f2- | tr -d '\r"')
+claude mcp add --transport http --scope user angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer $TOKEN"
 ```
 
-Outils : `studio_generate` et `studio_status` (le studio IA : recréer une interface et préparer les tests), `list_tests`, `get_test`, `create_test` (depuis une image ou une page web capturée), `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `analyze_repo`, `generate_fix_v2`.
+```powershell
+# PowerShell
+$t = ((Get-Content web\.env.local | Select-String '^ANGLE_MORT_MCP_TOKEN=').Line -split '=', 2)[1].Trim('"')
+claude mcp add --transport http --scope user angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer $t"
+```
 
-Garde-fous, identiques à ceux de l'interface (`src/lib/commands.ts`) : aucun résultat avant la révélation (`get_results` refuse, `get_status` ne donne que des compteurs) ; le pari est irréversible et ses chiffres doivent venir du designer, jamais de l'agent ; `create_test` n'accepte que des adresses d'images publiques. Sans jeton, ou avec un mauvais jeton, le serveur répond 401 : il écoute sur le réseau local pour les téléphones de la salle, il ne doit pas être pilotable par n'importe qui sur le Wi-Fi.
+Vérifie avec `claude mcp list` (« angle-mort … ✔ Connected »), puis ouvre une nouvelle session ou tape `/mcp`. `--scope user` rend le serveur disponible dans tous tes projets ; sans cette option, il ne l'est que dans le dossier où tu as lancé la commande. Claude sur le web (claude.ai) ne peut pas joindre un serveur en `localhost`.
+
+**L'utiliser.** Dans le projet à tester, lance le prompt `/mcp__angle-mort__tester_mon_projet` (ou demande « teste l'UX de ce projet avec Angle mort »). Claude :
+1. envoie les fichiers du projet (`studio_generate`, type `fichiers`, dépôt privé possible) ou l'adresse de son serveur de dev (type `url`, `localhost` accepté) ;
+2. suit l'analyse (`studio_status`), puis regarde chaque écran recréé, image comprise (`get_screen`) ;
+3. corrige ce qui diffère du vrai code (`update_screen`, `link_element`) ;
+4. relit ou écrit les tests (`update_test`, `add_test`) ;
+5. partage (`share_test`) et te rend un tableau des liens.
+
+Le pari reste facultatif, et il est toujours le tien (`seal_bet`).
+
+**Tous les outils.**
+- Studio : `studio_generate`, `studio_status`, `studio_list`, `get_screen`, `update_screen`, `link_element`.
+- Tests : `add_test`, `update_test`, `share_test`, `list_tests`, `get_test`, `create_test` (capture), `review_mission`, `seal_bet`, `open_session`, `get_status`.
+- IA et résultats : `run_panel`, `run_agents`, `reveal`, `get_results` (parcours compris), `get_diagnostic`, `run_diagnostic`, `generate_fix_v2`, `analyze_repo`.
+- Prompt : `tester_mon_projet`.
+
+**Garde-fous**, les mêmes que dans l'interface (`src/lib/commands.ts`) :
+- aucun résultat avant la révélation : `get_results` refuse, `get_status` ne donne que des compteurs ;
+- le pari est irréversible et ses chiffres doivent venir du designer, jamais de l'agent ;
+- un prototype ne se modifie plus dès qu'un participant a commencé l'un de ses tests ou qu'un pari y est scellé ;
+- `localhost` n'est accepté que par le MCP, jamais le reste du réseau local ;
+- sans jeton, ou avec un mauvais jeton, le serveur répond 401 : il écoute sur le réseau local pour les téléphones de la salle, il ne doit pas être pilotable par n'importe qui sur le Wi-Fi.
 
 ## Pile technique
 

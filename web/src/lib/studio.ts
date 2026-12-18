@@ -1,7 +1,7 @@
 import "server-only";
 import { copyUpload, removeUpload } from "./media";
 import { completeJson, completeText, PROTOTYPE_MODEL } from "./openrouter";
-import { assemblePrototype, goodFirstSteps, graphOf, shortestPath, VIEWPORT } from "./prototype";
+import { assemblePrototype, goodFirstSteps, graphOf, sanitizePrototypeHtml, screensOf, shortestPath, VIEWPORT } from "./prototype";
 import { cleanPlan, IMAGINED, parseScreen, type Plan, type PlanLink, type PlanScreen } from "./studio-plan";
 import { renderPrototype } from "./prototype-render";
 import {
@@ -11,6 +11,8 @@ import {
   getPrototype,
   getTest,
   newId,
+  testCounts,
+  testsUsingPrototype,
   updatePrototype,
   updateTest,
   uploadInUse,
@@ -166,7 +168,16 @@ export function startStudio(input: StudioInput): Prototype {
     title: input.label.slice(0, 80) || "Nouvelle analyse",
     format: input.format,
     sourceType: input.source.type,
-    sourceRef: input.source.type === "github" ? input.source.repo : input.source.type === "url" ? input.source.url : input.source.type === "images" ? input.source.files.map((f) => f.name).join(", ").slice(0, 200) : "Code collé",
+    sourceRef:
+      input.source.type === "github"
+        ? input.source.repo
+        : input.source.type === "url"
+          ? input.source.url
+          : input.source.type === "images"
+            ? input.source.files.map((f) => f.name).join(", ").slice(0, 200)
+            : input.source.type === "files"
+              ? `${input.source.name || "Projet local"} · ${input.source.files.length} fichiers`
+              : "Code collé",
     focus: input.focus.slice(0, 300),
     model: PROTOTYPE_MODEL,
   });
@@ -344,4 +355,41 @@ export async function applyJourney(testId: string, proto: Prototype, start: stri
     eyeTracking: false,
   });
   return getTest(testId);
+}
+
+/* ---------- Modifier un prototype depuis le MCP (DEC-65) ---------- */
+
+/**
+ * Un prototype se modifie tant que personne n'a commencé ses tests et qu'aucun pari n'est posé :
+ * un lien déjà ouvert mais encore vierge peut être corrigé sans fausser une seule réponse.
+ */
+export function prototypeLock(protoId: string): string | null {
+  for (const t of testsUsingPrototype(protoId)) {
+    if (t.revealedAt) return `Le test « ${t.title} » est révélé : ce prototype est figé.`;
+    if (t.betRate != null) return `Un pari est scellé sur « ${t.title} » : ce prototype est figé.`;
+    if (testCounts(t.id).joined > 0) return `Des participants ont commencé « ${t.title} » : ce prototype est figé.`;
+  }
+  return null;
+}
+
+/** Enregistre un nouveau HTML, refait le rendu des écrans touchés et recale le parcours de chaque test. */
+export async function savePrototypeHtml(protoId: string, html: string, screenIds: string[]): Promise<Prototype> {
+  const proto = getPrototype(protoId);
+  if (!proto) throw new Error("Analyse introuvable.");
+  const clean = sanitizePrototypeHtml(html).slice(0, 2_000_000);
+  const ids = screensOf(clean).map((s) => s.id).join(",");
+  if (ids !== proto.screens.map((s) => s.id).join(",")) throw new Error("Les écrans doivent rester les mêmes, dans le même ordre (mêmes data-screen).");
+  const rendered = await renderPrototype(clean, proto.format, `proto-${proto.id}`, screenIds);
+  const old: string[] = [];
+  const screens = proto.screens.map((s) => {
+    const r = rendered.find((x) => x.id === s.id);
+    if (!r) return s;
+    if (s.image) old.push(s.image);
+    return { ...s, image: r.image, imageW: r.imageW, imageH: r.imageH, targets: r.targets };
+  });
+  updatePrototype(proto.id, { html: clean, screens });
+  const fresh = getPrototype(proto.id)!;
+  for (const t of testsUsingPrototype(proto.id)) await applyJourney(t.id, fresh, t.startScreen ?? screens[0].id, t.goalScreens, screenIds.includes(t.startScreen ?? ""));
+  for (const f of old) if (!uploadInUse(f)) await removeUpload(f);
+  return fresh;
 }

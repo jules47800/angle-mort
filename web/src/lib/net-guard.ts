@@ -38,3 +38,31 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   if (addresses.some((a) => isPrivateIp(a.address))) throw new Error("Ce domaine pointe vers une adresse privée : refusé.");
   return url;
 }
+
+/** Cet ordinateur lui-même (serveur de dev) : localhost, 127.x.x.x, ::1. */
+export function isLoopbackHost(hostname: string): boolean {
+  const h = hostname.replace(/^\[|\]$/g, "").toLowerCase();
+  return h === "localhost" || h.endsWith(".localhost") || h === "::1" || /^127\.\d+\.\d+\.\d+$/.test(h);
+}
+
+/** Hôte refusé : tout le privé, sauf la boucle locale quand elle est explicitement autorisée (MCP, DEC-65). */
+export function blockedHost(hostname: string, allowLoopback = false): boolean {
+  return looksPrivateHost(hostname) && !(allowLoopback && isLoopbackHost(hostname));
+}
+
+/**
+ * Comme assertPublicUrl, mais accepte le serveur de dev de cet ordinateur si on l'autorise.
+ * Le reste du réseau local (box, imprimante, autres machines) reste refusé.
+ */
+export async function assertReachableUrl(raw: string, allowLoopback = false): Promise<URL> {
+  if (allowLoopback) {
+    let url: URL | null = null;
+    try {
+      url = new URL(raw.trim());
+    } catch {
+      // adresse invalide : assertPublicUrl donnera le bon message
+    }
+    if (url && ["http:", "https:"].includes(url.protocol) && isLoopbackHost(url.hostname)) return url;
+  }
+  return assertPublicUrl(raw);
+}

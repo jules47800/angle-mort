@@ -30,9 +30,13 @@ import {
   updateTest,
 } from "./repo";
 import { pct } from "./results";
-import { graphOf, shortestPath } from "./prototype";
-import { getPrototype, testsUsingPrototype } from "./repo";
-import { startStudio } from "./studio";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { UPLOAD_DIR } from "./db";
+import { graphOf, replaceSections, sectionsOf, shortestPath } from "./prototype";
+import { relinkByLabel } from "./prototype-render";
+import { getPrototype, listPrototypes, testsUsingPrototype } from "./repo";
+import { applyJourney, prototypeLock, savePrototypeHtml, startStudio } from "./studio";
 import type { TestState } from "./types";
 
 /*
@@ -43,7 +47,7 @@ import type { TestState } from "./types";
  */
 
 const INSTRUCTIONS = `Angle mort mesure l'écart entre ce qu'un designer croit de son interface et ce que les gens font.
-Point d'entrée principal : le studio IA (studio_generate puis studio_status). À partir d'un dépôt GitHub public, d'une page web ou de code, l'IA recrée l'interface en prototype cliquable et prépare des tests de parcours pré-remplis ; par défaut, les liens de partage sont créés tout de suite et le panel IA est lancé. Le pari du designer (seal_bet) est facultatif, possible jusqu'à la révélation.
+Point d'entrée principal : le studio IA (studio_generate puis studio_status). Depuis un projet ouvert dans ton éditeur, envoie ses fichiers (type « fichiers », dépôt privé possible) ou l'adresse de son serveur de dev (type « url », localhost accepté). Tu peux ensuite REGARDER chaque écran recréé (get_screen, image comprise), le corriger avec le vrai code (update_screen, link_element), écrire tes propres tests (add_test, update_test) et partager (share_test). Le prompt « tester_mon_projet » décrit la marche à suivre. À partir d'un dépôt GitHub public, d'une page web ou de code, l'IA recrée l'interface en prototype cliquable et prépare des tests de parcours pré-remplis ; par défaut, les liens de partage sont créés tout de suite et le panel IA est lancé. Le pari du designer (seal_bet) est facultatif, possible jusqu'à la révélation.
 Parcours d'un test : 1. maquette et mission (studio_generate, ou create_test pour une simple capture, review_mission) ; 2. pari du designer, facultatif (seal_bet, jusqu'à la révélation) ; 3. panel IA de personas et agents IA (run_panel, run_agents) ; 4. diffusion à des humains (open_session) ; 5. révélation (reveal) ; 6. rapport et diagnostic (get_results, get_diagnostic, generate_fix_v2).
 Règles à respecter :
 - Le pari appartient au designer. N'appelle seal_bet qu'avec un taux et des zones que l'utilisateur t'a donnés explicitement ; ne propose jamais de chiffre toi-même, ce serait une ancre (DEC-28).
@@ -107,9 +111,15 @@ export function buildMcpServer(request?: Request): McpServer {
             etat: STATE_LABELS[state],
             donnees_fictives: t.demo,
             reponses_humaines: counts.answered,
+            type: t.prototypeId ? "parcours" : "premier clic",
+            analyse: t.prototypeId ? (getPrototype(t.prototypeId)?.originId ?? t.prototypeId) : null,
             pari: t.betRate,
             reel: report ? report.results.rate : null,
             ecart_points: report?.results.gap ?? null,
+            lien_participant: (() => {
+              const open = listSessions(t.id).find((x) => x.status === "open");
+              return open ? link(`/${open.code}`) : null;
+            })(),
             lien: link(`/tests/${t.id}/${state === "revele" ? "rapport" : "mission"}`),
           };
         }),
@@ -368,6 +378,24 @@ export function buildMcpServer(request?: Request): McpServer {
         agents_ia: r.agents
           .filter((a) => a.status === "done")
           .map((a) => ({ modele: a.model, reussi: a.success, confiance: a.confidence, element: a.element, aurait_repondu: a.answer })),
+        parcours: r.journey
+          ? (() => {
+              const j = r.journey;
+              const name = (sid: string) => j.screens.find((x) => x.id === sid)?.name ?? sid;
+              const h = j.humans;
+              return {
+                chemin_le_plus_court: h.expected?.map(name) ?? null,
+                au_bout_direct: h.direct,
+                au_bout_avec_detours: h.indirect,
+                pas_au_bout: h.failed,
+                entonnoir: h.funnel.map((f) => ({ ecran: name(f.id), atteint_par: f.reached })),
+                arrets: h.stops.map((st) => ({ ecran: name(st.id), personnes: st.count, dont_sures_d_avoir_reussi: st.sure })),
+                chemins_frequents: h.paths.map((pp) => ({ chemin: pp.screens.map(name).join(" → "), personnes: pp.count, au_bout: pp.success })),
+                gestes_sans_effet: h.deadClicks.map((d) => ({ ecran: name(d.screen), element: d.label, gestes: d.count })),
+                panel_ia: j.panel ? { parcours: j.panel.n, au_bout: j.panel.direct + j.panel.indirect, arrets: j.panel.stops.map((st) => ({ ecran: name(st.id), personas: st.count })) } : null,
+              };
+            })()
+          : null,
         personas: [...new Set(r.panelAnswers.map((p) => p.persona))].map((pid) => {
           const own = r.panelAnswers.filter((p) => p.persona === pid);
           return { persona: personaName(pid), reussite: `${own.filter((p) => p.success).length} / ${own.length}` };
@@ -449,8 +477,15 @@ export function buildMcpServer(request?: Request): McpServer {
       description:
         "Lit une source (dépôt GitHub public, page web publique ou code), recrée chaque écran en prototype HTML cliquable et écrit 2 à 5 tests de parcours pré-remplis (mission, départ, arrivée). Tâche de fond de 1 à 5 minutes : suis-la avec studio_status.",
       inputSchema: z.object({
-        type: z.enum(["github", "url", "code"]).describe("Nature de la source"),
-        source: z.string().min(3).max(150_000).describe("github.com/propriétaire/dépôt, https://… ou le code lui-même"),
+        type: z.enum(["github", "url", "code", "fichiers"]).describe("Nature de la source. « fichiers » : les fichiers d'un projet local (le plus fidèle depuis un éditeur, dépôt privé possible)."),
+        source: z.string().max(150_000).default("").describe("github.com/propriétaire/dépôt, https://… (localhost accepté pour un serveur de dev) ou le code lui-même. Vide en mode « fichiers »."),
+        fichiers: z
+          .array(z.object({ chemin: z.string().min(1).max(300).describe("Chemin relatif à la racine du projet, ex. src/app/page.tsx"), contenu: z.string().max(120_000) }))
+          .max(400)
+          .default([])
+          .describe("Mode « fichiers » : les écrans (pages, routes), leurs composants, les styles globaux, la config Tailwind, le layout, package.json. Pas les dépendances ni les fichiers générés."),
+        nom_projet: z.string().max(80).default("").describe("Nom du projet (mode « fichiers »)"),
+        serveur_local: z.string().max(200).default("").describe("Mode « fichiers » : adresse du serveur de dev (ex. http://localhost:5173) pour récupérer les images du dossier public. Facultatif."),
         format: z.enum(["mobile", "desktop"]).default("mobile"),
         priorite: z.string().max(300).default("").describe("Ce que le designer veut vérifier en priorité (facultatif)"),
         partager: z.boolean().default(true).describe("Créer les liens de partage dès que les tests sont prêts (les tests sont alors figés)"),
@@ -458,10 +493,22 @@ export function buildMcpServer(request?: Request): McpServer {
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    async ({ type, source, format, priorite, partager, panel }) => {
+    async ({ type, source, fichiers, nom_projet, serveur_local, format, priorite, partager, panel }) => {
       const missing = noKey();
       if (missing) return missing;
-      const input = type === "github" ? { type, repo: source } : type === "url" ? { type, url: source } : { type, code: source };
+      if (type === "fichiers") {
+        if (!fichiers.length) return fail("Mode « fichiers » : envoie au moins les fichiers des écrans à tester.");
+        const total = fichiers.reduce((n, f) => n + f.contenu.length, 0);
+        if (total > 2_000_000) return fail(`Trop de code (${total} caractères, 2 000 000 au plus) : garde les écrans, leurs composants et les styles.`);
+      } else if (source.trim().length < 3) return fail("Donne la source : adresse du dépôt, de la page, ou le code.");
+      const input =
+        type === "fichiers"
+          ? { type: "files" as const, files: fichiers.map((f) => ({ path: f.chemin, content: f.contenu })), name: nom_projet, devServer: serveur_local || null }
+          : type === "github"
+            ? { type, repo: source }
+            : type === "url"
+              ? { type, url: source, local: true }
+              : { type, code: source };
       const p = startStudio({ source: input, format, focus: priorite, label: "", share: partager, panel });
       return json({ analyse: p.id, statut: "en cours", suivi: link(`/tests/studio/${p.id}`), conseil: "Appelle studio_status toutes les 20 secondes environ." });
     },
@@ -505,6 +552,256 @@ export function buildMcpServer(request?: Request): McpServer {
         suite: "Transmets les liens de partage au designer. S'il veut parier (facultatif), demande-lui son taux et appelle seal_bet avant la révélation ; sans lien, open_session en type « link » le crée.",
       });
     },
+  );
+
+  server.registerTool(
+    "studio_list",
+    {
+      title: "Lister les analyses du studio",
+      description: "Les analyses du studio IA (prototypes recréés), avec leur source, leur état, leurs écrans et leurs tests.",
+      inputSchema: z.object({}),
+      annotations: { readOnlyHint: true },
+    },
+    async () =>
+      json(
+        listPrototypes().map((p) => ({
+          analyse: p.id,
+          titre: p.title,
+          source: `${p.sourceType} · ${p.sourceRef}`,
+          statut: p.status === "done" ? "prête" : p.status === "running" ? `en cours (${p.progress})` : "échec",
+          ecrans: p.screens.map((x) => x.id),
+          tests: testsUsingPrototype(p.id).map((t) => ({ id: t.id, titre: t.title })),
+          modifiable: p.status === "done" ? (prototypeLock(p.id) ?? "oui") : "non",
+          page: link(`/tests/studio/${p.id}`),
+        })),
+      ),
+  );
+
+  server.registerTool(
+    "get_screen",
+    {
+      title: "Voir un écran recréé",
+      description:
+        "Renvoie l'IMAGE de l'écran tel que les participants le verront, son HTML (la section data-screen) et ses éléments cliquables avec leur destination. Compare-le au vrai code ou à la vraie page, puis corrige avec update_screen ou link_element.",
+      inputSchema: z.object({ analyse: z.string().min(4).max(20), ecran: z.string().min(1).max(40).describe("Identifiant de l'écran (voir studio_status)") }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ analyse, ecran }) => {
+      const p = getPrototype(analyse);
+      const sc = p?.screens.find((x) => x.id === ecran);
+      if (!p || !sc) return fail("Analyse ou écran introuvable (voir studio_status).");
+      const html = sectionsOf(p.html).get(ecran) ?? "";
+      const info = {
+        ecran: sc.id,
+        nom: sc.name,
+        origine: sc.origin === "imagine" ? "imaginé par l'IA (absent de la source)" : `recréé d'après ${sc.source}`,
+        elements_cliquables: sc.targets.map((t) => ({ texte: t.label, mene_a: t.goto })),
+        html_de_la_section: html.length > 40_000 ? `${html.slice(0, 40_000)}\n[… tronqué]` : html,
+      };
+      const content: ({ type: "text"; text: string } | { type: "image"; data: string; mimeType: string })[] = [{ type: "text", text: JSON.stringify(info, null, 2) }];
+      if (sc.image) {
+        const buf = await readFile(path.join(UPLOAD_DIR, path.basename(sc.image))).catch(() => null);
+        if (buf) content.push({ type: "image", data: buf.toString("base64"), mimeType: "image/png" });
+      }
+      return { content };
+    },
+  );
+
+  server.registerTool(
+    "update_screen",
+    {
+      title: "Corriger un écran recréé",
+      description:
+        "Remplace la section d'un écran par ton HTML corrigé (même data-screen et data-name), plus du CSS facultatif ajouté à la fin. Garde les data-goto. Pas de JavaScript (il est retiré). Le robot refait le rendu. Refusé dès qu'un participant a commencé un test de ce prototype ou qu'un pari y est scellé.",
+      inputSchema: z.object({
+        analyse: z.string().min(4).max(20),
+        ecran: z.string().min(1).max(40),
+        html: z.string().min(20).max(200_000).describe("La <section data-screen=\"…\" data-name=\"…\">…</section> complète"),
+        css: z.string().max(60_000).default("").describe("Règles CSS ajoutées, préfixées par section[data-screen=\"…\"]"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async ({ analyse, ecran, html, css }) => {
+      const p = getPrototype(analyse);
+      if (!p || !p.screens.some((x) => x.id === ecran)) return fail("Analyse ou écran introuvable.");
+      const lock = prototypeLock(p.id);
+      if (lock) return fail(lock);
+      const section = sectionsOf(html).get(ecran);
+      if (!section) return fail(`Le HTML doit contenir <section data-screen="${ecran}" …>.`);
+      try {
+        const fresh = await savePrototypeHtml(p.id, replaceSections(p.html, new Map([[ecran, section]]), css), [ecran]);
+        const sc = fresh.screens.find((x) => x.id === ecran)!;
+        return json({ enregistre: true, elements_cliquables: sc.targets.map((t) => ({ texte: t.label, mene_a: t.goto })), conseil: "Vérifie le rendu avec get_screen." });
+      } catch (e) {
+        return fail(e instanceof Error ? e.message : String(e));
+      }
+    },
+  );
+
+  server.registerTool(
+    "link_element",
+    {
+      title: "Relier un élément à un écran",
+      description:
+        "Sur un écran, l'élément cliquable dont le texte visible correspond (exact d'abord, sinon le plus court qui le contient) mène désormais à l'écran « vers ». « vers » vide : le lien est retiré. Même règle de verrouillage que update_screen.",
+      inputSchema: z.object({
+        analyse: z.string().min(4).max(20),
+        ecran: z.string().min(1).max(40),
+        element: z.string().min(1).max(80).describe("Texte visible de l'élément, ex. « Subscribe »"),
+        vers: z.string().max(40).default("").describe("Identifiant de l'écran atteint, ou vide pour retirer le lien"),
+        tous: z.boolean().default(false).describe("Relier tous les éléments qui correspondent, pas seulement le premier"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async ({ analyse, ecran, element, vers, tous }) => {
+      const p = getPrototype(analyse);
+      if (!p || !p.screens.some((x) => x.id === ecran)) return fail("Analyse ou écran introuvable.");
+      if (vers && !p.screens.some((x) => x.id === vers)) return fail(`Écran « ${vers} » introuvable.`);
+      const lock = prototypeLock(p.id);
+      if (lock) return fail(lock);
+      try {
+        const { html, matched } = await relinkByLabel(p.html, ecran, element, vers || null, tous);
+        const fresh = await savePrototypeHtml(p.id, html, [ecran]);
+        const graph = graphOf(fresh.html);
+        return json({
+          relie: matched,
+          vers: vers || "nulle part",
+          tests: testsUsingPrototype(p.id).map((t) => {
+            const pth = t.startScreen ? shortestPath(graph, t.startScreen, t.goalScreens) : null;
+            return { id: t.id, titre: t.title, chemin_le_plus_court: pth ? pth.join(" → ") : "aucun" };
+          }),
+        });
+      } catch (e) {
+        return fail(e instanceof Error ? e.message : String(e));
+      }
+    },
+  );
+
+  server.registerTool(
+    "add_test",
+    {
+      title: "Écrire un test de parcours",
+      description:
+        "Crée un test sur un prototype du studio : mission (un objectif, jamais le libellé d'un bouton), écran de départ, écran(s) d'arrivée. Avec partager=true, le lien est créé tout de suite.",
+      inputSchema: z.object({
+        analyse: z.string().min(4).max(20),
+        titre: z.string().min(2).max(80),
+        mission: z.string().min(5).max(200).describe("Au tutoiement, un objectif d'utilisateur, sans reprendre les mots de l'interface"),
+        rappel: z.string().max(48).default("").describe("Rappel court affiché pendant le test"),
+        depart: z.string().min(1).max(40),
+        arrivee: z.array(z.string().min(1).max(40)).min(1).max(4),
+        partager: z.boolean().default(false),
+        panel: z.boolean().default(true).describe("Si partagé : lancer aussi le panel IA"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async ({ analyse, titre, mission, rappel, depart, arrivee, partager, panel }) => {
+      const p = getPrototype(analyse);
+      if (!p || p.status !== "done") return fail("Analyse introuvable ou pas terminée.");
+      const ids = new Set(p.screens.map((x) => x.id));
+      const unknown = [depart, ...arrivee].filter((x) => !ids.has(x));
+      if (unknown.length) return fail(`Écran(s) inconnu(s) : ${unknown.join(", ")}. Écrans : ${[...ids].join(", ")}.`);
+      const t = createTest({ title: titre, format: p.format, mission });
+      updateTest(t.id, { missionShort: (rappel || mission).slice(0, 48) });
+      await applyJourney(t.id, p, depart, arrivee);
+      const pth = shortestPath(graphOf(p.html), depart, arrivee);
+      let lien: string | null = null;
+      if (partager) {
+        if (!pth) return json({ id: t.id, partage: false, raison: "Aucun chemin ne mène du départ à l'arrivée : relie un élément (link_element), puis share_test." });
+        const res = openTestSession(t.id, "link", "Lien partagé", "");
+        if (!res.ok) return fail(res.error);
+        lien = link(`/${res.value.code}`);
+        if (panel && process.env.OPENROUTER_API_KEY) startPanel(getTest(t.id)!, 2);
+      }
+      return json({ id: t.id, chemin_le_plus_court: pth ? pth.join(" → ") : "aucun pour l'instant", lien_participant: lien, editeur: link(`/tests/${t.id}/mission`) });
+    },
+  );
+
+  server.registerTool(
+    "update_test",
+    {
+      title: "Modifier un test",
+      description: "Titre, mission, rappel, départ ou arrivée d'un test de parcours. Possible tant que personne ne l'a commencé et qu'aucun pari n'est scellé.",
+      inputSchema: z.object({
+        id: testId,
+        titre: z.string().min(2).max(80).optional(),
+        mission: z.string().min(5).max(200).optional(),
+        rappel: z.string().max(48).optional(),
+        depart: z.string().min(1).max(40).optional(),
+        arrivee: z.array(z.string().min(1).max(40)).min(1).max(4).optional(),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    },
+    async ({ id, titre, mission, rappel, depart, arrivee }) => {
+      const t = getTest(id);
+      if (!t) return fail("Test introuvable.");
+      if (t.revealedAt || t.betRate != null || testCounts(id).joined > 0) return fail("Ce test a déjà des participants, un pari ou une révélation : il ne bouge plus.");
+      updateTest(id, { title: titre?.trim(), mission: mission?.trim(), missionShort: rappel?.trim() });
+      if ((depart || arrivee) && t.prototypeId) {
+        const p = getPrototype(t.prototypeId);
+        if (!p) return fail("Prototype introuvable.");
+        const ids = new Set(p.screens.map((x) => x.id));
+        const start = depart ?? t.startScreen ?? "";
+        const goals = arrivee ?? t.goalScreens;
+        if (![start, ...goals].every((x) => ids.has(x))) return fail(`Écrans : ${[...ids].join(", ")}.`);
+        await applyJourney(id, p, start, goals);
+      }
+      const u = getTest(id)!;
+      const pth = u.prototypeId && u.startScreen ? shortestPath(graphOf(getPrototype(u.prototypeId)!.html), u.startScreen, u.goalScreens) : null;
+      return json({ id, titre: u.title, mission: u.mission, rappel: u.missionShort, chemin_le_plus_court: pth ? pth.join(" → ") : null });
+    },
+  );
+
+  server.registerTool(
+    "share_test",
+    {
+      title: "Partager un test",
+      description: "Fige le test, ouvre son lien de partage (et lance le panel IA si demandé) et renvoie l'adresse à envoyer aux participants. Le pari reste facultatif, possible jusqu'à la révélation.",
+      inputSchema: z.object({ id: testId, panel: z.boolean().default(true) }),
+      annotations: { readOnlyHint: false, destructiveHint: false },
+    },
+    async ({ id, panel }) => {
+      const existing = listSessions(id).find((x) => x.status === "open" && x.mode === "link");
+      if (existing) return json({ deja_partage: true, lien_participant: link(`/${existing.code}`) });
+      const res = openTestSession(id, "link", "Lien partagé", "");
+      if (!res.ok) return fail(res.error);
+      if (panel && process.env.OPENROUTER_API_KEY && !latestRun(id)) startPanel(getTest(id)!, 2);
+      return json({ partage: true, code: res.value.code, lien_participant: link(`/${res.value.code}`), suivi: link(`/tests/${id}/diffusion`) });
+    },
+  );
+
+  server.registerPrompt(
+    "tester_mon_projet",
+    {
+      title: "Tester l'UX de ce projet avec Angle mort",
+      description: "Recrée l'interface du projet ouvert, vérifie les écrans, prépare des tests de parcours et partage les liens.",
+      argsSchema: z.object({
+        objectif: z.string().optional().describe("Ce que tu veux vérifier en priorité"),
+        serveur_local: z.string().optional().describe("Adresse du serveur de dev, s'il tourne"),
+      }),
+    },
+    ({ objectif, serveur_local }) => ({
+      messages: [
+        {
+          role: "user" as const,
+          content: {
+            type: "text" as const,
+            text: [
+              "Teste l'UX de ce projet avec Angle mort, de bout en bout :",
+              "1. Repère les écrans (routes, pages) et les parcours où une erreur coûte cher (prix, inscription, paiement, recherche, réglages)." + (objectif ? ` Priorité : ${objectif}.` : ""),
+              serveur_local
+                ? `2. Lance studio_generate en type « url » sur ${serveur_local} (le rendu réel est le plus fidèle), avec partager=false.`
+                : "2. Lance studio_generate en type « fichiers » avec partager=false : les fichiers des écrans, leurs composants, les styles globaux, la config Tailwind, le layout et package.json (pas node_modules ni les fichiers générés). Ajoute serveur_local si le serveur de dev tourne, pour les images.",
+              "3. Suis studio_status toutes les 20 secondes jusqu'à « prête ».",
+              "4. Pour chaque écran, appelle get_screen : compare l'image et le HTML au vrai code. Corrige les textes, les styles ou la structure avec update_screen, et les liens avec link_element (les liens doivent suivre le comportement réel du code, ex. non connecté → connexion). Vérifie les écrans « imaginés ».",
+              "5. Relis les missions (un objectif, jamais le libellé d'un bouton) ; corrige-les avec update_test ou ajoute des tests avec add_test.",
+              "6. Partage chaque test avec share_test (panel IA compris) et donne-moi les liens dans un tableau : test, mission, chemin le plus court, lien.",
+              "Ne pose jamais de pari à ma place : propose-moi seulement d'en poser un (seal_bet), c'est facultatif.",
+            ].join("\n"),
+          },
+        },
+      ],
+    }),
   );
 
   server.registerTool(

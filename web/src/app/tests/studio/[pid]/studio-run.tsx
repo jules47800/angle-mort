@@ -39,7 +39,7 @@ type Proto = {
 };
 
 const STEPS = ["Lecture de la source", "Choix des écrans et des parcours", "Recréation des écrans", "Rendu des écrans", "Préparation des tests"];
-const SOURCE_LABEL: Record<StudioSourceType, string> = { github: "Dépôt GitHub", url: "Page web", code: "Code collé", images: "Captures" };
+const SOURCE_LABEL: Record<StudioSourceType, string> = { github: "Dépôt GitHub", url: "Page web", code: "Code collé", images: "Captures", files: "Projet local (MCP)" };
 const euros = (usd: number) => `${(usd * 0.92).toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`;
 
 export function StudioRun({ proto, tests, note }: { proto: Proto; tests: RunTest[]; note: string | null }) {

@@ -121,3 +121,54 @@ export async function renderPrototype(html: string, format: Format, prefix: stri
     await browser.close();
   }
 }
+
+/**
+ * Relier un élément désigné par son texte visible (outil MCP link_element, DEC-65). Le document est chargé
+ * dans Chrome, sans réseau ; l'élément le plus proche du texte donné (exact d'abord, puis le plus court qui
+ * le contient) reçoit data-goto, ou le perd si `to` est vide. Renvoie le nouveau HTML et ce qui a été touché.
+ */
+export async function relinkByLabel(html: string, screen: string, label: string, to: string | null, all = false): Promise<{ html: string; matched: string[] }> {
+  const executablePath = chromePath();
+  if (!executablePath) throw new Error("Chrome introuvable sur cet ordinateur : définis CHROME_PATH dans web/.env.local.");
+  const browser = await puppeteer.launch({ executablePath, headless: true, args: ["--no-first-run", "--disable-extensions", "--mute-audio"] });
+  try {
+    const page = await browser.newPage();
+    await page.setRequestInterception(true);
+    page.on("request", (req) => void (req.url().startsWith("data:") || req.url() === "about:blank" ? req.continue() : req.abort()).catch(() => {}));
+    await page.setContent(html, { waitUntil: "load", timeout: 30_000 });
+    const out = await page.evaluate(
+      (screenId: string, wanted: string, target: string | null, everyMatch: boolean, sel: string) => {
+        const norm = (t: string) => t.replace(/\s+/g, " ").trim().toLowerCase();
+        const section = [...document.querySelectorAll("section[data-screen]")].find((s) => s.getAttribute("data-screen") === screenId);
+        if (!section) return { html: "", matched: [] as string[], error: "écran introuvable" };
+        const text = (el: Element) => norm(el.getAttribute("aria-label") || (el as HTMLElement).textContent || (el as HTMLInputElement).value || el.getAttribute("alt") || "");
+        const w = norm(wanted);
+        const candidates = [...section.querySelectorAll(sel)].filter((el) => text(el).includes(w));
+        const exact = candidates.filter((el) => text(el) === w);
+        const pool = (exact.length ? exact : candidates).sort((a, b) => text(a).length - text(b).length);
+        const chosen = everyMatch ? pool : pool.slice(0, 1);
+        for (const el of chosen) {
+          if (target) el.setAttribute("data-goto", target);
+          else el.removeAttribute("data-goto");
+        }
+        const available = [...new Set([...section.querySelectorAll(sel)].map((el) => text(el).slice(0, 60)).filter(Boolean))].slice(0, 25);
+        return {
+          html: `<!doctype html>${document.documentElement.outerHTML}`,
+          matched: chosen.map((el) => text(el).slice(0, 80)),
+          error: chosen.length
+            ? null
+            : `aucun élément cliquable ne contient ce texte. Éléments cliquables de cet écran : ${available.map((a) => `« ${a} »`).join(", ") || "aucun"}. Pour rendre cliquable un simple texte, utilise update_screen (balise <a data-goto="…">)`,
+        };
+      },
+      screen,
+      label,
+      to,
+      all,
+      CLICKABLE,
+    );
+    if (out.error) throw new Error(`Lien non posé : ${out.error}.`);
+    return { html: out.html, matched: out.matched };
+  } finally {
+    await browser.close();
+  }
+}

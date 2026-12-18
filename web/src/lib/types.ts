@@ -109,7 +109,7 @@ export type ProtoScreen = {
   targets: ProtoTarget[];
 };
 
-export type StudioSourceType = "github" | "url" | "code" | "images";
+export type StudioSourceType = "github" | "url" | "code" | "images" | "files";
 
 export type Prototype = {
   id: string;

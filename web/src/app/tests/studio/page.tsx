@@ -8,7 +8,7 @@ import { StudioForm } from "./studio-form";
 
 export const metadata = { title: "Studio IA" };
 
-const SOURCE_LABEL = { github: "Dépôt GitHub", url: "Page web", code: "Code collé", images: "Captures" } as const;
+const SOURCE_LABEL = { github: "Dépôt GitHub", url: "Page web", code: "Code collé", images: "Captures", files: "Projet local (MCP)" } as const;
 const date = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 export default function Page() {
