@@ -2,8 +2,8 @@
   "v": 3,
   "createdOnFiles": { "v": 1, "at": "2026-12-18T09:45:00Z" },
   "title": "Angle mort — wireframes v1",
-  "launch": { "view": "canvas" },
-  "pages": [],
+  "launch": { "view": "canvas", "page": "da" },
+  "pages": [{ "id": "wireframes", "name": "Wireframes v1" }, { "id": "da", "name": "Direction artistique" }],
   "boards": {
     "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 900, "title": "D1 · Tableau de bord", "expand": "fill" },
     "D2-Mission.dc.html": { "x": 1840, "y": 0, "w": 1280, "h": 960, "title": "D2 · Maquette & mission", "expand": "fill" },
@@ -16,7 +16,11 @@
     "R3-Angle-mort.dc.html": { "x": 3680, "y": 2780, "w": 1280, "h": 720, "title": "R3 · Révélation — l'angle mort" },
     "D5-Rapport.dc.html": { "x": 0, "y": 3920, "w": 1280, "h": 1000, "title": "D5 · Rapport & diagnostic IA", "expand": "fill" },
     "W1-Page-produit.dc.html": { "x": 0, "y": 5340, "w": 1280, "h": 3100, "title": "W1 · Page produit d'Angle mort (Baymard appliqué)", "expand": "fill" },
-    "W2-Piege-mobile.dc.html": { "x": 1900, "y": 5340, "w": 390, "h": 844, "title": "W2 · Tarifs v1 piégés (démo)" }
+    "W2-Piege-mobile.dc.html": { "x": 1900, "y": 5340, "w": 390, "h": 844, "title": "W2 · Tarifs v1 piégés (démo)" },
+    "DA-A-Instrument.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 1600, "title": "A · Instrument — micro design system", "page": "da" },
+    "DA-A-R3.dc.html": { "x": 1360, "y": 0, "w": 1280, "h": 720, "title": "A · Instrument — appliqué à la révélation", "page": "da" },
+    "DA-B-Scene.dc.html": { "x": 0, "y": 2020, "w": 1280, "h": 1660, "title": "B · Scène — micro design system", "page": "da" },
+    "DA-B-R3.dc.html": { "x": 1360, "y": 2020, "w": 1280, "h": 720, "title": "B · Scène — appliqué à la révélation", "page": "da" }
   },
   "order": [
     "Main.dc.html",
@@ -30,7 +34,11 @@
     "R3-Angle-mort.dc.html",
     "D5-Rapport.dc.html",
     "W1-Page-produit.dc.html",
-    "W2-Piege-mobile.dc.html"
+    "W2-Piege-mobile.dc.html",
+    "DA-A-Instrument.dc.html",
+    "DA-A-R3.dc.html",
+    "DA-B-Scene.dc.html",
+    "DA-B-R3.dc.html"
   ],
   "notes": {
     "legende": { "x": -520, "y": 0, "w": 440, "color": "gray", "text": "Wireframes v1 — basse fidélité\n\nTout est gris exprès : on juge la structure et les parcours, pas les couleurs (DEC-10).\n\nLes pastilles bleues 1, 2, 3… renvoient à la note bleue à droite de chaque écran.\nLes codes DEC-xx et Q-xx renvoient à docs/journal-decisions.md.\n\nLes chiffres affichés sont des exemples pour juger la mise en page, pas des résultats." },
@@ -51,6 +59,11 @@
     "nW1a": { "x": 1320, "y": 5340, "w": 460, "color": "blue", "text": "W1 · Baymard appliqué (1/2)\n\nSource : Baymard, Product Page UX 2026, 10 erreurs mesurées sur 155+ grands sites e-commerce. Transposé à un SaaS : c'est une hypothèse, à tester (DEC-18).\n\nB1. Tailles en liste déroulante (57 % des sites) → forfaits et volumes en boutons visibles, jamais dans un menu.\n\nB2. Pas d'image à l'échelle (37 %) → une vraie capture de rapport, lisible, pas une illustration.\n\nB3. Pas de produit « porté » (23 %) → le produit en situation : une séance live en salle.\n\nB4. Sauvegarde qui exige un compte (89 %) → « Créer un test sans compte ».\n\nB5. Pas de prix à l'unité (81 %) → prix par participant." },
     "nW1b": { "x": 1320, "y": 6040, "w": 460, "color": "blue", "text": "W1 · Baymard appliqué (2/2)\n\nB6. Coût total absent de la page (67 %) → calculateur du coût total affiché par défaut, crédits IA compris. C'est le piège de notre démo (W2).\n\nB7. Politique de retour introuvable (44 %) → résiliation, remboursement et suppression des données à côté du bouton ET dans le pied de page.\n\nB8. Options cadeau (78 %) → non transposé : ça n'a pas de sens pour un SaaS, on ne force pas.\n\nB9. Avis négatifs sans réponse (89 %) → on affiche une critique et la réponse de l'équipe, dans un style différent.\n\nB10. Photos des clients dans les avis (63 %) → chaque avis montre la capture du résultat obtenu, en carrousel." },
     "nW2": { "x": 2330, "y": 5340, "w": 420, "color": "blue", "text": "W2 · Version piégée pour la démo (DEC-23)\n\nLe jury teste cette page sur son téléphone. Mission : « Combien te coûtera un test avec 50 participants ? »\n\nBonne réponse : le petit lien « * crédits IA en plus ».\n\nAngle mort attendu : toucher le prix, sûr que c'est le total. C'est l'erreur n°1 de Baymard (B6, 67 % des sites).\n\nÀ la révélation, on annonce que le piège est voulu, puis on montre W1, la version corrigée." },
+    "tDA-A": { "x": 0, "y": -280, "kind": "title1", "maxW": 2640, "text": "A · Instrument", "page": "da" },
+    "tDA-B": { "x": 0, "y": 1740, "kind": "title1", "maxW": 2640, "text": "B · Scène", "page": "da" },
+    "nDA-A": { "x": 2720, "y": 0, "w": 440, "color": "blue", "page": "da", "text": "A · Instrument — pourquoi\n\n1. Angle mort mesure : l'allure d'un instrument (chiffres en mono, réticule, grille) rend les résultats crédibles.\n\n2. L'orange n'a qu'un sens : l'angle mort. Une seule couleur vive, réservée à l'info clé, attire l'œil sans effort (effet d'isolement de von Restorff).\n\n3. Fond papier clair : lisible au vidéoprojecteur dans une salle éclairée.\n\n4. Carte de chaleur en cividis, une palette conçue pour les daltoniens (Nuñez et al., 2018).\n\nRisque : c'est l'allure de beaucoup de SaaS en 2026 (façon Linear). Sans le réticule et la règle de l'orange, elle devient générique." },
+    "nDA-cmp": { "x": 2720, "y": 1260, "w": 440, "color": "gray", "page": "da", "text": "Pour choisir\n\nCompare les deux écrans de révélation, à droite des fiches : c'est le moment que le jury retiendra.\n\nÀ trancher :\n· A, B, ou A partout avec la « scène » de B pour la seule révélation ?\n· Salle de soutenance éclairée ou dans le noir ?\n· Quelle signature : le réticule (A) ou le projecteur (B) ?" },
+    "nDA-B": { "x": 2720, "y": 2020, "w": 440, "color": "blue", "page": "da", "text": "B · Scène — pourquoi\n\n1. Deux modes : « Coulisses » clair pour travailler, « Scène » sombre pour la séance et la révélation. Le produit a deux moments très différents, l'interface aussi.\n\n2. La révélation est un spectacle : grands chiffres expressifs, un projecteur qui éclaire l'angle mort.\n\n3. Bleu et ambre se distinguent aussi par la clarté : sûrs pour les daltoniens.\n\nRisques : deux modes, c'est deux fois plus de travail ; un fond noir au vidéoprojecteur devient gris dans une salle éclairée ; un style « jeu télé » peut paraître moins sérieux pour un outil de mesure." },
     "nD5": { "x": 1320, "y": 3920, "w": 400, "color": "blue", "text": "D5 · Rapport & diagnostic IA\n\n1. Des hypothèses, pas des verdicts (DEC-09).\n\n2. Chaque hypothèse montre ses preuves : clics, confiance, personas qui ont fait pareil.\n\n3. « Tester ce correctif (v2) » referme la boucle : on revérifie au lieu de croire l'IA.\n\n4. « Utile / Pas convaincu » mesure la qualité du diagnostic." }
   },
   "designSystems": []

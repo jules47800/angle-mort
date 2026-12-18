@@ -10,7 +10,7 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Parcours et liste des écrans : [`docs/parcours-ecrans.md`](docs/parcours-ecrans.md)
 - [x] Wireframes basse fidélité v1 : [`maquettes/wireframes-v1/`](maquettes/wireframes-v1/), canvas en ligne : https://claude.ai/artifact/WpMbKfBVmteFxfTwHswR5s (privé, à partager depuis le menu Share)
 - [ ] Réponses aux questions ouvertes (Q-01 à Q-07)
-- [ ] Direction artistique
+- [ ] Direction artistique : deux propositions à départager, voir [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - [ ] Prototype codé (pile pressentie : Next.js, Supabase Realtime, OpenRouter, Vercel)
 - [ ] Données pré-collectées auprès d'étudiants
 - [ ] Tests utilisateurs, itération v2

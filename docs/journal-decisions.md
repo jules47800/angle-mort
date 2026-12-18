@@ -28,6 +28,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-21 | Résultat personnel du participant seulement s'il le demande | Validé |
 | DEC-22 | Deux modes : séance live et lien à partager | Validé |
 | DEC-23 | Démo : le jury teste notre propre page produit, version piégée puis corrigée | Validé |
+| DEC-24 | Direction artistique : A « Instrument » ou B « Scène » (voir `docs/direction-artistique.md`) | À choisir |
 
 ---
 

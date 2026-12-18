@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Micro design system B Scène</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2347C8}a:hover{color:#14141A}
+.disp{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif}
+.num{font-variant-numeric:tabular-nums}
+.labd{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#A9A9B8}
+.labl{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#4A4A57}
+.sw{display:flex;flex-direction:column;gap:6px;font-size:12px;line-height:1.35}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1.5px solid #14141A;background:#FFFFFF;color:#14141A;white-space:nowrap}
+.b1{font:700 15px/1 Inter,system-ui,sans-serif;padding:15px 22px;border-radius:12px;border:0;background:#2347C8;color:#FFFFFF;cursor:pointer}
+.b2{font:700 15px/1 Inter,system-ui,sans-serif;padding:13px 20px;border-radius:12px;border:2px solid #14141A;background:transparent;color:#14141A;cursor:pointer}
+.conf{font:700 17px/1 Inter,system-ui,sans-serif;min-height:58px;border-radius:999px;border:2px solid #14141A;background:#FFFFFF;color:#14141A;width:100%;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1280px; height: 1660px; box-sizing: border-box; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #0D0D12; color: #F5F5F7; padding: 56px 64px; display: flex; flex-direction: column; gap: 40px">
+<header style="display: flex; justify-content: space-between; align-items: flex-end; gap: 32px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="labd">Micro design system · B</span>
+<h1 class="disp" style="margin: 0; font-size: 96px; line-height: .9; font-weight: 800; letter-spacing: -.03em">Scène</h1>
+<p style="margin: 0; font-size: 18px; max-width: 660px; color: #A9A9B8">La révélation est un spectacle. Deux modes : la scène, sombre, pour la séance et la révélation ; les coulisses, claires, pour travailler.</p>
+</div>
+<div style="position: relative; width: 160px; height: 160px; flex: none" aria-hidden="true">
+<div style="position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, rgba(245,245,247,.22) 0%, rgba(77,124,255,.16) 45%, rgba(13,13,18,0) 70%)"></div>
+<div style="position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid #FFB020"></div>
+<div style="position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #FFB020"></div>
+</div>
+</header>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<span class="labd">01 · Couleurs de la scène</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px">
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #0D0D12; border: 1.5px solid #3A3A48"></div><strong style="font-size: 14px">Nuit</strong><span>#0D0D12</span><span style="color: #A9A9B8">Fond de scène</span></div>
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #1A1A22; border: 1.5px solid #3A3A48"></div><strong style="font-size: 14px">Rideau</strong><span>#1A1A22</span><span style="color: #A9A9B8">Surfaces</span></div>
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #F5F5F7"></div><strong style="font-size: 14px">Lumière</strong><span>#F5F5F7</span><span style="color: #A9A9B8">Texte · 17,8:1</span></div>
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #A9A9B8"></div><strong style="font-size: 14px">Lumière 2</strong><span>#A9A9B8</span><span style="color: #A9A9B8">Texte secondaire · 8,4:1</span></div>
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #4D7CFF"></div><strong style="font-size: 14px">Projecteur</strong><span>#4D7CFF</span><span style="color: #A9A9B8">Marque, actions · 5,2:1</span></div>
+<div class="sw"><div style="height: 80px; border-radius: 14px; background: #FFB020"></div><strong style="font-size: 14px">Ambre</strong><span>#FFB020</span><span style="color: #A9A9B8">Angle mort seulement · 10,6:1</span></div>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<span class="labd">02 · Typographie</span>
+<div class="disp num" style="font-size: 128px; font-weight: 800; line-height: .95; letter-spacing: -.04em">32 %</div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="labd">Bricolage Grotesque 800 · titres, grands chiffres</span><span class="disp" style="font-size: 32px; font-weight: 800; line-height: 1.1; letter-spacing: -.02em">Qui a réussi du premier coup ?</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="labd">Inter 400 · texte 16/24</span><span style="font-size: 16px; line-height: 1.5">Ces 14 personnes ne demanderont pas d'aide : elles croient avoir réussi.</span></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><span class="labd">Inter, chiffres tabulaires · données</span><span class="num" style="font-size: 16px; font-weight: 600">N = 34 · écart −43 pts · 02:41</span></div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px">
+<span class="labd">03 · Données</span>
+<div style="height: 24px; border-radius: 12px; background: linear-gradient(90deg, #0F1E5C, #2A49B8, #4D7CFF, #A9BEFF, #FFFFFF)" aria-hidden="true"></div>
+<div style="display: flex; justify-content: space-between; font-size: 12px; color: #A9A9B8"><span>peu de clics</span><span>« Lueur » : une seule teinte, du sombre au blanc</span><span>beaucoup</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 8px">
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><div style="width: 96px; height: 96px; border-radius: 16px; background: #1A1A22; display: flex; align-items: center; justify-content: center"><div style="width: 76px; height: 76px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #A9BEFF 25%, rgba(77,124,255,.55) 50%, rgba(42,73,184,0) 72%)"></div></div><strong style="font-size: 14px">Humains</strong><span style="font-size: 13px; color: #A9A9B8">Lueur pleine : le réel.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><div style="width: 96px; height: 96px; border-radius: 16px; background: #1A1A22; display: flex; align-items: center; justify-content: center"><div style="width: 60px; height: 60px; border-radius: 50%; border: 2.5px dashed #A9A9B8"></div></div><strong style="font-size: 14px">Panel IA</strong><span style="font-size: 13px; color: #A9A9B8">Contour pointillé : le simulé.</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; align-items: flex-start"><div style="width: 96px; height: 96px; border-radius: 16px; background: #1A1A22; display: flex; align-items: center; justify-content: center; position: relative"><div style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid rgba(245,245,247,.35)"></div><div style="position: absolute; width: 20px; height: 20px; border-radius: 50%; border: 3px solid #F5F5F7"></div></div><strong style="font-size: 14px">Un clic</strong><span style="font-size: 13px; color: #A9A9B8">Une onde : la signature.</span></div>
+</div>
+</section>
+</div>
+</div>
+<div style="flex: 1; background: #F7F7FA; color: #14141A; padding: 48px 64px; display: flex; flex-direction: column; gap: 36px">
+<section style="display: flex; flex-direction: column; gap: 14px">
+<span class="labl">04 · Couleurs des coulisses (écrans de travail)</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px">
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #F7F7FA; border: 1.5px solid #14141A"></div><strong style="font-size: 14px">Lin</strong><span>#F7F7FA</span><span style="color: #4A4A57">Fond</span></div>
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #FFFFFF; border: 1.5px solid #14141A"></div><strong style="font-size: 14px">Blanc</strong><span>#FFFFFF</span><span style="color: #4A4A57">Surfaces</span></div>
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #14141A"></div><strong style="font-size: 14px">Encre</strong><span>#14141A</span><span style="color: #4A4A57">Texte · 17,2:1</span></div>
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #4A4A57"></div><strong style="font-size: 14px">Encre 2</strong><span>#4A4A57</span><span style="color: #4A4A57">Texte secondaire · 8,2:1</span></div>
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #2347C8"></div><strong style="font-size: 14px">Bleu</strong><span>#2347C8</span><span style="color: #4A4A57">Actions, liens · 7,0:1</span></div>
+<div class="sw"><div style="height: 64px; border-radius: 14px; background: #9A5B00"></div><strong style="font-size: 14px">Ambre foncé</strong><span>#9A5B00</span><span style="color: #4A4A57">Texte angle mort · 5,1:1</span></div>
+</div>
+</section>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px">
+<section style="display: flex; flex-direction: column; gap: 16px">
+<span class="labl">05 · Composants</span>
+<div style="display: flex; gap: 12px; flex-wrap: wrap"><button class="b1">Sceller mon pari</button><button class="b2">Dupliquer</button></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<span class="chip" style="border-style: dashed">Brouillon</span>
+<span class="chip"><svg width="10" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="2" fill="none" stroke="#14141A" stroke-width="1.5"></rect><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#14141A" stroke-width="1.5"></path></svg>Scellé</span>
+<span class="chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #2347C8" aria-hidden="true"></span>En direct</span>
+<span class="chip" style="background: #14141A; color: #F7F7FA">Révélé</span>
+</div>
+<div style="display: flex; gap: 20px; align-items: flex-start">
+<div style="width: 280px; background: #FFFFFF; border-radius: 24px; border: 1.5px solid #D5D5DE; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+<span class="disp" style="font-size: 22px; font-weight: 800">À quel point es-tu sûr ?</span>
+<button class="conf">J'en suis sûr</button>
+<button class="conf">Je pense</button>
+<button class="conf">J'ai deviné</button>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<label for="tb" class="labl">Champ</label>
+<input id="tb" value="75" class="num" style="height: 50px; box-sizing: border-box; border: 1.5px solid #14141A; border-radius: 12px; padding: 0 14px; font-size: 16px; background: #FFFFFF; color: #14141A">
+<span style="font-size: 13px; color: #4A4A57">Coins doux, focus = anneau bleu de 3 px.</span>
+</div>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 16px">
+<span class="labl">06 · Formes, mouvement, neutralité</span>
+<div style="display: flex; gap: 16px; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><div style="width: 64px; height: 44px; border: 2px solid #14141A; border-radius: 12px"></div><span style="font-size: 12px">boutons 12</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><div style="width: 64px; height: 44px; border: 2px solid #14141A; border-radius: 20px"></div><span style="font-size: 12px">cartes 20</span></div>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start"><div style="width: 64px; height: 44px; border: 2px solid #14141A; border-radius: 999px"></div><span style="font-size: 12px">pastilles</span></div>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.5"><strong>Mettre en scène.</strong> Un décompte 3-2-1 avant chaque révélation, puis le projecteur s'ouvre sur l'angle mort en 700 ms. Si l'utilisateur réduit les animations : simples fondus, sans décompte.</p>
+<div style="display: flex; gap: 16px; align-items: center; background: #FFFFFF; border-radius: 20px; border: 1.5px solid #D5D5DE; padding: 14px">
+<div style="width: 72px; height: 132px; border: 2px solid #8A8A8A; border-radius: 12px; background: #EDEDED; flex: none; display: flex; align-items: center; justify-content: center"><div style="width: 52px; height: 96px; background: #FFFFFF; border: 1px solid #BDBDBD"></div></div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>Mode neutre.</strong> Pendant le test, ni scène, ni couleur, ni police de marque autour de la maquette : l'habillage ne doit pas influencer le clic.</p>
+</div>
+</section>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1660}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
