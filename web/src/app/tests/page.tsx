@@ -216,7 +216,7 @@ async function Dashboard() {
             </table>
           </div>
         )}
-        {rows.length > 0 && !rows.some((r) => r.test.title.startsWith("Tarifs v1")) && (
+        {rows.length > 0 && !rows.some((r) => r.test.title === "Tarifs v1 — page produit" && !r.test.sealedAt) && (
           <form action={seedDemoAction}>
             <button className="btn2 sm thin dash">Préparer la démo de soutenance</button>
           </form>

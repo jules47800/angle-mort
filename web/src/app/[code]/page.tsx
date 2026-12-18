@@ -36,6 +36,8 @@ async function Content({ params }: { params: Promise<{ code: string }> }) {
       imageW={test.imageW!}
       imageH={test.imageH!}
       format={test.format}
+      guessLabel={test.guessLabel}
+      eyeTracking={test.eyeTracking}
       visuals={{
         accueil: existsSync(path.join(process.cwd(), "public", "visuels", "accueil-reticule.webp")),
         fin: existsSync(path.join(process.cwd(), "public", "visuels", "fin-salle.webp")),

@@ -60,6 +60,7 @@ export function clientReport(r: Report) {
       success: a.success,
       sessionId: a.sessionId,
       timeMs: a.timeMs,
+      gaze: a.gaze,
     })),
     panel: r.panelAnswers.map((p) => ({
       x: p.x,

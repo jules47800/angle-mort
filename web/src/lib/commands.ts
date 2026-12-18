@@ -28,12 +28,21 @@ export function sealBet(id: string, input: { rate: number; risks: RiskZone[] }):
 }
 
 /** Ouvrir une séance live ou un lien (DEC-22), seulement après le pari et avant la révélation. */
-export function openTestSession(id: string, mode: SessionMode, label: string, code = ""): Result<Session> {
+export function openTestSession(
+  id: string,
+  mode: SessionMode,
+  label: string,
+  code = "",
+  options: { target?: number | null; closesAt?: string | null } = {},
+): Result<Session> {
   const t = getTest(id);
   if (!t) return { ok: false, error: "Test introuvable" };
   if (!t.sealedAt) return { ok: false, error: "Scelle d'abord le pari (DEC-03)." };
   if (t.revealedAt) return { ok: false, error: "Ce test est déjà révélé." };
-  const s = openSession(id, mode, label.trim().slice(0, 40) || (mode === "live" ? "Séance en direct" : "Lien partagé"), code.trim().toUpperCase());
+  const target = options.target && options.target > 0 ? Math.min(10_000, Math.round(options.target)) : null;
+  const closesAt = options.closesAt && !Number.isNaN(Date.parse(options.closesAt)) ? new Date(options.closesAt).toISOString() : null;
+  if (closesAt && Date.parse(closesAt) <= Date.now()) return { ok: false, error: "La date de clôture est déjà passée." };
+  const s = openSession(id, mode, label.trim().slice(0, 40) || (mode === "live" ? "Séance en direct" : "Lien partagé"), code.trim().toUpperCase(), { target, closesAt });
   return { ok: true, value: s };
 }
 

@@ -11,6 +11,7 @@ import {
   createTest,
   finishDiagnostic,
   finishRun,
+  listTests,
   newId,
   now,
   openSession,
@@ -68,9 +69,20 @@ function pick(r: ReturnType<typeof rng>, s: Spot) {
   return { x: Math.min(0.97, Math.max(0.03, s.cx + r.gauss() * s.sx)), y };
 }
 
+const LIVE_TITLE = "Tarifs v1 — page produit";
+const EXAMPLE_TITLE = "Exemple — tarifs v1";
+
+/** Prépare la démo sans rien dupliquer : ne crée que ce qui manque (démo rejouable). */
 export async function seedDemo(): Promise<void> {
-  // 1. Le test de la soutenance, prêt pour le pari en direct.
-  const live = createTest({ title: "Tarifs v1 — page produit", mission: MISSION });
+  const existing = listTests();
+  // 1. Le test de la soutenance, vierge et prêt pour le pari en direct.
+  if (!existing.some((t) => t.title === LIVE_TITLE && !t.sealedAt)) await seedLive();
+  // 2. L'exemple révélé, données fictives.
+  if (!existing.some((t) => t.demo && t.title === EXAMPLE_TITLE)) await seedExample();
+}
+
+async function seedLive(): Promise<void> {
+  const live = createTest({ title: LIVE_TITLE, mission: MISSION });
   updateTest(live.id, {
     image: await copyMockup("v1", live.id),
     imageSource: "demo",
@@ -79,9 +91,10 @@ export async function seedDemo(): Promise<void> {
     missionShort: "Coût total, 50 participants",
     correctZones: CORRECT,
   });
+}
 
-  // 2. L'exemple révélé, données fictives.
-  const ex = createTest({ title: "Exemple — tarifs v1", mission: MISSION, demo: true });
+async function seedExample(): Promise<void> {
+  const ex = createTest({ title: EXAMPLE_TITLE, mission: MISSION, demo: true });
   updateTest(ex.id, {
     image: await copyMockup("v1", ex.id),
     imageSource: "demo",
@@ -114,6 +127,7 @@ export async function seedDemo(): Promise<void> {
     }
   }
   closeAllSessions(ex.id);
+  addDemoGaze(ex.id);
 
   // Panel IA fictif : 6 personas × 5 passages.
   const run = createRun(ex.id, "exemple (fictif)", 5, 30);
@@ -191,4 +205,28 @@ export async function applyDemoV2(testId: string): Promise<void> {
 
 function rep<T>(n: number, item: T): T[] {
   return Array.from({ length: n }, () => item);
+}
+
+/**
+ * Traces de regard fictives pour l'exemple (DEC-52), étiquetées comme le reste de l'exemple :
+ * parmi les « sûrs mais ratés » sur le prix, 5 ont regardé la note sans la choisir, 7 ne l'ont jamais vue.
+ */
+export function addDemoGaze(testId: string): void {
+  updateTest(testId, { eyeTracking: true });
+  const r = rng(52);
+  const rows = db
+    .prepare("SELECT id, x, y FROM participants WHERE test_id = ? AND confidence = 'sur' AND success = 0 AND y < 0.45 ORDER BY id")
+    .all(testId) as { id: string; x: number; y: number }[];
+  const update = db.prepare("UPDATE participants SET gaze = ? WHERE id = ?");
+  rows.forEach((p, i) => {
+    const sawNote = i < 5;
+    const trace = Array.from({ length: 24 }, (_, k) => {
+      // D'abord le haut de la carte, puis (pour certains) un passage sur la note, et retour au prix.
+      const onNote = sawNote && k >= 10 && k < 13;
+      const cx = onNote ? 0.42 : 0.3 + 0.1 * Math.sin(k / 3);
+      const cy = onNote ? 0.66 : 0.22 + (k / 24) * 0.12;
+      return { x: Math.round(Math.min(1, Math.max(0, cx + r.gauss() * 0.03)) * 1000) / 1000, y: Math.round(Math.min(1, Math.max(0, cy + r.gauss() * 0.015)) * 1000) / 1000, t: k * 150 };
+    });
+    update.run(JSON.stringify(trace), p.id);
+  });
 }

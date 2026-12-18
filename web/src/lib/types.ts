@@ -24,6 +24,14 @@ export const CONFIDENCE_LABELS: Record<Confidence, string> = {
   devine: "J'ai deviné",
 };
 
+/** Q-04 : le troisième bouton peut s'appeler « J'ai deviné » ou « Au hasard » (moins un aveu). La valeur mesurée reste la même. */
+export type GuessLabel = "devine" | "hasard";
+export const GUESS_LABELS: Record<GuessLabel, string> = { devine: "J'ai deviné", hasard: "Au hasard" };
+
+export function confidenceLabel(c: Confidence, guess: GuessLabel = "devine"): string {
+  return c === "devine" ? GUESS_LABELS[guess] : CONFIDENCE_LABELS[c];
+}
+
 export type Format = "mobile" | "desktop";
 
 export type Test = {
@@ -39,6 +47,10 @@ export type Test = {
   pageElements: PageElement[];
   /** Audit rapide du code de la page capturée. */
   audit: AuditIssue[];
+  /** Libellé du troisième bouton de confiance (Q-04). */
+  guessLabel: GuessLabel;
+  /** Suivi du regard proposé aux participants, avec leur accord (IDEE-02, DEC-52). */
+  eyeTracking: boolean;
   imageW: number | null;
   imageH: number | null;
   mission: string;
@@ -65,6 +77,10 @@ export type Session = {
   status: "open" | "closed";
   openedAt: string;
   closedAt: string | null;
+  /** Objectif de réponses : la séance se ferme d'elle-même quand il est atteint (DEC-49). */
+  target: number | null;
+  /** Date de clôture automatique d'un lien à partager (DEC-49). */
+  closesAt: string | null;
 };
 
 export type Participant = {
@@ -79,6 +95,8 @@ export type Participant = {
   confidence: Confidence | null;
   success: boolean | null;
   timeMs: number | null;
+  /** Trace du regard sur la maquette avant le geste, si le participant l'a acceptée (DEC-52). */
+  gaze: { x: number; y: number; t: number }[] | null;
 };
 
 /** Une réponse humaine complète (le participant a touché l'écran et donné sa confiance). */

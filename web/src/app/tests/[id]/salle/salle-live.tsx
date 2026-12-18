@@ -13,11 +13,13 @@ function useSession(testId: string, code: string) {
 export function SalleLive({
   testId,
   code,
+  target,
   initial,
   reveal,
 }: {
   testId: string;
   code: string;
+  target: number | null;
   initial: { joined: number; answered: number };
   reveal: () => Promise<void>;
 }) {
@@ -61,7 +63,10 @@ export function SalleLive({
         ))}
         {squares === 0 && <span className="muted">En attente des premiers téléphones…</span>}
       </div>
-      <p style={{ fontSize: 19 }}>Les clics restent secrets jusqu&apos;à la révélation. Pas de copiage.</p>
+      <p style={{ fontSize: 19 }}>
+        Les clics restent secrets jusqu&apos;à la révélation. Pas de copiage.
+        {target ? ` Objectif : ${target} réponses.` : ""}
+      </p>
       <form
         ref={formRef}
         action={async () => {

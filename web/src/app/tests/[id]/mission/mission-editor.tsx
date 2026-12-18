@@ -26,6 +26,8 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
   const [format, setFormat] = useState<Format>(test.format);
   const [mission, setMission] = useState(test.mission);
   const [missionShort, setMissionShort] = useState(test.missionShort);
+  const [guessLabel, setGuessLabel] = useState(test.guessLabel);
+  const [eyeTracking, setEyeTracking] = useState(test.eyeTracking);
   const [zones, setZones] = useState<CorrectZone[]>(test.correctZones);
   const [drawing, setDrawing] = useState(!test.correctZones.length && Boolean(test.image));
   const [status, setStatus] = useState<string>(test.updatedAt ? `Enregistré · ${time(test.updatedAt)}` : "");
@@ -77,12 +79,12 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
     }
     setStatus("Modifications…");
     const t = setTimeout(async () => {
-      const res = await saveMissionAction(test.id, { title, format, mission, missionShort, correctZones: zones });
+      const res = await saveMissionAction(test.id, { title, format, mission, missionShort, correctZones: zones, guessLabel, eyeTracking });
       if (res.ok && res.savedAt) setStatus(`Enregistré · ${time(res.savedAt)}`);
       else setError(res.error ?? "Enregistrement impossible");
     }, 600);
     return () => clearTimeout(t);
-  }, [test.id, title, format, mission, missionShort, zones]);
+  }, [test.id, title, format, mission, missionShort, zones, guessLabel, eyeTracking]);
 
   async function upload(file: File) {
     setError(null);
@@ -388,6 +390,37 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
         </div>
 
         <div className="stack">
+          <span className="lab" id="lab-guess">
+            Troisième bouton de confiance
+          </span>
+          <div className="seg" role="group" aria-labelledby="lab-guess">
+            <button aria-pressed={guessLabel === "devine"} onClick={() => setGuessLabel("devine")}>
+              J&apos;ai deviné
+            </button>
+            <button aria-pressed={guessLabel === "hasard"} onClick={() => setGuessLabel("hasard")}>
+              Au hasard
+            </button>
+          </div>
+          <span className="muted" style={{ fontSize: 13 }}>
+            « J&apos;ai deviné » est plus franc, « Au hasard » moins gênant à avouer (Q-04). Les deux comptent comme « hésitant ». Pour trancher, fais deux séances
+            et compare la part de « sûrs » : c&apos;est le rôle d&apos;Angle mort.
+          </span>
+        </div>
+
+        <div className="stack">
+          <label className="row" style={{ gap: 10, flexWrap: "nowrap", alignItems: "flex-start" }}>
+            <input type="checkbox" checked={eyeTracking} onChange={(e) => setEyeTracking(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#121212", marginTop: 2 }} />
+            <span className="stack" style={{ gap: 4 }}>
+              <strong style={{ fontSize: 14 }}>Proposer le suivi du regard (expérimental)</strong>
+              <span className="muted" style={{ fontSize: 13 }}>
+                Sur un ordinateur avec caméra, le participant peut accepter qu&apos;on estime où il regarde avant de cliquer. Tout est calculé sur son appareil ;
+                seule la trace du regard sur la maquette est envoyée. Demande une page en HTTPS ou localhost (DEC-52).
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <div className="stack">
           <span className="lab">Bonne réponse</span>
           {zones.length === 0 ? (
             <div className="card" style={{ padding: 12, fontSize: 14 }}>
@@ -436,7 +469,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
             disabled={missing.length > 0 || pending}
             onClick={() =>
               startTransition(async () => {
-                const res = await saveMissionAction(test.id, { title, format, mission, missionShort, correctZones: zones });
+                const res = await saveMissionAction(test.id, { title, format, mission, missionShort, correctZones: zones, guessLabel, eyeTracking });
                 if (!res.ok) setError(res.error ?? "Enregistrement impossible");
                 else router.push(`/tests/${test.id}/pari`);
               })

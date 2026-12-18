@@ -4,9 +4,10 @@ import { clusterClicks, computeResults, inRect, inSentence, isSuccess, matrixOf,
 import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
 import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
 import { imageInfo } from "../src/lib/image-size.ts";
-import { quote } from "../src/lib/pricing.ts";
+import { PLANS, quote } from "../src/lib/pricing.ts";
 import { auditSource, detectRoutes, parseRepo } from "../src/lib/github-parse.ts";
 import { describePersona, initialsOf } from "../src/lib/persona-text.ts";
+import { fitGaze, gazeVerdict, predictGaze, toImage } from "../src/lib/gaze-math.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -177,5 +178,49 @@ describe("personas > describePersona", () => {
   it("makes two-letter initials", () => {
     assert.equal(initialsOf("Comparateur de prix"), "CD");
     assert.equal(initialsOf("pressé"), "PR");
+  });
+});
+
+describe("pricing > coherence with the demo mockups (Q-11)", () => {
+  const nbsp = (s: string) => s.replace(/ /g, " ");
+  it("shows the plan prices of pricing.ts on the trapped page (W2)", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const html = await readFile("scripts/maquettes-demo/tarifs-v1.html", "utf8");
+    assert.ok(html.includes(`${PLANS.pro.monthly} €`), "prix Pro");
+    assert.ok(html.includes(`${PLANS.etudiant.monthly} €`), "prix Étudiant");
+  });
+  it("shows the same total as the calculator on the corrected page (v2)", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const html = await readFile("scripts/maquettes-demo/tarifs-v2.html", "utf8");
+    const total = quote({ plan: "pro", participants: 50, tests: 1, panel: true, diagnostic: true }).total;
+    assert.ok(nbsp(html).includes(`${total} €`), "coût total");
+    assert.ok(html.includes(`${PLANS.etudiant.maxParticipants} participants`), "limite Étudiant");
+  });
+});
+
+describe("gaze > calibration and verdict", () => {
+  it("recovers a known mapping from eye features to the screen", () => {
+    const feats: number[][] = [];
+    const targets: { x: number; y: number }[] = [];
+    for (const [gx, gy, nx, ny] of [[0.3, 0.4, 0.5, 0.5], [0.7, 0.4, 0.5, 0.5], [0.5, 0.6, 0.48, 0.52], [0.4, 0.5, 0.52, 0.49], [0.6, 0.45, 0.51, 0.5], [0.35, 0.65, 0.5, 0.51]]) {
+      feats.push([gx, gy, nx, ny, 1]);
+      targets.push({ x: 2 * gx - 0.5 + 0.3 * nx, y: 1.5 * gy - 0.3 + 0.2 * ny });
+    }
+    const m = fitGaze(feats, targets, 1e-9);
+    const p = predictGaze(m, [0.55, 0.5, 0.5, 0.5, 1]);
+    assert.ok(Math.abs(p.x - (2 * 0.55 - 0.5 + 0.15)) < 0.01 && Math.abs(p.y - (1.5 * 0.5 - 0.3 + 0.1)) < 0.01);
+  });
+  it("tells 'seen but not chosen' from 'never seen'", () => {
+    const note = { x: 0.03, y: 0.64, w: 0.87, h: 0.05 };
+    const lookedAtNote = [0.1, 0.2, 0.66, 0.665, 0.3].map((y, i) => ({ x: 0.4, y, t: i * 100 }));
+    const stayedOnPrice = [0.3, 0.31, 0.32, 0.3, 0.29].map((y, i) => ({ x: 0.27, y, t: i * 100 }));
+    assert.equal(gazeVerdict(lookedAtNote, [note]), "vue");
+    assert.equal(gazeVerdict(stayedOnPrice, [note]), "pas_vue");
+    assert.equal(gazeVerdict(stayedOnPrice.slice(0, 2), [note]), "inconnu");
+  });
+  it("maps a screen point into the mockup, or drops it outside", () => {
+    const img = { left: 100, top: 50, width: 400, height: 800 };
+    assert.deepEqual(toImage({ x: 0.25, y: 0.5 }, { w: 1200, h: 900 }, img), { x: 0.5, y: 0.5 });
+    assert.equal(toImage({ x: 0.9, y: 0.5 }, { w: 1200, h: 900 }, img), null);
   });
 });

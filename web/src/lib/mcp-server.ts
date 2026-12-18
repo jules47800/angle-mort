@@ -283,11 +283,13 @@ export function buildMcpServer(request?: Request): McpServer {
         type: z.enum(["live", "link"]),
         nom: z.string().max(40).optional(),
         code: z.string().regex(/^[A-Za-z]{3}$/).optional().describe("Code à 3 lettres souhaité, si libre"),
+        objectif: z.number().int().min(1).max(10000).optional().describe("La séance se ferme d'elle-même à ce nombre de réponses"),
+        cloture: z.string().optional().describe("Date et heure de clôture automatique (ISO 8601), pour un lien"),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false },
     },
-    async ({ id, type, nom, code }) => {
-      const res = openTestSession(id, type, nom ?? "", code ?? "");
+    async ({ id, type, nom, code, objectif, cloture }) => {
+      const res = openTestSession(id, type, nom ?? "", code ?? "", { target: objectif ?? null, closesAt: cloture ?? null });
       if (!res.ok) return fail(res.error);
       return json({ code: res.value.code, lien_participant: `${joinBase(host, null)}/${res.value.code}`, salle: link(`/tests/${id}/salle`) });
     },

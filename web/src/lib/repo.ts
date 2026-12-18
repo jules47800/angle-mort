@@ -56,6 +56,8 @@ function toTest(r: Row): Test {
     sourceUrl: str(r.source_url),
     pageElements: json<PageElement[]>(r.page_elements, []),
     audit: json<AuditIssue[]>(r.audit, []),
+    guessLabel: r.guess_label === "hasard" ? "hasard" : "devine",
+    eyeTracking: Number(r.eye_tracking) === 1,
     imageW: num(r.image_w),
     imageH: num(r.image_h),
     mission: String(r.mission ?? ""),
@@ -99,6 +101,8 @@ type TestPatch = Partial<{
   sourceUrl: string | null;
   pageElements: PageElement[];
   audit: AuditIssue[];
+  guessLabel: Test["guessLabel"];
+  eyeTracking: boolean;
   imageW: number | null;
   imageH: number | null;
   mission: string;
@@ -118,6 +122,8 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   sourceUrl: "source_url",
   pageElements: "page_elements",
   audit: "audit",
+  guessLabel: "guess_label",
+  eyeTracking: "eye_tracking",
   imageW: "image_w",
   imageH: "image_h",
   mission: "mission",
@@ -135,7 +141,7 @@ export function updateTest(id: string, patch: TestPatch): void {
   for (const [key, value] of Object.entries(patch) as [keyof TestPatch, unknown][]) {
     if (value === undefined) continue;
     sets.push(`${COLUMNS[key]} = ?`);
-    values.push(Array.isArray(value) ? JSON.stringify(value) : (value as string | number | null));
+    values.push(Array.isArray(value) ? JSON.stringify(value) : typeof value === "boolean" ? (value ? 1 : 0) : (value as string | number | null));
   }
   if (!sets.length) return;
   sets.push("updated_at = ?");
@@ -159,6 +165,8 @@ function toSession(r: Row): Session {
     status: r.status as Session["status"],
     openedAt: String(r.opened_at),
     closedAt: str(r.closed_at),
+    target: num(r.target),
+    closesAt: str(r.closes_at),
   };
 }
 
@@ -177,22 +185,41 @@ function freeCode(): string {
   throw new Error("Plus de code de séance disponible");
 }
 
-export function openSession(testId: string, mode: SessionMode, label: string, wanted?: string): Session {
+export function openSession(
+  testId: string,
+  mode: SessionMode,
+  label: string,
+  wanted?: string,
+  options: { target?: number | null; closesAt?: string | null } = {},
+): Session {
   const code = wanted && /^[A-Z]{3}$/.test(wanted) && isCodeFree(wanted) ? wanted : freeCode();
   const id = newId();
   db.prepare(
-    "INSERT INTO sessions (id, test_id, code, label, mode, status, opened_at) VALUES (?, ?, ?, ?, ?, 'open', ?)",
-  ).run(id, testId, code, label, mode, now());
+    "INSERT INTO sessions (id, test_id, code, label, mode, status, opened_at, target, closes_at) VALUES (?, ?, ?, ?, ?, 'open', ?, ?, ?)",
+  ).run(id, testId, code, label, mode, now(), options.target ?? null, options.closesAt ?? null);
   return toSession(db.prepare("SELECT * FROM sessions WHERE id = ?").get(id) as Row);
 }
 
 export function listSessions(testId: string): Session[] {
-  return (db.prepare("SELECT * FROM sessions WHERE test_id = ? ORDER BY opened_at").all(testId) as Row[]).map(toSession);
+  return (db.prepare("SELECT * FROM sessions WHERE test_id = ? ORDER BY opened_at").all(testId) as Row[]).map(toSession).map(enforceEnd);
 }
 
 export function getSessionByCode(code: string): Session | null {
   const r = db.prepare("SELECT * FROM sessions WHERE code = ?").get(code.toUpperCase()) as Row | undefined;
-  return r ? toSession(r) : null;
+  return r ? enforceEnd(toSession(r)) : null;
+}
+
+/**
+ * Clôture automatique (DEC-49) : une séance se ferme d'elle-même à son objectif de réponses ou à
+ * sa date. Le designer n'a pas besoin de surveiller les arrivées, qui restent scellées (Q-08).
+ */
+export function enforceEnd(s: Session): Session {
+  if (s.status !== "open") return s;
+  const late = s.closesAt != null && Date.now() > new Date(s.closesAt).getTime();
+  const full = s.target != null && sessionCounts(s.id).answered >= s.target;
+  if (!late && !full) return s;
+  closeSession(s.id);
+  return { ...s, status: "closed", closedAt: now() };
 }
 
 export function closeSession(id: string): void {
@@ -218,6 +245,7 @@ function toParticipant(r: Row): Participant {
     confidence: (r.confidence as Confidence) ?? null,
     success: r.success == null ? null : Number(r.success) === 1,
     timeMs: num(r.time_ms),
+    gaze: r.gaze == null ? null : json<{ x: number; y: number; t: number }[] | null>(r.gaze, null),
   };
 }
 
@@ -246,14 +274,14 @@ export function withdrawParticipant(token: string): boolean {
 
 export function recordAnswer(
   token: string,
-  a: { x: number; y: number; confidence: Confidence; success: boolean; timeMs: number },
+  a: { x: number; y: number; confidence: Confidence; success: boolean; timeMs: number; gaze?: { x: number; y: number; t: number }[] | null },
 ): boolean {
   const res = db
     .prepare(
-      `UPDATE participants SET x = ?, y = ?, confidence = ?, success = ?, time_ms = ?, answered_at = ?
+      `UPDATE participants SET x = ?, y = ?, confidence = ?, success = ?, time_ms = ?, answered_at = ?, gaze = ?
        WHERE token = ? AND answered_at IS NULL`,
     )
-    .run(a.x, a.y, a.confidence, a.success ? 1 : 0, Math.round(a.timeMs), now(), token);
+    .run(a.x, a.y, a.confidence, a.success ? 1 : 0, Math.round(a.timeMs), now(), a.gaze?.length ? JSON.stringify(a.gaze) : null, token);
   return Number(res.changes) > 0;
 }
 

@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { BlindSpotSummary, gapSentence, MapView, mapSentence, Matrix, Numbers } from "@/components/reveal-parts";
 import { Shot, ZoneBox } from "@/components/shot";
 import type { ClientReport } from "@/lib/load";
+import { gazeSummary } from "@/lib/gaze-math";
 import { inRect } from "@/lib/results";
-import { CONFIDENCE_LABELS, type Hypothesis } from "@/lib/types";
+import { Heatmap } from "@/components/heatmap";
+import { confidenceLabel, type Hypothesis } from "@/lib/types";
 import { usePoll, type TestStatus } from "@/lib/use-poll";
 import { duplicateAsV2Action, feedbackAction, generateV2Action, startAgentsAction, startDiagnosticAction } from "../../../actions";
 
@@ -85,6 +87,7 @@ export function ReportTabs({ report, initialTab, hasKey }: { report: ClientRepor
               <BlindSpotSummary report={report} />
             </div>
           </div>
+          <GazePanel report={report} />
         </Panel>
         <Panel id="diagnostic" tab={tab}>
           <Diagnostic report={report} hasKey={hasKey} />
@@ -104,6 +107,64 @@ function Panel({ id, tab, children }: { id: TabId; tab: TabId; children: React.R
   return (
     <section id={`panel-${id}`} role="tabpanel" aria-labelledby={`tab-${id}`} hidden={tab !== id} className="stack" style={{ gap: 24 }}>
       {children}
+    </section>
+  );
+}
+
+/* ---------- Regard (IDEE-02, DEC-52) ---------- */
+
+function GazePanel({ report }: { report: ClientReport }) {
+  const { test, humans } = report;
+  const g = gazeSummary(humans, test.correctZones);
+  if (!test.eyeTracking && !g.tracked) return null;
+  const target = test.correctZones[0]?.label ?? "la bonne réponse";
+  const points = humans.filter((h) => !h.success && (h.gaze?.length ?? 0) >= 5).flatMap((h) => h.gaze ?? []);
+  return (
+    <section className="card stack" style={{ padding: 20, gap: 14 }} aria-labelledby="regard-titre">
+      <div className="row" style={{ justifyContent: "space-between" }}>
+        <h2 id="regard-titre" className="disp" style={{ fontSize: 20, fontWeight: 800 }}>
+          Ce qu&apos;ils ont regardé avant de se tromper
+        </h2>
+        <span className="chip dash">Expérimental · webcam</span>
+      </div>
+      {g.tracked === 0 ? (
+        <p className="muted">Aucun participant n&apos;a encore accepté le suivi du regard. Il est proposé sur ordinateur, en HTTPS ou en local.</p>
+      ) : (
+        <div style={{ display: "flex", gap: 28, flexWrap: "wrap", alignItems: "flex-start" }}>
+          {test.image && points.length > 0 && (
+            <Shot image={test.image} imageW={test.imageW!} imageH={test.imageH!} format={test.format} width={test.format === "mobile" ? 220 : "min(420px, 100%)"}>
+              <Heatmap points={points} radius={0.12} />
+              {test.correctZones.map((z, i) => (
+                <ZoneBox key={i} rect={z} kind="correct" />
+              ))}
+            </Shot>
+          )}
+          <div className="stack" style={{ flex: "1 1 320px", gap: 10 }}>
+            <p style={{ fontSize: 17 }}>
+              {g.tracked} participant{g.tracked > 1 ? "s" : ""} suivi{g.tracked > 1 ? "s" : ""}, dont {g.failed} trompé{g.failed > 1 ? "s" : ""}.
+            </p>
+            <div className="calc-line mono">
+              <span>ONT VU {target.toUpperCase()}, SANS LA CHOISIR</span>
+              <strong>{g.vue}</strong>
+            </div>
+            <div className="calc-line mono">
+              <span>NE L&apos;ONT JAMAIS REGARDÉE</span>
+              <strong>{g.pasVue}</strong>
+            </div>
+            <p className="muted" style={{ fontSize: 14 }}>
+              {g.vue > g.pasVue
+                ? "L'information est vue mais mal comprise : retravaille le message, pas seulement sa taille."
+                : g.pasVue > 0
+                  ? "L'information passe inaperçue : un problème de visibilité, avant d'être un problème de texte."
+                  : "Pas assez de regards pour conclure."}
+            </p>
+            <p className="muted" style={{ fontSize: 12 }}>
+              Une webcam situe le regard à quelques centimètres près : la zone est élargie, et le verdict demande au moins deux estimations dedans. Carte : regards des
+              participants trompés.
+            </p>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
@@ -426,7 +487,7 @@ function Agents({ report, hasKey }: { report: ClientReport; hasKey: boolean }) {
                   <>
                     <span style={{ fontSize: 14 }}>
                       A cliqué sur <strong>{a.element}</strong>
-                      {a.confidence ? ` · ${CONFIDENCE_LABELS[a.confidence].toLowerCase()}` : ""}
+                      {a.confidence ? ` · ${confidenceLabel(a.confidence, report.test.guessLabel).toLowerCase()}` : ""}
                     </span>
                     <span className="muted" style={{ fontSize: 14 }}>
                       {a.reasoning}
@@ -498,7 +559,7 @@ function Participants({ report }: { report: ClientReport }) {
                   <td className="num-cell">{i + 1}</td>
                   <td>{sessionLabel(h.sessionId)}</td>
                   <td>{label(h)}</td>
-                  <td>{CONFIDENCE_LABELS[h.confidence]}</td>
+                  <td>{confidenceLabel(h.confidence, test.guessLabel)}</td>
                   <td>
                     {h.success ? "Réussi" : "Raté"}
                     {!h.success && h.confidence === "sur" && (
@@ -540,7 +601,7 @@ function Participants({ report }: { report: ClientReport }) {
                   <tr key={i}>
                     <td>{p.personaName}</td>
                     <td>{p.element}</td>
-                    <td>{CONFIDENCE_LABELS[p.confidence]}</td>
+                    <td>{confidenceLabel(p.confidence, test.guessLabel)}</td>
                     <td>{p.success ? "Réussi" : "Raté"}</td>
                     <td className="muted">« {p.thought} »</td>
                   </tr>

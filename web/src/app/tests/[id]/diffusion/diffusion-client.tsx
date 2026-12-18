@@ -46,6 +46,8 @@ export function LiveFooter({
   const answered = status ? status.sessions.reduce((s, x) => s + x.answered, 0) : initial.answered;
   const joined = status ? status.sessions.reduce((s, x) => s + x.joined, 0) : initial.joined;
   const open = status ? status.sessions.some((s) => s.status === "open") : hasOpen;
+  const [confirmSmall, setConfirmSmall] = useState(false);
+  const small = answered > 0 && answered < 10;
   return (
     <div className="footer-bar">
       <span className="mono" style={{ fontSize: 14 }} aria-live="polite">
@@ -57,11 +59,23 @@ export function LiveFooter({
             <button className="btn2">Clore sans révéler</button>
           </form>
         )}
-        <form action={reveal}>
-          <button className="btn" disabled={answered === 0}>
+        {/* Q-07 : sous 10 réponses, la carte et le diagnostic disent peu. On prévient, on ne bloque pas. */}
+        {small && !confirmSmall ? (
+          <button className="btn" onClick={() => setConfirmSmall(true)}>
             Clore et révéler →
           </button>
-        </form>
+        ) : (
+          <form action={reveal} className="row" style={{ gap: 10 }}>
+            {small && (
+              <span className="muted" style={{ fontSize: 13, maxWidth: 300 }} role="status">
+                Seulement {answered} réponse{answered > 1 ? "s" : ""} : la carte sera peu lisible. Visons 30.
+              </span>
+            )}
+            <button className="btn" disabled={answered === 0}>
+              {small ? "Révéler quand même" : "Clore et révéler →"}
+            </button>
+          </form>
+        )}
       </div>
     </div>
   );

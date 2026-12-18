@@ -38,7 +38,7 @@ export async function newTestAction() {
 
 export async function saveMissionAction(
   id: string,
-  input: { title: string; format: Format; mission: string; missionShort: string; correctZones: CorrectZone[] },
+  input: { title: string; format: Format; mission: string; missionShort: string; correctZones: CorrectZone[]; guessLabel?: "devine" | "hasard"; eyeTracking?: boolean },
 ): Promise<{ ok: boolean; error?: string; savedAt?: string }> {
   const t = getTest(id);
   if (!t) return { ok: false, error: "Test introuvable" };
@@ -49,6 +49,8 @@ export async function saveMissionAction(
     mission: input.mission.trim().slice(0, 200),
     missionShort: input.missionShort.trim().slice(0, 48),
     correctZones: input.correctZones.slice(0, 4).map((z) => ({ ...cleanRect(z), label: z.label.slice(0, 60) })),
+    guessLabel: input.guessLabel === "hasard" ? "hasard" : "devine",
+    eyeTracking: Boolean(input.eyeTracking),
   });
   return { ok: true, savedAt: new Date().toISOString() };
 }
@@ -101,8 +103,8 @@ export async function startPanelAction(id: string, passes: number): Promise<{ ok
   return { ok: true };
 }
 
-export async function openSessionAction(id: string, mode: SessionMode, label: string, code: string) {
-  const res = openTestSession(id, mode, label, code);
+export async function openSessionAction(id: string, mode: SessionMode, label: string, code: string, options: { target?: number | null; closesAt?: string | null } = {}) {
+  const res = openTestSession(id, mode, label, code, options);
   if (!res.ok) redirect(getTest(id)?.revealedAt ? `/tests/${id}/rapport` : `/tests/${id}/pari`);
   redirect(mode === "live" ? `/tests/${id}/salle` : `/tests/${id}/diffusion?lien=${res.value.code}`);
 }

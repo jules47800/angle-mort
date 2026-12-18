@@ -21,6 +21,12 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 
 **En salle** : utilise `npm run demo` (build de production, plus rapide et plus stable). Les téléphones doivent être sur le même réseau Wi-Fi que l'ordinateur ; l'adresse affichée sous le QR code est celle du réseau local. Au premier lancement, Windows peut demander d'autoriser Node dans le pare-feu.
 
+## Séances, réglages et regard
+
+- **Objectif et clôture automatique** (DEC-49) : une séance se ferme seule à son objectif de réponses ou à une date ; avec un lien, les réponses restent scellées jusqu'à la révélation. Révéler sous 10 réponses déclenche un avertissement.
+- **Libellé du 3ᵉ bouton de confiance** réglable par test : « J'ai deviné » ou « Au hasard » (DEC-50).
+- **Suivi du regard** (expérimental, DEC-52) : à activer par test. Le participant accepte ou non ; tout est calculé dans son navigateur (MediaPipe), seule la trace du regard sur la maquette est envoyée. Il faut une page en HTTPS ou `localhost` : en séance live sur le Wi-Fi (HTTP), les téléphones ne peuvent pas activer la caméra.
+
 ## Trois sources de test (DEC-19)
 
 - **Maquette** : une capture importée (PNG, JPEG, WebP).

@@ -4,6 +4,7 @@ import { completeJson, DIAGNOSTIC_MODEL, imageDataUrl } from "./openrouter";
 import { personaName } from "./persona-store";
 import { cleanHypotheses, type Raw } from "./diagnostic-quality";
 import { createDiagnostic, finishDiagnostic } from "./repo";
+import { gazeSummary } from "./gaze-math";
 import type { Diagnostic, Rect } from "./types";
 
 /*
@@ -112,6 +113,12 @@ function brief(r: Report, zoneNames: string[]): string {
         zone_du_pari: c.risk,
       })),
     },
+    regard: (() => {
+      const g = gazeSummary(r.answers, test.correctZones);
+      return g.tracked
+        ? { participants_suivis: g.tracked, trompes_ayant_vu_la_bonne_reponse: g.vue, trompes_ne_l_ayant_jamais_regardee: g.pasVue, precision: "webcam, approximative" }
+        : "non mesuré";
+    })(),
     panel_ia: results.panel
       ? {
           reponses: results.panel.n,

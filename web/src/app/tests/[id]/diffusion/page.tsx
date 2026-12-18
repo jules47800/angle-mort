@@ -55,6 +55,12 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             <p className="muted" style={{ fontSize: 14 }}>
               QR code au vidéoprojecteur, compteur en direct, aucun clic visible avant la révélation (DEC-04).
             </p>
+            {test.format === "desktop" && (
+              <p className="note" role="note">
+                Ta maquette est un écran d&apos;ordinateur : en salle, les participants la verront réduite sur leur téléphone, avec des cibles trop petites
+                (Q-02). Pour mesurer juste, préfère le lien à partager, ouvert sur ordinateur.
+              </p>
+            )}
             {openLive ? (
               <Link className="btn" href={`/tests/${id}/salle`}>
                 Retour à la salle · {openLive.code}
@@ -62,7 +68,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             ) : (
               <form action={async (fd: FormData) => {
                 "use server";
-                await openSessionAction(id, "live", String(fd.get("label") ?? ""), String(fd.get("code") ?? ""));
+                await openSessionAction(id, "live", String(fd.get("label") ?? ""), String(fd.get("code") ?? ""), { target: Number(fd.get("target")) || null });
               }} className="stack" style={{ gap: 12 }}>
                 <div className="stack">
                   <label htmlFor="live-label" className="lab">
@@ -75,6 +81,12 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                     Code à 3 lettres (facultatif)
                   </label>
                   <input id="live-code" name="code" className="field mono" placeholder="GVA" maxLength={3} pattern="[A-Za-z]{3}" style={{ width: 120, textTransform: "uppercase", fontSize: 18, fontWeight: 700, letterSpacing: ".08em" }} />
+                </div>
+                <div className="stack">
+                  <label htmlFor="live-target" className="lab">
+                    Objectif de réponses (facultatif)
+                  </label>
+                  <input id="live-target" name="target" type="number" min={1} max={10000} className="field mono" placeholder="30" style={{ width: 120 }} />
                 </div>
                 <button className="btn">Ouvrir la salle</button>
               </form>
@@ -91,7 +103,10 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
             </p>
             <form action={async (fd: FormData) => {
               "use server";
-              await openSessionAction(id, "link", String(fd.get("label") ?? ""), "");
+              await openSessionAction(id, "link", String(fd.get("label") ?? ""), "", {
+                target: Number(fd.get("target")) || null,
+                closesAt: String(fd.get("closesAt") ?? "") || null,
+              });
             }} className="stack" style={{ gap: 12 }}>
               <div className="stack">
                 <label htmlFor="link-label" className="lab">
@@ -99,6 +114,30 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                 </label>
                 <input id="link-label" name="label" className="field" placeholder="Ex. : Newsletter de décembre" maxLength={40} />
               </div>
+              <div className="row" style={{ gap: 12, alignItems: "flex-end" }}>
+                <div className="stack">
+                  <label htmlFor="link-target" className="lab">
+                    Clore à
+                  </label>
+                  <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                    <input id="link-target" name="target" type="number" min={1} max={10000} defaultValue={50} className="field mono" style={{ width: 96 }} />
+                    <span className="muted" style={{ fontSize: 14 }}>
+                      réponses
+                    </span>
+                  </div>
+                </div>
+                <div className="stack">
+                  <label htmlFor="link-date" className="lab">
+                    ou le
+                  </label>
+                  <input id="link-date" name="closesAt" type="datetime-local" className="field" />
+                </div>
+              </div>
+              {/* Q-08 : avec un lien, les réponses restent scellées ; la clôture automatique évite d'aller les surveiller. */}
+              <p className="muted" style={{ fontSize: 13 }}>
+                Le lien se ferme seul à l&apos;objectif ou à la date. D&apos;ici là, tu ne vois qu&apos;un compteur : pas de quoi être tenté de relancer selon les premiers
+                clics.
+              </p>
               <button className="btn2">Créer un lien</button>
             </form>
           </section>
@@ -117,6 +156,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                     <th scope="col">Type</th>
                     <th scope="col">Adresse</th>
                     <th scope="col">Réponses</th>
+                    <th scope="col">Clôture</th>
                     <th scope="col">État</th>
                   </tr>
                 </thead>
@@ -135,6 +175,11 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                         </td>
                         <td className="num-cell">
                           {c.answered} / {c.joined}
+                        </td>
+                        <td className="num-cell" style={{ fontSize: 13 }}>
+                          {[s.target ? `à ${s.target}` : null, s.closesAt ? `le ${new Date(s.closesAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : null]
+                            .filter(Boolean)
+                            .join(" ou ") || <span className="muted">à la main</span>}
                         </td>
                         <td>{s.status === "open" ? <span className="chip"><span className="dot live-dot" aria-hidden="true" />Ouvert</span> : <span className="chip dash">Clos</span>}</td>
                       </tr>

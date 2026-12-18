@@ -9,7 +9,7 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Concept et décisions de départ : [`docs/journal-decisions.md`](docs/journal-decisions.md)
 - [x] Parcours et liste des écrans : [`docs/parcours-ecrans.md`](docs/parcours-ecrans.md)
 - [x] Wireframes basse fidélité v1 : [`maquettes/wireframes-v1/`](maquettes/wireframes-v1/), canvas en ligne : https://claude.ai/artifact/WpMbKfBVmteFxfTwHswR5s (privé, à partager depuis le menu Share)
-- [ ] Réponses aux questions ouvertes (Q-01 à Q-07)
+- [x] Questions ouvertes Q-01 à Q-11 tranchées (voir le journal)
 - [x] Direction artistique : A « Instrument » + mise en scène de B, voir [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - [x] Maquettes haute fidélité v1 (page « Haute fidélité v1 » du canvas)
 - [x] Visuels générés (accueil, fin, page produit), voir DEC-43 ; avis à recueillir
@@ -19,5 +19,5 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Page produit W1 codée (DEC-42), espace designer verrouillé (DEC-41)
 - [x] Sources URL (robot de capture, audit) et GitHub (écrans, audit, propositions IA), DEC-45 et DEC-46
 - [x] Lien à partager : information RGPD et droit de retrait (DEC-44)
-- [ ] Données pré-collectées auprès d'étudiants
+- [ ] Données pré-collectées auprès d'étudiants : objectif 30, lien une semaine avant la soutenance (DEC-49)
 - [ ] Tests utilisateurs, itération v2

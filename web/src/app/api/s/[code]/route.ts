@@ -66,13 +66,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
     const y = Number(body.y);
     const confidence = body.confidence as Confidence;
     if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1) || !CONF.includes(confidence)) return json({ error: "Réponse invalide" }, 400);
+    // Trace du regard (DEC-52) : seulement si le test la propose ; points validés, 300 au plus.
+    const gaze =
+      test.eyeTracking && Array.isArray(body.gaze)
+        ? (body.gaze as unknown[])
+            .slice(0, 300)
+            .map((g) => g as { x?: unknown; y?: unknown; t?: unknown })
+            .filter((g) => [g.x, g.y, g.t].every((v) => typeof v === "number" && Number.isFinite(v)) && (g.x as number) >= 0 && (g.x as number) <= 1 && (g.y as number) >= 0 && (g.y as number) <= 1)
+            .map((g) => ({ x: Math.round((g.x as number) * 1000) / 1000, y: Math.round((g.y as number) * 1000) / 1000, t: Math.round(g.t as number) }))
+        : null;
     const ok = recordAnswer(me.token, {
       x,
       y,
       confidence,
       success: isSuccess({ x, y }, test.correctZones),
       timeMs: Math.min(600_000, Math.max(0, Number(body.timeMs) || 0)),
+      gaze,
     });
+    // L'objectif de réponses atteint ferme la séance (DEC-49).
+    getSessionByCode(code);
     // Un seul geste compte (DEC-14) : une deuxième réponse est ignorée.
     return json({ ok: true, duplicate: !ok });
   }

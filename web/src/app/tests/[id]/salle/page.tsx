@@ -76,7 +76,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
               {test.mission}
             </p>
           </div>
-          <SalleLive testId={id} code={session.code} initial={sessionCounts(session.id)} reveal={revealAction.bind(null, id)} />
+          <SalleLive testId={id} code={session.code} target={session.target} initial={sessionCounts(session.id)} reveal={revealAction.bind(null, id)} />
         </div>
       </div>
     </div>

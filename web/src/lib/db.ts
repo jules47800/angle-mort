@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS agent_runs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_agent_runs_test ON agent_runs(test_id);
--- v3 : colonnes source_url, page_elements, audit (migration ci-dessous)
+-- v4 : objectif et clôture des séances, libellé de confiance, suivi du regard (migrations ci-dessous)
 
 CREATE TABLE IF NOT EXISTS personas (
   id TEXT PRIMARY KEY,
@@ -144,6 +144,13 @@ function migrate(conn: DatabaseSync): void {
   if (!cols.includes("source_url")) conn.exec("ALTER TABLE tests ADD COLUMN source_url TEXT");
   if (!cols.includes("page_elements")) conn.exec("ALTER TABLE tests ADD COLUMN page_elements TEXT NOT NULL DEFAULT '[]'");
   if (!cols.includes("audit")) conn.exec("ALTER TABLE tests ADD COLUMN audit TEXT NOT NULL DEFAULT '[]'");
+  if (!cols.includes("guess_label")) conn.exec("ALTER TABLE tests ADD COLUMN guess_label TEXT NOT NULL DEFAULT 'devine'");
+  if (!cols.includes("eye_tracking")) conn.exec("ALTER TABLE tests ADD COLUMN eye_tracking INTEGER NOT NULL DEFAULT 0");
+  const scols = (conn.prepare("PRAGMA table_info(sessions)").all() as { name: string }[]).map((c) => c.name);
+  if (!scols.includes("target")) conn.exec("ALTER TABLE sessions ADD COLUMN target INTEGER");
+  if (!scols.includes("closes_at")) conn.exec("ALTER TABLE sessions ADD COLUMN closes_at TEXT");
+  const pcols = (conn.prepare("PRAGMA table_info(participants)").all() as { name: string }[]).map((c) => c.name);
+  if (!pcols.includes("gaze")) conn.exec("ALTER TABLE participants ADD COLUMN gaze TEXT");
 }
 
 function open(): DatabaseSync {

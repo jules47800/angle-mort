@@ -53,6 +53,10 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-46 | Source GitHub : écrans repérés, audit du code, propositions de l'IA validées par le designer | Validé (DEC-19, étape 3) |
 | DEC-47 | Page Personas : créer ses personas par curseurs de comportement, texte modèle retouchable | Validé (maquette D4) |
 | DEC-48 | Dessin des zones au clavier, libellé repris de l'élément détecté | Validé (accessibilité) |
+| DEC-49 | Objectif de réponses et clôture automatique des séances ; résultats scellés pour les liens | Validé (répond à Q-07 et Q-08) |
+| DEC-50 | Libellé du 3e bouton de confiance réglable par test | Validé (répond à Q-04) |
+| DEC-51 | Prix fictifs à source unique, cohérence vérifiée par un test | Validé (répond à Q-11) |
+| DEC-52 | Suivi du regard expérimental : accord explicite, calcul sur l'appareil, verdict vu / pas vu | Validé (IDEE-02, proposé par Jules) |
 
 ---
 
@@ -384,13 +388,42 @@ Choix : la maquette devient focusable en mode dessin. Au clavier, un cadre appar
 
 Au passage : quand la zone épouse un élément détecté, à la souris comme au clavier, son nom accessible devient le libellé de la zone (« « Choisir Pro » » au lieu de « la bonne réponse »). Ces libellés reviennent ensuite dans la révélation et le diagnostic (DEC-29). Les zones à risque du pari profitent aussi de l'accroche.
 
+## DEC-49 — Objectif de réponses et clôture automatique (répond à Q-07 et Q-08)
+
+**Q-07** (combien de participants, et quand ?) devient une fonction du produit. Chaque séance peut avoir un **objectif de réponses** ; on suggère 50 pour un lien, et on vise 30 pour une salle, seuil à partir duquel la carte de chaleur se lit. Le présentateur voit l'objectif sur l'écran de salle. Révéler sous 10 réponses reste possible, mais un avertissement le dit d'abord : « Seulement 4 réponses : la carte sera peu lisible. Visons 30. » On prévient, on ne bloque pas. Pour la soutenance, le plan reste humain : faire passer le lien à la classe une semaine avant, objectif 30, pour avoir une carte qui parle quand le jury ajoute ses 5 clics en direct.
+
+**Q-08** (avec un lien, le designer voit-il arriver les résultats avant de clore ?) : **non**. Il ne voit qu'un compteur, comme en salle (DEC-04). Le lien **se ferme seul** à l'objectif ou à une date choisie à l'ouverture : le designer n'a aucune raison d'aller surveiller les premiers clics, ni la tentation de relancer la diffusion selon ce qu'il verrait. Son pari est scellé, ses données restent propres. Testé de bout en bout via le MCP : la séance se ferme à la 2ᵉ réponse sur un objectif de 2, et un 3ᵉ participant est refusé.
+
+## DEC-50 — Le libellé du troisième bouton se règle par test (répond à Q-04)
+
+« J'ai deviné » est franc mais sonne comme un aveu ; « Au hasard » est plus facile à dire mais peut sembler désinvolte. Plutôt que de trancher par une opinion, le designer choisit le libellé dans les réglages du test (« J'ai deviné » par défaut). Les deux comptent comme « hésitant » dans la matrice. Pour trancher vraiment, on fait deux séances, une par libellé, et on compare la part de « sûrs » : Angle mort mesure sa propre interface, comme il le fait pour les tarifs (DEC-23).
+
+## DEC-51 — Des prix fictifs, mais cohérents partout (répond à Q-11)
+
+Les montants restent fictifs et assumés comme tels : Pro 19 €/mois, Étudiant 5 €/mois (30 participants par test), Équipe 49 €/mois crédits IA compris, crédits IA 3 € par test (panel 2 €, diagnostic 1 €). Ce qui comptait dans Q-11, c'était la **cohérence** entre la page produit (W1), les tarifs piégés (W2), la v2 corrigée et le diagnostic de la démo.
+
+Elle est maintenant garantie : une seule source (`web/src/lib/pricing.ts`) alimente le calculateur, et un test lit les maquettes de démo pour vérifier qu'elles affichent les mêmes montants (19 €, 5 €, 22 € tout compris, 30 participants). Changer un prix sans régénérer les maquettes (`npm run maquettes`) fait échouer les tests.
+
+## DEC-52 — Suivi du regard, en option expérimentale (IDEE-02)
+
+Idée de Jules : estimer, avec la caméra et l'accord explicite du participant, où il regarde avant son geste. C'est la question que pose l'angle mort : **a-t-il vu la bonne réponse sans la comprendre, ou ne l'a-t-il jamais vue ?** Deux défauts différents, deux correctifs différents (le message ou la visibilité).
+
+Ce qui est codé :
+- **Option par test**, désactivée par défaut, dans les réglages de la mission.
+- **Accord explicite** du participant, sur un écran à part, avec « Non merci, continuer » au même niveau que « Oui ». L'écran dit exactement ce qui se passe : les images de la caméra ne quittent jamais l'ordinateur, seul le point regardé sur la maquette est envoyé ; la caméra s'éteint au geste ; le moteur de détection se télécharge depuis les serveurs de Google.
+- **Calcul sur l'appareil** avec MediaPipe Face Landmarker (licence Apache 2.0, préférée à OpenFace, réservé à la recherche non commerciale, et à WebGazer, sous GPL) : position de l'iris dans chaque œil et position de la tête, puis calibration par régression sur 9 points, et un point de contrôle. Si la calibration est trop imprécise, ou la caméra refusée, on continue sans le regard, et la réponse compte autant.
+- **Pendant le test**, une estimation toutes les 100 ms, ramenée sur la maquette, 300 points au plus ; la barre neutre affiche « ● regard suivi ».
+- **Au rapport**, onglet « Angle mort » : parmi les participants trompés et suivis, combien ont vu la bonne réponse sans la choisir et combien ne l'ont jamais regardée, avec la carte de leurs regards. Le diagnostic IA reçoit ces chiffres.
+
+Limites assumées, écrites dans l'interface : une webcam situe le regard à quelques centimètres près, donc la zone est élargie et le verdict demande au moins deux estimations dedans. La caméra exige une page sécurisée : **HTTPS ou localhost**. En séance live sur le Wi-Fi (HTTP), les téléphones ne peuvent pas l'utiliser ; l'option vise le lien à partager, sur ordinateur, après un déploiement en HTTPS. L'exemple de démo contient des traces de regard fictives pour montrer le rapport.
+
 ---
 
 ## Idées pour après la v1
 
 | Code | Idée | Pourquoi c'est intéressant |
 |---|---|---|
-| IDEE-02 | **Suivi du regard par webcam** (OpenFace ou équivalent, proposé par Jules), avec consentement explicite | Distinguer « je n'ai pas vu la note » de « je l'ai vue mais mal comprise » : c'est exactement la question que pose l'angle mort. Réserves : précision d'une webcam de l'ordre de quelques centimètres à l'écran, encore moins sur téléphone ; calibrage qui casse la promesse des 30 secondes ; données du visage sensibles au sens du RGPD ; licence d'OpenFace limitée à la recherche non commerciale (à vérifier). Piste : en option, sur ordinateur, avec le lien à partager, traitement dans le navigateur, et seulement « a regardé la zone : oui / non ». |
+| IDEE-02 | **Suivi du regard par webcam** : **réalisé** en option expérimentale, voir DEC-52 — (OpenFace ou équivalent, proposé par Jules), avec consentement explicite | Distinguer « je n'ai pas vu la note » de « je l'ai vue mais mal comprise » : c'est exactement la question que pose l'angle mort. Réserves : précision d'une webcam de l'ordre de quelques centimètres à l'écran, encore moins sur téléphone ; calibrage qui casse la promesse des 30 secondes ; données du visage sensibles au sens du RGPD ; licence d'OpenFace limitée à la recherche non commerciale (à vérifier). Piste : en option, sur ordinateur, avec le lien à partager, traitement dans le navigateur, et seulement « a regardé la zone : oui / non ». |
 | IDEE-01 | **Serveur MCP d'Angle mort** (proposé par Jules) : **réalisé**, voir DEC-35 | Claude ou n'importe quel agent pourrait créer un test, lancer le panel IA et lire la révélation depuis l'éditeur ou Figma. Colle au thème du salon de l'IA et à la compatibilité agents (DEC-19). Une version en lecture seule (lister les tests, lire les résultats) suffirait pour une démo. |
 
 ## Questions ouvertes
@@ -398,13 +431,13 @@ Au passage : quand la zone épouse un élément détecté, à la souris comme au
 | Code | Question | Pourquoi ça compte |
 |---|---|---|
 | Q-01 | ~~Compatibilité agents : image ou page réelle ?~~ | Tranché par DEC-19 : agents testés sur une URL ou une préproduction |
-| Q-02 | Maquettes ordinateur en séance live sur téléphone ? | Une maquette ordinateur réduite sur un écran de téléphone fausse la loi de Fitts |
+| Q-02 | ~~Maquettes ordinateur en séance live sur téléphone ?~~ Tranché : en salle, maquettes mobiles ; une maquette d'ordinateur déclenche un avertissement qui oriente vers le lien à partager, et le participant peut zoomer | Une maquette ordinateur réduite sur un écran de téléphone fausse la loi de Fitts |
 | Q-03 | ~~Résultat personnel du participant ?~~ | Tranché par DEC-21 : seulement à la demande |
-| Q-04 | Libellés de confiance : « J'ai deviné » ou « Au hasard » ? | Aveu gênant ou non |
-| Q-05 | Le score de lucidité (DEC-17) : motivant ou culpabilisant ? | Gamification contre pression |
-| Q-06 | Mode salle : fond sombre ou clair au vidéoprojecteur ? | Les projecteurs délavent les fonds sombres |
-| Q-07 | Combien d'étudiants pour les données pré-collectées, et quand ? | Une carte de chaleur à 5 points est vide |
-| Q-08 | Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ? | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
+| Q-04 | ~~Libellés de confiance : « J'ai deviné » ou « Au hasard » ?~~ Tranché : DEC-50 (réglable, à départager par un test) | Aveu gênant ou non |
+| Q-05 | ~~Le score de lucidité (DEC-17) : motivant ou culpabilisant ?~~ Tranché : motivant. Le texte situe le designer par rapport à « presque tout le monde », sans classement ni badge, et dit aussi quand il sous-estime son interface | Gamification contre pression |
+| Q-06 | ~~Mode salle : fond sombre ou clair au vidéoprojecteur ?~~ Tranché par DEC-24 : fond clair, la mise en scène de B se limite au décompte et au projecteur | Les projecteurs délavent les fonds sombres |
+| Q-07 | ~~Combien d'étudiants pour les données pré-collectées, et quand ?~~ Tranché : DEC-49 (objectif 30, lien une semaine avant) | Une carte de chaleur à 5 points est vide |
+| Q-08 | ~~Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ?~~ Tranché : DEC-49 (non, clôture automatique) | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
 | Q-09 | ~~Lien à partager : quel consentement et quelles données recueillir (RGPD) ?~~ Proposition : DEC-44 | Des inconnus testent depuis un lien public |
 | Q-10 | ~~Confier son dépôt GitHub : quelles permissions demander et comment rassurer ?~~ Tranché : DEC-46 | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |
-| Q-11 | Les prix : Pro 19 €/mois, Étudiant 5 €, Équipe 49 €, crédits IA environ 3 € par test ? | Fictifs pour l'instant ; il faut qu'ils soient cohérents entre W1, W2 et le diagnostic |
+| Q-11 | ~~Les prix : Pro 19 €/mois, Étudiant 5 €, Équipe 49 €, crédits IA environ 3 € par test ?~~ Tranché : DEC-51 | Fictifs pour l'instant ; il faut qu'ils soient cohérents entre W1, W2 et le diagnostic |

@@ -1,17 +1,26 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { toImage, type GazeSample } from "@/lib/gaze-math";
+import { gazeAvailable, GazeTracker } from "@/lib/gaze-tracker";
 import { Logo } from "@/components/icons";
 import { mediaUrl, rectStyle } from "@/components/shot";
 import type { Confidence, CorrectZone, Format, SessionMode } from "@/lib/types";
-import { CONFIDENCE_LABELS } from "@/lib/types";
+import { confidenceLabel, type GuessLabel } from "@/lib/types";
 
 /*
  * Parcours du participant sur son téléphone (P1 → P5), sans compte (DEC-11).
  * P1, P2, P5 portent la marque ; P3 et P4 sont neutres pour ne pas influencer le clic (DEC-25).
  */
 
-type Step = "chargement" | "close" | "accueil" | "mission" | "test" | "fin" | "resultat";
+type Step = "chargement" | "close" | "accueil" | "regard" | "calibration" | "mission" | "test" | "fin" | "resultat";
+
+// Calibration du regard : 9 points, puis un point de contrôle au centre.
+const CALIB_POINTS = [
+  [0.1, 0.1], [0.5, 0.1], [0.9, 0.1],
+  [0.1, 0.5], [0.5, 0.5], [0.9, 0.5],
+  [0.1, 0.9], [0.5, 0.9], [0.9, 0.9],
+].map(([x, y]) => ({ x, y }));
 type Result = {
   success: boolean;
   confidence: Confidence;
@@ -53,6 +62,8 @@ export function ParticipantFlow(props: {
   imageW: number;
   imageH: number;
   format: Format;
+  guessLabel: GuessLabel;
+  eyeTracking: boolean;
   /** Visuels générés (DEC-25), décoratifs : alt vide, ils n'apportent pas d'information. */
   visuals: { accueil: boolean; fin: boolean };
 }) {
@@ -69,6 +80,75 @@ export function ParticipantFlow(props: {
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [withdrawn, setWithdrawn] = useState(false);
   const shownAt = useRef<number | null>(null);
+  // Suivi du regard (DEC-52) : la caméra ne s'allume qu'après l'accord, et s'éteint au moment du geste.
+  const tracker = useRef<GazeTracker | null>(null);
+  const video = useRef<HTMLVideoElement | null>(null);
+  const shotRef = useRef<HTMLDivElement | null>(null);
+  const gaze = useRef<GazeSample[]>([]);
+  const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
+  const [gazeNote, setGazeNote] = useState<string | null>(null);
+  const [tracking, setTracking] = useState(false);
+
+  const stopTracker = useCallback(() => {
+    tracker.current?.stop();
+    tracker.current = null;
+    setTracking(false);
+  }, []);
+  useEffect(() => () => tracker.current?.stop(), []);
+
+  // Calibration : on suit un point des yeux, sans bouger la tête.
+  useEffect(() => {
+    if (step !== "calibration") return;
+    let cancelled = false;
+    (async () => {
+      video.current ??= document.createElement("video");
+      try {
+        const t = await GazeTracker.start(video.current);
+        if (cancelled) return t.stop();
+        const samples: { features: number[][]; target: { x: number; y: number } }[] = [];
+        for (const target of CALIB_POINTS) {
+          setDot(target);
+          await new Promise((r) => setTimeout(r, 450));
+          samples.push({ features: await t.collect(900), target });
+          if (cancelled) return t.stop();
+        }
+        const ok = t.calibrate(samples);
+        setDot({ x: 0.5, y: 0.5 });
+        await new Promise((r) => setTimeout(r, 400));
+        const check = (await t.collect(700)).length ? [t.gaze(), t.gaze(), t.gaze()].filter(Boolean) : [];
+        const err = check.length ? Math.max(...check.map((g) => Math.hypot(g!.x - 0.5, g!.y - 0.5))) : 1;
+        setDot(null);
+        if (!ok || err > 0.2) {
+          t.stop();
+          setGazeNote("Calibration trop imprécise : on continue sans le regard. Ta réponse compte autant.");
+        } else {
+          tracker.current = t;
+          setTracking(true);
+        }
+      } catch {
+        setGazeNote("Caméra indisponible ou refusée : on continue sans le regard.");
+      }
+      if (!cancelled) setStep("mission");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [step]);
+
+  // Pendant le test : une estimation toutes les 100 ms, ramenée dans le repère de la maquette.
+  useEffect(() => {
+    if (step !== "test" || !tracker.current) return;
+    gaze.current = [];
+    const timer = setInterval(() => {
+      if (!tracker.current || !shotRef.current || gaze.current.length >= 300) return;
+      const g = tracker.current.gaze();
+      if (!g) return;
+      const r = shotRef.current.getBoundingClientRect();
+      const p = toImage(g, { w: window.innerWidth, h: window.innerHeight }, r);
+      if (p) gaze.current.push({ x: p.x, y: p.y, t: Math.round(elapsedSince(shownAt.current)) });
+    }, 100);
+    return () => clearInterval(timer);
+  }, [step]);
   const api = `/api/s/${code}`;
 
   // Reprise : un participant qui recharge la page retrouve son étape.
@@ -117,13 +197,13 @@ export function ParticipantFlow(props: {
       if (!json.token) throw new Error(json.error ?? "Impossible de rejoindre");
       store.set(key, json.token);
       setToken(json.token);
-      setStep("mission");
+      setStep(props.eyeTracking && gazeAvailable() ? "regard" : "mission");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Impossible de rejoindre");
     } finally {
       setBusy(false);
     }
-  }, [api, key]);
+  }, [api, key, props.eyeTracking]);
 
   async function answer(confidence: Confidence) {
     if (!tap || !token) return;
@@ -133,10 +213,11 @@ export function ParticipantFlow(props: {
       const res = await fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "answer", token, ...tap, confidence, timeMs: elapsedSince(shownAt.current) }),
+        body: JSON.stringify({ action: "answer", token, ...tap, confidence, timeMs: elapsedSince(shownAt.current), gaze: gaze.current.length ? gaze.current : undefined }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!json.ok) throw new Error(json.error ?? "Réponse non enregistrée");
+      stopTracker();
       setStep("fin");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Réponse non enregistrée");
@@ -183,6 +264,10 @@ export function ParticipantFlow(props: {
 
   function onTap(e: MouseEvent<HTMLDivElement>) {
     if (tap) return; // Un seul geste compte (DEC-14).
+    if (tracker.current) {
+      // Le regard s'arrête au geste : la caméra s'éteint tout de suite.
+      stopTracker();
+    }
     const b = e.currentTarget.getBoundingClientRect();
     setTap({ x: Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), y: Math.min(1, Math.max(0, (e.clientY - b.top) / b.height)) });
   }
@@ -245,6 +330,11 @@ export function ParticipantFlow(props: {
   if (step === "mission")
     return (
       <main className="phone">
+        {gazeNote && (
+          <p className="muted" role="status" style={{ fontSize: 13 }}>
+            {gazeNote}
+          </p>
+        )}
         <span className="lab">Ta mission</span>
         <p className="disp" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>
           {props.mission}
@@ -268,11 +358,59 @@ export function ParticipantFlow(props: {
       </main>
     );
 
+  if (step === "regard")
+    return (
+      <main className="phone">
+        <Brand />
+        <span className="lab" style={{ marginTop: 16 }}>
+          Facultatif · expérimental
+        </span>
+        <h1 className="disp" style={{ fontSize: 30, lineHeight: 1.05, fontWeight: 800 }}>
+          Tu veux nous montrer où tu regardes ?
+        </h1>
+        <p style={{ fontSize: 16 }}>
+          Avec ta caméra, on estime où se posent tes yeux avant ton geste. Ça aide à savoir si une information a été ratée ou mal comprise.
+        </p>
+        <ul className="muted" style={{ fontSize: 14, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4, margin: 0 }}>
+          <li>Les images de ta caméra ne quittent jamais ton ordinateur : seul le point regardé, sur la maquette, est envoyé.</li>
+          <li>La caméra s&apos;éteint dès que tu touches l&apos;écran.</li>
+          <li>Le moteur de détection se télécharge depuis les serveurs de Google (jsDelivr et Google Storage).</li>
+          <li>Sans caméra, ta réponse compte exactement autant.</li>
+        </ul>
+        <div className="stack" style={{ marginTop: "auto", gap: 10 }}>
+          <button className="big-btn ink" onClick={() => setStep("calibration")}>
+            Oui, activer la caméra
+          </button>
+          <button className="big-btn" style={{ background: "transparent" }} onClick={() => setStep("mission")}>
+            Non merci, continuer
+          </button>
+        </div>
+      </main>
+    );
+
+  if (step === "calibration")
+    return (
+      <div style={{ position: "fixed", inset: 0, background: "#F4F2ED" }} className="graph">
+        <p className="disp" style={{ position: "absolute", top: "40%", left: 0, right: 0, textAlign: "center", fontSize: 22, fontWeight: 700 }} aria-live="polite">
+          {dot ? "Suis le point des yeux, sans bouger la tête." : "La caméra démarre…"}
+        </p>
+        {dot && (
+          <span
+            aria-hidden="true"
+            style={{ position: "absolute", left: `${dot.x * 100}%`, top: `${dot.y * 100}%`, transform: "translate(-50%, -50%)", width: 28, height: 28, borderRadius: "50%", background: "#121212", boxShadow: "0 0 0 8px rgba(18,18,18,.15)" }}
+          />
+        )}
+      </div>
+    );
+
   if (step === "test")
     return (
       <div className="neutre">
         <div className="neutre-bar">
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Mission : {props.missionShort}</span>
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            Mission : {props.missionShort}
+            {tracking ? " · ● regard suivi" : ""}
+          </span>
           <button aria-label="Relire la mission" aria-expanded={showMission} onClick={() => setShowMission((v) => !v)}>
             ⓘ
           </button>
@@ -284,6 +422,7 @@ export function ParticipantFlow(props: {
         )}
         <div style={{ padding: "8px 15px 40px", maxWidth: 480, margin: "0 auto" }}>
           <div
+            ref={shotRef}
             onClick={onTap}
             style={{ position: "relative", width: "100%", aspectRatio: `${props.imageW} / ${props.imageH}`, borderRadius: 6, overflow: "hidden", cursor: "pointer", background: "#fff" }}
           >
@@ -310,7 +449,7 @@ export function ParticipantFlow(props: {
               </h2>
               {(["sur", "pense", "devine"] as const).map((c, i) => (
                 <button key={c} className="nb" autoFocus={i === 0} disabled={busy} onClick={() => answer(c)}>
-                  {CONFIDENCE_LABELS[c]}
+                  {confidenceLabel(c, props.guessLabel)}
                 </button>
               ))}
               {error && (
