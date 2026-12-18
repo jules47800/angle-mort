@@ -11,9 +11,9 @@ import type { Point } from "./types";
 const WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0/wasm";
 const MODEL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 
-/** Caméra disponible ? Elle exige une page sécurisée (HTTPS ou localhost) et un écran assez grand pour viser. */
+/** Caméra disponible ? Elle exige une page sécurisée : HTTPS (tunnel de la séance live) ou localhost. */
 export function gazeAvailable(): boolean {
-  return typeof window !== "undefined" && window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia) && window.innerWidth >= 700;
+  return typeof window !== "undefined" && window.isSecureContext && Boolean(navigator.mediaDevices?.getUserMedia);
 }
 
 export class GazeTracker {

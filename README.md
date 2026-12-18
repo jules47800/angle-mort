@@ -19,5 +19,5 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Page produit W1 codée (DEC-42), espace designer verrouillé (DEC-41)
 - [x] Sources URL (robot de capture, audit) et GitHub (écrans, audit, propositions IA), DEC-45 et DEC-46
 - [x] Lien à partager : information RGPD et droit de retrait (DEC-44)
-- [ ] Données pré-collectées auprès d'étudiants : objectif 30, lien une semaine avant la soutenance (DEC-49)
-- [ ] Tests utilisateurs, itération v2
+- [x] Protocole de recueil et de tests utilisateurs prêt : [`docs/protocole-tests.md`](docs/protocole-tests.md)
+- [ ] À faire par l'équipe, avec de vrais humains : recueillir 30 réponses d'étudiants (lien à J-7, DEC-49), puis mener 5 tests utilisateurs de l'app

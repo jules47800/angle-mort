@@ -413,8 +413,8 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
             <span className="stack" style={{ gap: 4 }}>
               <strong style={{ fontSize: 14 }}>Proposer le suivi du regard (expérimental)</strong>
               <span className="muted" style={{ fontSize: 13 }}>
-                Sur un ordinateur avec caméra, le participant peut accepter qu&apos;on estime où il regarde avant de cliquer. Tout est calculé sur son appareil ;
-                seule la trace du regard sur la maquette est envoyée. Demande une page en HTTPS ou localhost (DEC-52).
+                Le participant peut accepter qu&apos;on estime où il regarde avant de cliquer. Tout est calculé sur son appareil ; seule la trace du regard sur
+                la maquette est envoyée. La caméra exige une page en HTTPS : pour une séance live, lance la salle avec <code>npm run salle:https</code> (DEC-53).
               </span>
             </span>
           </label>

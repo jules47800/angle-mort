@@ -372,7 +372,7 @@ export function ParticipantFlow(props: {
           Avec ta caméra, on estime où se posent tes yeux avant ton geste. Ça aide à savoir si une information a été ratée ou mal comprise.
         </p>
         <ul className="muted" style={{ fontSize: 14, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4, margin: 0 }}>
-          <li>Les images de ta caméra ne quittent jamais ton ordinateur : seul le point regardé, sur la maquette, est envoyé.</li>
+          <li>Les images de ta caméra ne quittent jamais ton appareil : seul le point regardé, sur la maquette, est envoyé.</li>
           <li>La caméra s&apos;éteint dès que tu touches l&apos;écran.</li>
           <li>Le moteur de détection se télécharge depuis les serveurs de Google (jsDelivr et Google Storage).</li>
           <li>Sans caméra, ta réponse compte exactement autant.</li>

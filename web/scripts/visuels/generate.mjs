@@ -2,7 +2,7 @@
 // Usage : npm run visuels            (tous)
 //         npm run visuels -- fin-salle (un seul)
 // La clé est lue dans web/.env.local ; elle n'est jamais affichée. Sortie : public/visuels/<nom>.webp
-import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { readFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";

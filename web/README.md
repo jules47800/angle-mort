@@ -19,13 +19,15 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 - « Tarifs v1 — page produit », nos tarifs piégés (DEC-23), prêts pour le pari en direct ;
 - « Exemple — tarifs v1 », un test déjà révélé avec 34 participants et un panel **fictifs**, étiqueté comme tel partout, pour montrer les écrans sans séance.
 
+**Recueil et tests utilisateurs** : voir [`docs/protocole-tests.md`](../docs/protocole-tests.md).
+
 **En salle** : utilise `npm run demo` (build de production, plus rapide et plus stable). Les téléphones doivent être sur le même réseau Wi-Fi que l'ordinateur ; l'adresse affichée sous le QR code est celle du réseau local. Au premier lancement, Windows peut demander d'autoriser Node dans le pare-feu.
 
 ## Séances, réglages et regard
 
 - **Objectif et clôture automatique** (DEC-49) : une séance se ferme seule à son objectif de réponses ou à une date ; avec un lien, les réponses restent scellées jusqu'à la révélation. Révéler sous 10 réponses déclenche un avertissement.
 - **Libellé du 3ᵉ bouton de confiance** réglable par test : « J'ai deviné » ou « Au hasard » (DEC-50).
-- **Suivi du regard** (expérimental, DEC-52) : à activer par test. Le participant accepte ou non ; tout est calculé dans son navigateur (MediaPipe), seule la trace du regard sur la maquette est envoyée. Il faut une page en HTTPS ou `localhost` : en séance live sur le Wi-Fi (HTTP), les téléphones ne peuvent pas activer la caméra.
+- **Suivi du regard** (expérimental, DEC-52) : à activer par test. Le participant accepte ou non ; tout est calculé dans son appareil (MediaPipe), seule la trace du regard sur la maquette est envoyée. La caméra exige une page en HTTPS : pour une séance live, lance `npm run salle:https` (tunnel Cloudflare, DEC-53 ; prérequis : `winget install --id Cloudflare.cloudflared`) et ouvre la salle depuis l'adresse `https://…` affichée. Le QR code la reprend. Coupe le tunnel après la séance : tant qu'il tourne, l'app est joignable depuis Internet (espace designer protégé par son code).
 
 ## Trois sources de test (DEC-19)
 

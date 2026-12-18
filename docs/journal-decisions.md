@@ -57,6 +57,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-50 | Libellé du 3e bouton de confiance réglable par test | Validé (répond à Q-04) |
 | DEC-51 | Prix fictifs à source unique, cohérence vérifiée par un test | Validé (répond à Q-11) |
 | DEC-52 | Suivi du regard expérimental : accord explicite, calcul sur l'appareil, verdict vu / pas vu | Validé (IDEE-02, proposé par Jules) |
+| DEC-53 | Séance live en HTTPS par tunnel ; suivi du regard proposé aussi sur téléphone | Validé (débloque DEC-52 en salle) |
 
 ---
 
@@ -416,6 +417,18 @@ Ce qui est codé :
 - **Au rapport**, onglet « Angle mort » : parmi les participants trompés et suivis, combien ont vu la bonne réponse sans la choisir et combien ne l'ont jamais regardée, avec la carte de leurs regards. Le diagnostic IA reçoit ces chiffres.
 
 Limites assumées, écrites dans l'interface : une webcam situe le regard à quelques centimètres près, donc la zone est élargie et le verdict demande au moins deux estimations dedans. La caméra exige une page sécurisée : **HTTPS ou localhost**. En séance live sur le Wi-Fi (HTTP), les téléphones ne peuvent pas l'utiliser ; l'option vise le lien à partager, sur ordinateur, après un déploiement en HTTPS. L'exemple de démo contient des traces de regard fictives pour montrer le rapport.
+
+## DEC-53 — Séance live en HTTPS par tunnel, et regard aussi sur téléphone
+
+La caméra n'est autorisée par les navigateurs que sur une page sécurisée. La séance live tournait en HTTP sur le Wi-Fi, donc le suivi du regard (DEC-52) y était impossible. Deux options :
+- **un certificat auto-signé** (option `--experimental-https` de Next) : chaque téléphone de la salle afficherait une alerte de sécurité. Une alerte rouge au moment où l'on demande l'accès à la caméra, c'est le meilleur moyen d'obtenir des refus et de la méfiance. **Rejeté** ;
+- **un tunnel HTTPS** (Cloudflare Tunnel, rapide, sans compte) : une vraie adresse `https://…trycloudflare.com`, un certificat valide, et le QR code de la salle la reprend automatiquement. **Retenu** : `npm run salle:https`.
+
+Le suivi du regard est désormais proposé dès que la page est sécurisée, téléphones compris : le visage est proche et bien éclairé par l'écran, ce qui suffit au verdict « vue / jamais vue » (DEC-52).
+
+Contrepartie assumée : pendant que le tunnel tourne, l'app est joignable depuis Internet. L'espace designer reste fermé par son code (DEC-41), le MCP par son jeton, et le parcours participant était déjà public par nature. On coupe le tunnel après la séance. Le lancement reste un geste du designer : l'outil ne l'ouvre jamais tout seul.
+
+Vérification : le pipeline complet du regard a tourné avec une webcam simulée affichant un portrait de synthèse. La détection du visage et des iris fonctionne, la calibration est acceptée, et 24 estimations sont enregistrées en 2,4 s avec la réponse, avant que la caméra s'éteigne au geste. La précision réelle, elle, se mesurera sur de vrais participants (voir `docs/protocole-tests.md`).
 
 ---
 

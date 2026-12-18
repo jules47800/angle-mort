@@ -11,7 +11,7 @@ const lanIps = Object.values(networkInterfaces())
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  allowedDevOrigins: [...lanIps, "192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local"],
+  allowedDevOrigins: [...lanIps, "192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local", "*.trycloudflare.com"],
   devIndicators: false,
   // Le robot de capture pilote Chrome : on ne l'embarque pas dans le bundle serveur.
   serverExternalPackages: ["puppeteer-core"],
