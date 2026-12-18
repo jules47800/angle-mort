@@ -73,6 +73,7 @@ export async function seedDemo(): Promise<void> {
   const live = createTest({ title: "Tarifs v1 — page produit", mission: MISSION });
   updateTest(live.id, {
     image: await copyMockup("v1", live.id),
+    imageSource: "demo",
     imageW: W,
     imageH: H,
     missionShort: "Coût total, 50 participants",
@@ -83,6 +84,7 @@ export async function seedDemo(): Promise<void> {
   const ex = createTest({ title: "Exemple — tarifs v1", mission: MISSION, demo: true });
   updateTest(ex.id, {
     image: await copyMockup("v1", ex.id),
+    imageSource: "demo",
     imageW: W,
     imageH: H,
     missionShort: "Coût total, 50 participants",
@@ -180,6 +182,7 @@ export async function seedDemo(): Promise<void> {
 export async function applyDemoV2(testId: string): Promise<void> {
   updateTest(testId, {
     image: await copyMockup("v2", testId),
+    imageSource: "demo",
     imageW: W,
     imageH: H,
     correctZones: [{ ...px(26, 192, 248, 76), label: "le coût total affiché" }],

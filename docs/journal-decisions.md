@@ -39,6 +39,12 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-32 | Les données de démo sont étiquetées « fictives » sur chaque écran | Validé |
 | DEC-33 | Règle « le panel a vu l'angle mort » : au moins la moitié de la proportion humaine | À tester |
 | DEC-34 | Le diagnostic désigne une zone par son nom, et ses réponses vides sont écartées | Validé (constaté en test réel) |
+| DEC-35 | Serveur MCP intégré à l'app, protégé par jeton, soumis aux mêmes règles que l'interface | Validé (demandé par Jules) |
+| DEC-36 | Relecteur de mission par l'IA, à la demande, sans rien modifier sans le designer | Proposé |
+| DEC-37 | Compatibilité agents : de vrais agents IA de plusieurs modèles tentent la mission | Validé (idée de Jules, Q-01) |
+| DEC-38 | Correctif v2 généré par l'IA, livré en brouillon à vérifier | Proposé |
+| DEC-39 | Panel IA en réflexion courte : un premier clic est un réflexe | Proposé |
+| DEC-40 | Menu « … » sur les tests du tableau de bord, suppression confirmée | Validé (demandé par Jules) |
 
 ---
 
@@ -273,6 +279,35 @@ Constaté pendant les premiers essais avec un vrai modèle (Claude Sonnet 5.5, 1
 - **Le texte laissait passer des noms de champs internes** (« surs_mais_rates = 2 »). Le prompt fixe des règles d'écriture : titres courts, preuves en une phrase, rien de technique.
 - **Petit échantillon.** Sous 10 participants, le rapport prévient que les hypothèses sont fragiles, et le modèle doit garder une confiance faible ou moyenne. C'est la même honnêteté que pour les cartes de chaleur à 5 points (DEC-22).
 
+## DEC-35 — Le serveur MCP
+
+Idée de Jules (IDEE-01), réalisée. Le serveur est **dans l'app** (`/api/mcp`), pas à côté : il appelle les mêmes règles que l'interface (`commands.ts`), donc un agent ne peut pas faire ce qu'un designer ne peut pas faire. Trois garde-fous à présenter au jury :
+- **pas de résultat avant la révélation**, même pour un agent (DEC-04) ;
+- **le pari appartient au designer** : l'outil `seal_bet` et les consignes du serveur interdisent à l'agent de proposer un chiffre, sinon c'est l'IA qui ancre le designer (DEC-03, DEC-28) ;
+- **un jeton obligatoire** : l'app écoute sur le réseau local pour les téléphones ; sans jeton, n'importe qui sur le Wi-Fi de la salle pourrait piloter les tests.
+
+## DEC-36 — Relecteur de mission *(proposé)*
+
+À la demande, dans D2. L'IA signale une mission qui souffle la réponse (elle reprend un mot de l'interface), qui décrit une action au lieu d'un objectif, ou qui demande plusieurs choses, et propose une réécriture. Rien ne change sans le clic du designer (DEC-20). Testé sur la mission piège « Clique sur Choisir Pro pour voir le coût total de 22 € » : les trois défauts sont repérés.
+
+## DEC-37 — Compatibilité agents
+
+Les contenus sont de plus en plus parcourus par des agents IA qui agissent pour un humain (idée de Jules). Trois agents de familles différentes (Claude, GPT, Gemini) reçoivent la mission et la capture, comme un agent de navigation. Ici, varier les modèles a du sens : chaque modèle est un vrai type d'utilisateur (Q-01). On mesure leur premier geste avec la même règle que pour les humains, et **ce qu'ils répondraient à leur utilisateur** : un agent qui répond « 19 € » transmet l'angle mort à un humain.
+
+Premier essai réel (18 déc.) : les trois agents trouvent la note sur les crédits IA, là où les humains pressés s'arrêtent au prix. Le piège de nos tarifs vise les humains, pas les agents. C'est un résultat à montrer, pas à cacher.
+
+## DEC-38 — Correctif v2 généré *(proposé)*
+
+Depuis une hypothèse du diagnostic, un modèle d'image retouche la maquette pour appliquer le correctif. Le résultat arrive **en brouillon**, avec un avertissement : un modèle d'image peut écrire une faute ou un faux prix, le designer vérifie et redessine la bonne réponse avant de parier (DEC-20). Premier essai : la note sur les crédits remonte sous le prix, tout le reste est identique, en 7 secondes. Le bouton « Importer ma v2 » reste là pour le designer qui préfère sa propre version.
+
+## DEC-39 — Panel en réflexion courte *(proposé)*
+
+Le modèle du panel « réfléchit » avant de répondre ; ses réponses étaient coupées faute de place. On lui demande un effort de réflexion bas : un premier clic humain est un réflexe, pas une délibération. Les agents, eux, gardent leur réflexion normale, puisqu'un vrai agent raisonne.
+
+## DEC-40 — Actions sur les tests
+
+Demande de Jules : un menu « … » par ligne du tableau de bord (renommer, dupliquer, rejouer la révélation, supprimer). Motif « menu button » de WAI-ARIA (flèches, Échap, clic à l'extérieur). La suppression ouvre une confirmation qui dit ce qui sera perdu (« les 34 réponses de participants »), avec le focus sur « Annuler » : la touche Entrée ne supprime jamais par erreur. « Dupliquer » est aussi l'issue de secours d'un pari scellé (DEC-03).
+
 ---
 
 ## Idées pour après la v1
@@ -280,7 +315,7 @@ Constaté pendant les premiers essais avec un vrai modèle (Claude Sonnet 5.5, 1
 | Code | Idée | Pourquoi c'est intéressant |
 |---|---|---|
 | IDEE-02 | **Suivi du regard par webcam** (OpenFace ou équivalent, proposé par Jules), avec consentement explicite | Distinguer « je n'ai pas vu la note » de « je l'ai vue mais mal comprise » : c'est exactement la question que pose l'angle mort. Réserves : précision d'une webcam de l'ordre de quelques centimètres à l'écran, encore moins sur téléphone ; calibrage qui casse la promesse des 30 secondes ; données du visage sensibles au sens du RGPD ; licence d'OpenFace limitée à la recherche non commerciale (à vérifier). Piste : en option, sur ordinateur, avec le lien à partager, traitement dans le navigateur, et seulement « a regardé la zone : oui / non ». |
-| IDEE-01 | **Serveur MCP d'Angle mort** (proposé par Jules) | Claude ou n'importe quel agent pourrait créer un test, lancer le panel IA et lire la révélation depuis l'éditeur ou Figma. Colle au thème du salon de l'IA et à la compatibilité agents (DEC-19). Une version en lecture seule (lister les tests, lire les résultats) suffirait pour une démo. |
+| IDEE-01 | **Serveur MCP d'Angle mort** (proposé par Jules) : **réalisé**, voir DEC-35 | Claude ou n'importe quel agent pourrait créer un test, lancer le panel IA et lire la révélation depuis l'éditeur ou Figma. Colle au thème du salon de l'IA et à la compatibilité agents (DEC-19). Une version en lecture seule (lister les tests, lire les résultats) suffirait pour une démo. |
 
 ## Questions ouvertes
 

@@ -54,8 +54,8 @@ async function pool<T>(items: T[], size: number, worker: (item: T) => Promise<vo
 
 export function estimatePanel(passes: number) {
   const total = PERSONAS.length * passes;
-  // ≈ 2 100 jetons en entrée (image comprise) et 150 en sortie par réponse, aux tarifs du modèle par défaut.
-  const dollars = total * (2100 * 0.83e-6 + 150 * 4.13e-6);
+  // ≈ 2 100 jetons en entrée (image comprise) et 400 en sortie (réflexion courte comprise), aux tarifs du modèle par défaut.
+  const dollars = total * (2100 * 0.83e-6 + 400 * 4.13e-6);
   return { total, euros: Math.max(0.01, dollars * 0.92), seconds: Math.ceil(total / 5) * 4 };
 }
 
@@ -82,7 +82,9 @@ async function execute(test: Test, run: PanelRun): Promise<void> {
           imageUrl,
           schemaName: "premier_clic",
           schema: SCHEMA,
-          maxTokens: 400,
+          // Un premier clic humain est un réflexe, pas une délibération : réflexion courte.
+          reasoning: "low",
+          maxTokens: 1500,
         });
         const point = { x: clamp(data.x), y: clamp(data.y) };
         addPanelAnswer({

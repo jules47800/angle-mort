@@ -25,6 +25,8 @@ export type Test = {
   title: string;
   format: Format;
   image: string | null;
+  /** D'où vient la maquette : importée, retouchée par l'IA (à vérifier), ou de la démo. */
+  imageSource: "import" | "ia" | "demo";
   imageW: number | null;
   imageH: number | null;
   mission: string;
@@ -118,6 +120,33 @@ export type Diagnostic = {
   error: string | null;
   cost: number;
   createdAt: string;
+};
+
+/** Compatibilité agents : un vrai modèle d'agent tente la mission (DEC-19, Q-01). */
+export type AgentRun = {
+  id: string;
+  testId: string;
+  batch: string;
+  model: string;
+  status: "running" | "done" | "error";
+  x: number | null;
+  y: number | null;
+  confidence: Confidence | null;
+  success: boolean | null;
+  element: string;
+  reasoning: string;
+  /** Ce que l'agent répondrait à son utilisateur à ce stade. */
+  answer: string;
+  error: string | null;
+  cost: number;
+  createdAt: string;
+};
+
+/** Relecture de mission par l'IA (D2). */
+export type MissionReview = {
+  verdict: "ok" | "a_revoir";
+  problemes: { type: "souffle_la_reponse" | "decrit_une_action" | "ambigue" | "plusieurs_taches" | "trop_longue" | "autre"; explication: string; extrait: string }[];
+  proposition: string;
 };
 
 export type TestState = "brouillon" | "scelle" | "direct" | "attente" | "revele";

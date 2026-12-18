@@ -27,6 +27,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   await writeFile(path.join(UPLOAD_DIR, name), new Uint8Array(await file.arrayBuffer()));
   if (test.image) await unlink(path.join(UPLOAD_DIR, path.basename(test.image))).catch(() => {});
   // Nouvelle image : les zones dessinées sur l'ancienne n'ont plus de sens.
-  updateTest(id, { image: name, imageW: w, imageH: h, correctZones: [], format: w > h ? "desktop" : "mobile" });
+  updateTest(id, { image: name, imageSource: "import", imageW: w, imageH: h, correctZones: [], format: w > h ? "desktop" : "mobile" });
   return Response.json({ image: name, w, h });
 }

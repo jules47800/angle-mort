@@ -7,6 +7,15 @@ import { UPLOAD_DIR } from "./db";
 
 export const PANEL_MODEL = process.env.OPENROUTER_MODEL_PANEL || "google/gemini-3.8-flash";
 export const DIAGNOSTIC_MODEL = process.env.OPENROUTER_MODEL_DIAGNOSTIC || "anthropic/claude-sonnet-5.5";
+/** Relecture de mission : rapide et peu cher. */
+export const FAST_MODEL = process.env.OPENROUTER_MODEL_FAST || PANEL_MODEL;
+/** Retouche de la maquette pour le correctif v2 (modèle qui sort des images). */
+export const IMAGE_MODEL = process.env.OPENROUTER_MODEL_IMAGE || "google/gemini-nano-banana-3";
+/** Compatibilité agents : de vrais modèles d'agents, donc ici varier les modèles a du sens (Q-01). */
+export const AGENT_MODELS = (process.env.OPENROUTER_MODELS_AGENTS || "anthropic/claude-sonnet-5.5,openai/gpt-5.6-terra,google/gemini-3.8-flash")
+  .split(",")
+  .map((m) => m.trim())
+  .filter(Boolean);
 
 export function hasKey(): boolean {
   return Boolean(process.env.OPENROUTER_API_KEY);
@@ -58,6 +67,8 @@ export async function completeJson<T>(opts: {
   schemaName: string;
   schema: JsonSchema;
   maxTokens?: number;
+  /** Effort de réflexion des modèles qui raisonnent avant de répondre ; les tokens de réflexion comptent dans maxTokens. */
+  reasoning?: "minimal" | "low" | "medium" | "high";
 }): Promise<{ data: T; cost: number }> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new OpenRouterError("Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local.");
@@ -79,7 +90,8 @@ export async function completeJson<T>(opts: {
           { role: "system", content: opts.system },
           { role: "user", content },
         ],
-        max_tokens: opts.maxTokens ?? 1200,
+        max_tokens: opts.maxTokens ?? 2000,
+        ...(opts.reasoning ? { reasoning: { effort: opts.reasoning, exclude: true } } : {}),
         response_format: {
           type: "json_schema",
           json_schema: { name: opts.schemaName, strict: true, schema: opts.schema },
@@ -123,4 +135,41 @@ function parseJson<T>(raw: string): T | undefined {
     }
   }
   return undefined;
+}
+
+type ImagePayload = Payload & {
+  choices?: { message?: { images?: { image_url?: { url?: string } }[]; content?: unknown } }[];
+};
+
+/** Retouche d'image : renvoie l'image produite (data URL) et le coût en dollars. */
+export async function editImage(opts: { model: string; instruction: string; imageUrl: string }): Promise<{ dataUrl: string; note: string; cost: number }> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new OpenRouterError("Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local.");
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "Angle mort" },
+    body: JSON.stringify({
+      model: opts.model,
+      modalities: ["image", "text"],
+      messages: [
+        {
+          role: "user",
+          content: [
+            { type: "text", text: opts.instruction },
+            { type: "image_url", image_url: { url: opts.imageUrl } },
+          ],
+        },
+      ],
+      usage: { include: true },
+    }),
+    signal: AbortSignal.timeout(180_000),
+  });
+  if (!res.ok) throw new OpenRouterError(explain(res.status, await res.text().catch(() => ""), opts.model));
+  const payload = (await res.json()) as ImagePayload;
+  if (payload.error) throw new OpenRouterError(payload.error.message ?? "Erreur OpenRouter");
+  const message = payload.choices?.[0]?.message;
+  const dataUrl = message?.images?.find((i) => i.image_url?.url?.startsWith("data:image/"))?.image_url?.url;
+  if (!dataUrl) throw new OpenRouterError(`Le modèle ${opts.model} n'a pas renvoyé d'image.`);
+  const note = typeof message?.content === "string" ? message.content.slice(0, 400) : "";
+  return { dataUrl, note, cost: Number(payload.usage?.cost ?? 0) };
 }

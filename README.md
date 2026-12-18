@@ -14,7 +14,8 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Maquettes haute fidélité v1 (page « Haute fidélité v1 » du canvas)
 - [ ] Visuels à générer (accueil, fin, page produit, avis)
 - [x] Prototype codé v1 : [`web/`](web/) (Next.js, SQLite local, OpenRouter), parcours complet testé de bout en bout ; voir [`web/README.md`](web/README.md)
-- [ ] Panel IA et diagnostic testés avec une vraie clé OpenRouter
+- [x] Outils IA testés avec une vraie clé : panel, agents, diagnostic, relecture de mission, v2 générée
+- [x] Serveur MCP (`/api/mcp`), voir [`web/README.md`](web/README.md)
 - [ ] Page produit W1 codée, écrans URL / GitHub, lien à partager côté RGPD (Q-09)
 - [ ] Données pré-collectées auprès d'étudiants
 - [ ] Tests utilisateurs, itération v2

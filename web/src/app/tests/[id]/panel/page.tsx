@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { io } from "next/cache";
 import { PageFallback, Steps, TestHeader } from "@/components/chrome";
-import { PANEL_MODEL, hasKey } from "@/lib/openrouter";
+import { AGENT_MODELS, PANEL_MODEL, hasKey } from "@/lib/openrouter";
 import { estimatePanel } from "@/lib/panel";
 import { PERSONAS } from "@/lib/personas";
-import { getTest, latestRun, listSessions, testState } from "@/lib/repo";
+import { getTest, latestAgentRuns, latestRun, listSessions, testState } from "@/lib/repo";
+import { AgentControl } from "./agent-control";
 import { PanelControl } from "./panel-control";
 
 export const metadata = { title: "Panel IA" };
@@ -37,6 +38,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!test.sealedAt) redirect(`/tests/${id}/pari`);
   const sessions = listSessions(id);
   const run = latestRun(id);
+  const agents = latestAgentRuns(id);
   // Lu après io() : c'est l'heure de la requête, pas celle du build.
   // eslint-disable-next-line react-hooks/purity
   const justSealed = Date.now() - new Date(test.sealedAt).getTime() < 15_000;
@@ -101,6 +103,12 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <p className="muted note" style={{ fontSize: 13 }}>
             Les réponses du panel restent scellées jusqu&apos;à la révélation, comme ton pari.
           </p>
+          <AgentControl
+            testId={id}
+            models={AGENT_MODELS}
+            hasKey={hasKey()}
+            initial={agents.length ? { total: agents.length, done: agents.filter((a) => a.status !== "running").length } : null}
+          />
         </aside>
       </main>
     </>

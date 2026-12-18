@@ -19,6 +19,34 @@ Sans clé OpenRouter, tout fonctionne sauf le panel IA et le diagnostic (les éc
 
 **En salle** : utilise `npm run demo` (build de production, plus rapide et plus stable). Les téléphones doivent être sur le même réseau Wi-Fi que l'ordinateur ; l'adresse affichée sous le QR code est celle du réseau local. Au premier lancement, Windows peut demander d'autoriser Node dans le pare-feu.
 
+## Outils IA
+
+| Outil | Où | Modèle par défaut | Coût indicatif |
+|---|---|---|---|
+| Relecteur de mission | D2, bouton « Faire relire par l'IA » | `google/gemini-3.8-flash` | < 0,01 € |
+| Panel IA (6 personas) | D4 | `google/gemini-3.8-flash`, réflexion courte | ≈ 0,07 € pour 30 réponses |
+| Compatibilité agents | D4 et onglet « Agents IA » du rapport | Claude Sonnet 5.5, GPT-5.6 Terra, Gemini 3.8 Flash | ≈ 0,03 € |
+| Diagnostic IA | Rapport, lancé à la révélation | `anthropic/claude-sonnet-5.5` | ≈ 0,03 € |
+| Correctif v2 généré | Rapport, « Générer la v2 avec l'IA » | `google/gemini-nano-banana-3` (image) | ≈ 0,03 € |
+
+Les résultats du panel et des agents restent scellés jusqu'à la révélation, comme le pari. Une maquette retouchée par l'IA arrive en brouillon, avec un avertissement : on vérifie chaque texte avant de parier.
+
+## Serveur MCP
+
+L'app expose un serveur MCP (Streamable HTTP) sur `http://localhost:3000/api/mcp`. Claude Code, Claude Desktop ou n'importe quel agent peut piloter Angle mort : créer un test, faire relire la mission, lancer le panel et les agents, ouvrir une séance, révéler, lire les résultats et le diagnostic, générer la v2.
+
+1. Mets un jeton dans `web/.env.local` : `ANGLE_MORT_MCP_TOKEN=...` (16 caractères au moins ; la commande pour en générer un est dans `.env.example`).
+2. Lance l'app (`npm run dev`).
+3. Branche Claude Code :
+
+```bash
+claude mcp add --transport http angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer <ton jeton>"
+```
+
+Outils : `list_tests`, `get_test`, `create_test`, `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `generate_fix_v2`.
+
+Garde-fous, identiques à ceux de l'interface (`src/lib/commands.ts`) : aucun résultat avant la révélation (`get_results` refuse, `get_status` ne donne que des compteurs) ; le pari est irréversible et ses chiffres doivent venir du designer, jamais de l'agent ; `create_test` n'accepte que des adresses d'images publiques. Sans jeton, ou avec un mauvais jeton, le serveur répond 401 : il écoute sur le réseau local pour les téléphones de la salle, il ne doit pas être pilotable par n'importe qui sur le Wi-Fi.
+
 ## Pile technique
 
 | Choix | Pourquoi |
@@ -45,7 +73,9 @@ Modèles par défaut, modifiables dans `.env.local` : `google/gemini-3.8-flash` 
 | R0 → R3 Révélation | `/tests/[id]/revelation` | `src/app/tests/[id]/revelation/` |
 | D5 Rapport | `/tests/[id]/rapport` | `src/app/tests/[id]/rapport/` |
 
-Logique : `src/lib/results.ts` (réussite, regroupement des clics, matrice de l'angle mort), `src/lib/panel.ts` (panel IA), `src/lib/diagnostic.ts`, `src/lib/personas.ts`, `src/lib/repo.ts` (base).
+Logique : `src/lib/results.ts` (réussite, regroupement des clics, matrice de l'angle mort), `src/lib/commands.ts` (règles du parcours, partagées avec le MCP), `src/lib/panel.ts`, `src/lib/agents.ts`, `src/lib/diagnostic.ts`, `src/lib/mission-review.ts`, `src/lib/fix-v2.ts`, `src/lib/mcp-server.ts`, `src/lib/repo.ts` (base).
+
+Tableau de bord : le menu « … » de chaque ligne permet de renommer, dupliquer (nouveau brouillon, même maquette et mission), rejouer la révélation ou supprimer (avec confirmation).
 
 Raccourcis présentateur : **Espace** pour clore et révéler depuis la salle ; **Espace** ou **→** pour avancer dans la révélation, **←** pour revenir.
 

@@ -4,14 +4,23 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DrawableShot } from "@/components/drawable-shot";
 import { ZoneBox } from "@/components/shot";
-import type { CorrectZone, Format, Test } from "@/lib/types";
-import { deleteTestAction, saveMissionAction } from "../../../actions";
+import type { CorrectZone, Format, MissionReview, Test } from "@/lib/types";
+import { deleteTestAction, reviewMissionAction, saveMissionAction } from "../../../actions";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
 
-export function MissionEditor({ test }: { test: Test }) {
+const PROBLEM_LABELS: Record<MissionReview["problemes"][number]["type"], string> = {
+  souffle_la_reponse: "Souffle la réponse",
+  decrit_une_action: "Décrit une action",
+  ambigue: "Ambiguë",
+  plusieurs_taches: "Plusieurs tâches",
+  trop_longue: "Trop longue",
+  autre: "À revoir",
+};
+
+export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean }) {
   const router = useRouter();
-  const [image, setImage] = useState({ file: test.image, w: test.imageW ?? 0, h: test.imageH ?? 0, name: test.image ? "Maquette importée" : "" });
+  const [image, setImage] = useState({ file: test.image, w: test.imageW ?? 0, h: test.imageH ?? 0, name: !test.image ? "" : test.imageSource === "ia" ? "Retouchée par l'IA, à vérifier" : test.imageSource === "demo" ? "Maquette de démo" : "Maquette importée" });
   const [title, setTitle] = useState(test.title);
   const [format, setFormat] = useState<Format>(test.format);
   const [mission, setMission] = useState(test.mission);
@@ -23,6 +32,9 @@ export function MissionEditor({ test }: { test: Test }) {
   const [uploading, setUploading] = useState(false);
   const [over, setOver] = useState(false);
   const [pending, startTransition] = useTransition();
+  const [review, setReview] = useState<MissionReview | null>(null);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewing, startReview] = useTransition();
   const fileInput = useRef<HTMLInputElement>(null);
   const first = useRef(true);
 
@@ -74,6 +86,12 @@ export function MissionEditor({ test }: { test: Test }) {
   return (
     <main className="page split">
       <section className="main" aria-label="Maquette">
+        {test.imageSource === "ia" && image.file && (
+          <p className="callout" role="note">
+            <strong>Maquette retouchée par l&apos;IA.</strong> Vérifie chaque texte et chaque chiffre avant de parier : un modèle d&apos;image peut écrire une faute ou un faux
+            prix. Remplace-la par ta propre v2 si besoin (DEC-20).
+          </p>
+        )}
         {image.file ? (
           <>
             <div className="row" style={{ gap: 8 }}>
@@ -217,6 +235,69 @@ export function MissionEditor({ test }: { test: Test }) {
           <p className="note">
             Décris un <strong>objectif</strong>, pas un bouton. Si ta mission reprend un mot écrit sur la maquette, elle souffle la réponse.
           </p>
+          <button
+            className="btn2 sm"
+            style={{ alignSelf: "flex-start" }}
+            disabled={!hasKey || !image.file || !mission.trim() || reviewing}
+            title={!hasKey ? "Clé OpenRouter absente" : !image.file ? "Importe d'abord la maquette" : undefined}
+            onClick={() =>
+              startReview(async () => {
+                setReviewError(null);
+                const res = await reviewMissionAction(test.id, mission);
+                if (res.ok) setReview(res.review);
+                else setReviewError(res.error);
+              })
+            }
+          >
+            {reviewing ? "Relecture…" : "Faire relire par l'IA"}
+          </button>
+          {reviewError && (
+            <p role="alert" className="muted" style={{ fontSize: 13 }}>
+              {reviewError}
+            </p>
+          )}
+          {review && (
+            <div className="card stack" style={{ padding: 14, gap: 10 }} aria-live="polite">
+              <div className="row" style={{ justifyContent: "space-between" }}>
+                <span className="lab">Relecture IA</span>
+                <span className={`chip${review.verdict === "ok" ? " ink" : " dash"}`}>{review.verdict === "ok" ? "Mission claire" : "À revoir"}</span>
+              </div>
+              {review.problemes.map((p, i) => (
+                <div key={i} className="stack" style={{ gap: 2 }}>
+                  <strong style={{ fontSize: 14 }}>{PROBLEM_LABELS[p.type] ?? "À revoir"}</strong>
+                  <span style={{ fontSize: 14 }}>{p.explication}</span>
+                  {p.extrait && (
+                    <span className="mono muted" style={{ fontSize: 12 }}>
+                      « {p.extrait} »
+                    </span>
+                  )}
+                </div>
+              ))}
+              {review.verdict !== "ok" && review.proposition && review.proposition !== mission.trim() && (
+                <div className="stack" style={{ gap: 8, borderTop: "1px solid #D9D6CF", paddingTop: 10 }}>
+                  <span className="lab">Proposition</span>
+                  <p style={{ fontSize: 15 }}>{review.proposition}</p>
+                  <div className="row">
+                    <button
+                      className="btn sm"
+                      onClick={() => {
+                        setMission(review.proposition);
+                        setReview(null);
+                      }}
+                    >
+                      Utiliser cette version
+                    </button>
+                    <button className="btn2 sm" onClick={() => setReview(null)}>
+                      Garder la mienne
+                    </button>
+                  </div>
+                </div>
+              )}
+              <span className="muted" style={{ fontSize: 12 }}>
+                L&apos;IA propose, tu décides. Rien n&apos;est changé sans ton clic.
+              </span>
+            </div>
+          )}
         </div>
 
         <div className="stack">

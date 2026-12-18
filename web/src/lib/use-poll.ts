@@ -32,4 +32,5 @@ export type TestStatus = {
   panel: { status: "running" | "done" | "error"; done: number; failed: number; total: number; error: string | null } | null;
   sessions: { code: string; mode: "live" | "link"; status: "open" | "closed"; openedAt: string; label: string; joined: number; answered: number }[];
   diagnostic: { status: "running" | "done" | "error"; error: string | null } | null;
+  agents: { total: number; done: number } | null;
 };

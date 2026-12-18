@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { db } from "./db";
 import type {
+  AgentRun,
   Answer,
   Confidence,
   CorrectZone,
@@ -49,6 +50,7 @@ function toTest(r: Row): Test {
     title: String(r.title),
     format: (r.format as Format) ?? "mobile",
     image: str(r.image),
+    imageSource: (r.image_source as Test["imageSource"]) ?? "import",
     imageW: num(r.image_w),
     imageH: num(r.image_h),
     mission: String(r.mission ?? ""),
@@ -88,6 +90,7 @@ type TestPatch = Partial<{
   title: string;
   format: Format;
   image: string | null;
+  imageSource: Test["imageSource"];
   imageW: number | null;
   imageH: number | null;
   mission: string;
@@ -103,6 +106,7 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   title: "title",
   format: "format",
   image: "image",
+  imageSource: "image_source",
   imageW: "image_w",
   imageH: "image_h",
   mission: "mission",
@@ -381,6 +385,56 @@ export function setHypothesisFeedback(diagnosticId: string, index: number, value
   if (!list[index]) return;
   list[index].feedback = value;
   db.prepare("UPDATE diagnostics SET hypotheses = ? WHERE id = ?").run(JSON.stringify(list), diagnosticId);
+}
+
+/* ---------- Compatibilité agents ---------- */
+
+function toAgentRun(r: Row): AgentRun {
+  return {
+    id: String(r.id),
+    testId: String(r.test_id),
+    batch: String(r.batch),
+    model: String(r.model),
+    status: r.status as AgentRun["status"],
+    x: num(r.x),
+    y: num(r.y),
+    confidence: (r.confidence as Confidence) ?? null,
+    success: r.success == null ? null : Number(r.success) === 1,
+    element: String(r.element ?? ""),
+    reasoning: String(r.reasoning ?? ""),
+    answer: String(r.answer ?? ""),
+    error: str(r.error),
+    cost: Number(r.cost ?? 0),
+    createdAt: String(r.created_at),
+  };
+}
+
+export function createAgentRun(testId: string, batch: string, model: string): string {
+  const id = newId();
+  db.prepare("INSERT INTO agent_runs (id, test_id, batch, model, status, created_at) VALUES (?, ?, ?, ?, 'running', ?)").run(id, testId, batch, model, now());
+  return id;
+}
+
+export function finishAgentRun(
+  id: string,
+  r:
+    | { status: "done"; x: number; y: number; confidence: Confidence; success: boolean; element: string; reasoning: string; answer: string; cost: number }
+    | { status: "error"; error: string; cost?: number },
+): void {
+  if (r.status === "error") {
+    db.prepare("UPDATE agent_runs SET status = 'error', error = ?, cost = ? WHERE id = ?").run(r.error, r.cost ?? 0, id);
+    return;
+  }
+  db.prepare(
+    "UPDATE agent_runs SET status = 'done', x = ?, y = ?, confidence = ?, success = ?, element = ?, reasoning = ?, answer = ?, cost = ? WHERE id = ?",
+  ).run(r.x, r.y, r.confidence, r.success ? 1 : 0, r.element, r.reasoning, r.answer, r.cost, id);
+}
+
+/** Les passages du dernier lancement de la vérification agents. */
+export function latestAgentRuns(testId: string): AgentRun[] {
+  const last = db.prepare("SELECT batch FROM agent_runs WHERE test_id = ? ORDER BY created_at DESC LIMIT 1").get(testId) as Row | undefined;
+  if (!last) return [];
+  return (db.prepare("SELECT * FROM agent_runs WHERE batch = ? ORDER BY model").all(String(last.batch)) as Row[]).map(toAgentRun);
 }
 
 /* ---------- État d'un test, pour le tableau de bord ---------- */

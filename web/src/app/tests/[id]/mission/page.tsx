@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
 import { io } from "next/cache";
 import { PageFallback, Steps, TestHeader } from "@/components/chrome";
+import { hasKey } from "@/lib/openrouter";
 import { getTest, listSessions, testState } from "@/lib/repo";
 import { MissionEditor } from "./mission-editor";
 
@@ -26,7 +27,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     <>
       <TestHeader title={test.title} state={testState(test, listSessions(id))} />
       <Steps testId={id} current="mission" reached={0} />
-      <MissionEditor test={test} />
+      <MissionEditor test={test} hasKey={hasKey()} />
     </>
   );
 }

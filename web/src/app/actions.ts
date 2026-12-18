@@ -1,22 +1,26 @@
 "use server";
 
+import path from "node:path";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { applyDemoV2, seedDemo } from "@/lib/demo";
+import { copyUpload, removeUpload } from "@/lib/media";
+import { startAgentCheck } from "@/lib/agents";
+import { openTestSession, revealTest, sealBet } from "@/lib/commands";
 import { startDiagnostic } from "@/lib/diagnostic";
+import { generateFixV2 } from "@/lib/fix-v2";
+import { reviewMission } from "@/lib/mission-review";
 import { startPanel } from "@/lib/panel";
 import {
   closeAllSessions,
   createTest,
   deleteTest,
   getTest,
-  latestDiagnostic,
-  listAnswers,
-  openSession,
+  newId,
   setHypothesisFeedback,
   updateTest,
 } from "@/lib/repo";
-import type { CorrectZone, Format, Hypothesis, Rect, RiskZone, SessionMode } from "@/lib/types";
+import type { CorrectZone, Format, Hypothesis, MissionReview, Rect, RiskZone, SessionMode } from "@/lib/types";
 
 /* Mutations. Chaque action vérifie l'ordre du parcours (DEC-03) côté serveur, pas seulement dans l'interface. */
 
@@ -51,20 +55,36 @@ export async function seedDemoAction() {
 }
 
 export async function deleteTestAction(id: string) {
+  const t = getTest(id);
   deleteTest(id);
+  // L'image n'est plus référencée par aucun test : on l'efface aussi du disque.
+  if (t?.image) await removeUpload(t.image);
   redirect("/tests");
 }
 
-export async function sealBetAction(id: string, input: { rate: number; risks: RiskZone[] }): Promise<{ ok: boolean; error?: string }> {
+export async function renameTestAction(id: string, title: string) {
+  const clean = title.trim().slice(0, 80);
+  if (clean && getTest(id)) updateTest(id, { title: clean });
+  refresh();
+}
+
+/** Dupliquer : l'issue de secours d'un pari scellé (DEC-03). Nouveau brouillon, même maquette et mission. */
+export async function duplicateTestAction(id: string) {
   const t = getTest(id);
-  if (!t) return { ok: false, error: "Test introuvable" };
-  if (t.sealedAt) return { ok: false, error: "Ce pari est déjà scellé." };
-  if (!t.image || !t.mission || !t.correctZones.length) return { ok: false, error: "Termine d'abord la maquette et la mission." };
-  const rate = Math.round(Number(input.rate));
-  if (!(rate >= 0 && rate <= 100)) return { ok: false, error: "Le taux doit être entre 0 et 100 %." };
-  const risks = input.risks.slice(0, 3).map((r) => ({ ...cleanRect(r), label: r.label.trim().slice(0, 60), reason: r.reason.trim().slice(0, 140) }));
-  if (risks.some((r) => !r.label || !r.reason)) return { ok: false, error: "Chaque zone à risque a besoin d'un nom et d'une raison." };
-  updateTest(id, { betRate: rate, betRisks: risks, sealedAt: new Date().toISOString() });
+  if (!t) redirect("/tests");
+  const copy = createTest({ title: `Copie de ${t.title}`.slice(0, 80), format: t.format, mission: t.mission, parentId: t.id });
+  let image: string | null = null;
+  if (t.image) {
+    image = `${copy.id}-${newId()}${path.extname(t.image)}`;
+    await copyUpload(t.image, image);
+  }
+  updateTest(copy.id, { image, imageSource: t.imageSource, imageW: t.imageW, imageH: t.imageH, missionShort: t.missionShort, correctZones: t.correctZones });
+  redirect(`/tests/${copy.id}/mission`);
+}
+
+export async function sealBetAction(id: string, input: { rate: number; risks: RiskZone[] }): Promise<{ ok: boolean; error?: string }> {
+  const res = sealBet(id, input);
+  if (!res.ok) return res;
   redirect(`/tests/${id}/panel`);
 }
 
@@ -78,21 +98,15 @@ export async function startPanelAction(id: string, passes: number): Promise<{ ok
 }
 
 export async function openSessionAction(id: string, mode: SessionMode, label: string, code: string) {
-  const t = getTest(id);
-  if (!t?.sealedAt) redirect(`/tests/${id}/pari`);
-  if (t.revealedAt) redirect(`/tests/${id}/rapport`);
-  const s = openSession(id, mode, label.trim().slice(0, 40) || (mode === "live" ? "Séance en direct" : "Lien partagé"), code.trim().toUpperCase());
-  redirect(mode === "live" ? `/tests/${id}/salle` : `/tests/${id}/diffusion?lien=${s.code}`);
+  const res = openTestSession(id, mode, label, code);
+  if (!res.ok) redirect(getTest(id)?.revealedAt ? `/tests/${id}/rapport` : `/tests/${id}/pari`);
+  redirect(mode === "live" ? `/tests/${id}/salle` : `/tests/${id}/diffusion?lien=${res.value.code}`);
 }
 
 /** Clore et révéler : ferme les séances, fige la date de révélation, lance le diagnostic en coulisse. */
 export async function revealAction(id: string) {
-  const t = getTest(id);
-  if (!t) redirect("/tests");
-  if (!listAnswers(id).length) return;
-  closeAllSessions(id);
-  if (!t.revealedAt) updateTest(id, { revealedAt: new Date().toISOString() });
-  if (!latestDiagnostic(id) && process.env.OPENROUTER_API_KEY) startDiagnostic(id);
+  const res = revealTest(id);
+  if (!res.ok) return;
   redirect(`/tests/${id}/revelation`);
 }
 
@@ -122,4 +136,46 @@ export async function duplicateAsV2Action(id: string) {
   // Démo de soutenance : la page corrigée est déjà prête (DEC-23).
   if (t.demo || t.title.startsWith("Tarifs v1")) await applyDemoV2(v2.id);
   redirect(`/tests/${v2.id}/mission`);
+}
+
+const NO_KEY = "Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local, puis relance le serveur.";
+const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+
+/** Relecteur de mission (DEC-36) : l'IA signale et propose, le designer décide. */
+export async function reviewMissionAction(id: string, mission: string): Promise<{ ok: true; review: MissionReview } | { ok: false; error: string }> {
+  if (!process.env.OPENROUTER_API_KEY) return { ok: false, error: NO_KEY };
+  const t = getTest(id);
+  if (!t) return { ok: false, error: "Test introuvable" };
+  if (!mission.trim()) return { ok: false, error: "Écris d'abord une mission." };
+  try {
+    return { ok: true, review: (await reviewMission(t, mission.trim().slice(0, 200))).review };
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+}
+
+/** Compatibilité agents (DEC-37). Comme le panel, après le pari scellé ; résultats montrés au rapport. */
+export async function startAgentsAction(id: string): Promise<{ ok: boolean; error?: string }> {
+  if (!process.env.OPENROUTER_API_KEY) return { ok: false, error: NO_KEY };
+  const t = getTest(id);
+  if (!t?.sealedAt) return { ok: false, error: "Scelle d'abord ton pari (DEC-03)." };
+  try {
+    startAgentCheck(t);
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+  refresh();
+  return { ok: true };
+}
+
+/** Correctif v2 généré (DEC-38) : nouvelle maquette retouchée par l'IA, à vérifier dans D2. */
+export async function generateV2Action(id: string, hypothesisIndex: number): Promise<{ ok: false; error: string }> {
+  if (!process.env.OPENROUTER_API_KEY) return { ok: false, error: NO_KEY };
+  let v2Id: string;
+  try {
+    v2Id = (await generateFixV2(id, hypothesisIndex)).test.id;
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+  redirect(`/tests/${v2Id}/mission`);
 }

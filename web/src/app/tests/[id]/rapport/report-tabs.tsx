@@ -9,13 +9,14 @@ import { personaById } from "@/lib/personas";
 import { inRect } from "@/lib/results";
 import { CONFIDENCE_LABELS, type Hypothesis } from "@/lib/types";
 import { usePoll, type TestStatus } from "@/lib/use-poll";
-import { duplicateAsV2Action, feedbackAction, startDiagnosticAction } from "../../../actions";
+import { duplicateAsV2Action, feedbackAction, generateV2Action, startAgentsAction, startDiagnosticAction } from "../../../actions";
 
 const TABS = [
   { id: "resume", label: "Résumé" },
   { id: "carte", label: "Carte" },
   { id: "angle-mort", label: "Angle mort" },
   { id: "diagnostic", label: "Diagnostic IA" },
+  { id: "agents", label: "Agents IA" },
   { id: "participants", label: "Participants" },
 ] as const;
 
@@ -88,6 +89,9 @@ export function ReportTabs({ report, initialTab, hasKey }: { report: ClientRepor
         </Panel>
         <Panel id="diagnostic" tab={tab}>
           <Diagnostic report={report} hasKey={hasKey} />
+        </Panel>
+        <Panel id="agents" tab={tab}>
+          <Agents report={report} hasKey={hasKey} />
         </Panel>
         <Panel id="participants" tab={tab}>
           <Participants report={report} />
@@ -186,7 +190,7 @@ function Diagnostic({ report, hasKey }: { report: ClientReport; hasKey: boolean 
           )}
         </div>
         {hyps.map((h, i) => (
-          <HypothesisCard key={i} h={h} index={i} diagnosticId={d.id} testId={report.test.id} main={h === main} />
+          <HypothesisCard key={i} h={h} index={i} diagnosticId={d.id} testId={report.test.id} main={h === main} hasKey={hasKey} />
         ))}
         <div className="row" style={{ gap: 12 }}>
           <p className="mono muted" style={{ fontSize: 12 }}>
@@ -223,7 +227,9 @@ function Diagnostic({ report, hasKey }: { report: ClientReport; hasKey: boolean 
   );
 }
 
-function HypothesisCard({ h, index, diagnosticId, testId, main }: { h: Hypothesis; index: number; diagnosticId: string; testId: string; main: boolean }) {
+function HypothesisCard({ h, index, diagnosticId, testId, main, hasKey }: { h: Hypothesis; index: number; diagnosticId: string; testId: string; main: boolean; hasKey: boolean }) {
+  const [generating, startGenerate] = useTransition();
+  const [genError, setGenError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState(h.feedback ?? null);
   const send = (v: Hypothesis["feedback"]) => {
     const value = feedback === v ? null : (v ?? null);
@@ -260,8 +266,23 @@ function HypothesisCard({ h, index, diagnosticId, testId, main }: { h: Hypothesi
         <strong>Correctif proposé :</strong> {h.correctif}
       </div>
       <div className="row" style={{ gap: 10 }}>
+        {/* Correctif v2 généré (DEC-38) : l'IA retouche la maquette, le designer vérifie avant de parier. */}
+        <button
+          className={main ? "btn" : "btn2"}
+          disabled={!hasKey || generating}
+          title={!hasKey ? "Clé OpenRouter absente" : undefined}
+          onClick={() =>
+            startGenerate(async () => {
+              setGenError(null);
+              const res = await generateV2Action(testId, index);
+              if (res && !res.ok) setGenError(res.error);
+            })
+          }
+        >
+          {generating ? "L'IA retouche ta maquette…" : "Générer la v2 avec l'IA"}
+        </button>
         <form action={duplicateAsV2Action.bind(null, testId)}>
-          <button className={main ? "btn" : "btn2"}>Tester ce correctif (v2)</button>
+          <button className="btn2">Importer ma v2</button>
         </form>
         <span className="spacer" />
         {/* « Utile » / « Pas convaincu » mesurent la qualité du diagnostic (DEC-09). */}
@@ -272,7 +293,171 @@ function HypothesisCard({ h, index, diagnosticId, testId, main }: { h: Hypothesi
           Pas convaincu
         </button>
       </div>
+      {generating && (
+        <p className="muted" style={{ fontSize: 13 }} aria-live="polite">
+          20 à 60 secondes. Tu vérifieras l&apos;image avant de lancer le test.
+        </p>
+      )}
+      {genError && (
+        <p role="alert" className="muted" style={{ fontSize: 13 }}>
+          {genError}
+        </p>
+      )}
     </article>
+  );
+}
+
+/* ---------- Compatibilité agents (DEC-37) ---------- */
+
+function Agents({ report, hasKey }: { report: ClientReport; hasKey: boolean }) {
+  const router = useRouter();
+  const runs = report.agents;
+  const running = runs.some((a) => a.status === "running");
+  const status = usePoll<TestStatus>(`/api/tests/${report.test.id}/status`, 1500, running);
+  const [pending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (running && status?.agents && status.agents.done === status.agents.total) router.refresh();
+  }, [running, status, router]);
+
+  const launch = () =>
+    startTransition(async () => {
+      setError(null);
+      const res = await startAgentsAction(report.test.id);
+      if (!res.ok) setError(res.error ?? "Lancement impossible");
+      router.refresh();
+    });
+
+  const done = runs.filter((a) => a.status === "done");
+  const ok = done.filter((a) => a.success).length;
+  const trapped = done.filter((a) => !a.success && a.confidence === "sur").length;
+  const short = (m: string) => m.split("/").pop() ?? m;
+
+  return (
+    <div className="stack" style={{ gap: 20 }}>
+      <div className="stack" style={{ gap: 6, maxWidth: 720 }}>
+        <span className="lab">Compatibilité agents</span>
+        <h1 className="h1">
+          {done.length ? `${ok} agent${ok > 1 ? "s" : ""} sur ${done.length} ${ok > 1 ? "réussissent" : "réussit"} la mission` : "Et si ton utilisateur était un agent IA ?"}
+        </h1>
+        <p className="muted">
+          Un agent agit pour un humain à partir d&apos;une capture d&apos;écran. S&apos;il se trompe en étant sûr de lui, il transmet l&apos;angle mort à son
+          utilisateur : regarde ce qu&apos;il lui aurait répondu.
+        </p>
+        {trapped > 0 && (
+          <p className="note">
+            {trapped > 1 ? `${trapped} agents sont tombés` : "1 agent est tombé"} dans le piège en étant sûr de lui : le même angle mort que les humains.
+          </p>
+        )}
+      </div>
+      {error && (
+        <p role="alert" className="callout">
+          {error}
+        </p>
+      )}
+      {running && (
+        <p aria-live="polite" className="lab">
+          Les agents travaillent… {status?.agents ? `${status.agents.done} / ${status.agents.total}` : ""}
+        </p>
+      )}
+      {runs.length > 0 && report.test.image && (
+        <div style={{ display: "flex", gap: 32, flexWrap: "wrap", alignItems: "flex-start" }}>
+          <Shot
+            image={report.test.image}
+            imageW={report.test.imageW!}
+            imageH={report.test.imageH!}
+            format={report.test.format}
+            width={report.test.format === "mobile" ? 260 : "min(520px, 100%)"}
+          >
+            {report.test.correctZones.map((z, i) => (
+              <ZoneBox key={i} rect={z} kind="correct-faint" />
+            ))}
+            {done.map((a, i) => {
+              if (a.x == null || a.y == null) return null;
+              // Marqueurs superposés : décalés de 18 px chacun pour rester lisibles.
+              const overlap = done.slice(0, i).filter((b) => b.x != null && b.y != null && Math.hypot(b.x - a.x!, b.y - a.y!) < 0.04).length;
+              return (
+                <span
+                  key={a.model}
+                  className="mono"
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: `${a.x * 100}%`,
+                    top: `${a.y * 100}%`,
+                    transform: `translate(calc(-50% + ${overlap * 18}px), -50%)`,
+                    width: 22,
+                    height: 22,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    background: "#121212",
+                    color: "#F4F2ED",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    border: "2px solid #F4F2ED",
+                  }}
+                >
+                  {i + 1}
+                </span>
+              );
+            })}
+          </Shot>
+          <div style={{ flex: "1 1 360px", display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
+            {runs.map((a) => (
+              <article key={a.model} className="card stack" style={{ padding: 16, gap: 8 }}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <strong className="mono" style={{ fontSize: 14 }}>
+                    {a.status === "done" ? `${done.indexOf(a) + 1} · ` : ""}
+                    {short(a.model)}
+                  </strong>
+                  {a.status === "done" ? (
+                    <span
+                      className="chip"
+                      style={!a.success && a.confidence === "sur" ? { background: "#E8500F" } : a.success ? { background: "#121212", color: "#F4F2ED" } : undefined}
+                    >
+                      {a.success ? "Réussi" : a.confidence === "sur" ? "Raté, sûr de lui" : "Raté"}
+                    </span>
+                  ) : (
+                    <span className="chip dash">{a.status === "running" ? "En cours" : "Erreur"}</span>
+                  )}
+                </div>
+                {a.status === "done" && (
+                  <>
+                    <span style={{ fontSize: 14 }}>
+                      A cliqué sur <strong>{a.element}</strong>
+                      {a.confidence ? ` · ${CONFIDENCE_LABELS[a.confidence].toLowerCase()}` : ""}
+                    </span>
+                    <span className="muted" style={{ fontSize: 14 }}>
+                      {a.reasoning}
+                    </span>
+                    <p className="callout" style={{ fontSize: 14 }}>
+                      Ce qu&apos;il aurait répondu à son utilisateur : « {a.answer} »
+                    </p>
+                  </>
+                )}
+                {a.status === "error" && (
+                  <span className="muted mono" style={{ fontSize: 12 }}>
+                    {a.error}
+                  </span>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
+      {!running && (
+        <button className={runs.length ? "btn2 sm" : "btn"} style={{ alignSelf: "flex-start" }} disabled={!hasKey || pending} onClick={launch}>
+          {pending ? "Lancement…" : runs.length ? "Relancer les agents" : "Lancer les agents"}
+        </button>
+      )}
+      {!hasKey && (
+        <p className="muted" style={{ fontSize: 13 }}>
+          Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local.
+        </p>
+      )}
+    </div>
   );
 }
 

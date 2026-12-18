@@ -99,23 +99,55 @@ CREATE TABLE IF NOT EXISTS diagnostics (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS agent_runs (
+  id TEXT PRIMARY KEY,
+  test_id TEXT NOT NULL REFERENCES tests(id) ON DELETE CASCADE,
+  batch TEXT NOT NULL,
+  model TEXT NOT NULL,
+  status TEXT NOT NULL,
+  x REAL,
+  y REAL,
+  confidence TEXT,
+  success INTEGER,
+  element TEXT NOT NULL DEFAULT '',
+  reasoning TEXT NOT NULL DEFAULT '',
+  answer TEXT NOT NULL DEFAULT '',
+  error TEXT,
+  cost REAL NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_agent_runs_test ON agent_runs(test_id);
 CREATE INDEX IF NOT EXISTS idx_participants_test ON participants(test_id);
 CREATE INDEX IF NOT EXISTS idx_panel_answers_test ON panel_answers(test_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_test ON sessions(test_id);
 `;
 
+/** Schéma et migrations légères, idempotents. */
+function migrate(conn: DatabaseSync): void {
+  conn.exec(SCHEMA);
+  const cols = (conn.prepare("PRAGMA table_info(tests)").all() as { name: string }[]).map((c) => c.name);
+  if (!cols.includes("image_source")) conn.exec("ALTER TABLE tests ADD COLUMN image_source TEXT NOT NULL DEFAULT 'import'");
+}
+
 function open(): DatabaseSync {
   mkdirSync(UPLOAD_DIR, { recursive: true });
   // Attente de 5 s si un autre processus écrit (le build lance plusieurs workers).
-  const conn = new DatabaseSync(path.join(DATA_DIR, "angle-mort.db"), { timeout: 5000 });
-  conn.exec(SCHEMA);
-  return conn;
+  return new DatabaseSync(path.join(DATA_DIR, "angle-mort.db"), { timeout: 5000 });
 }
 
 // Une seule connexion par processus, y compris quand le serveur de dev recharge les modules.
 // Ouverte au premier usage seulement : importer ce module (au build) ne touche pas au disque.
-const g = globalThis as unknown as { __amDb?: DatabaseSync };
-const instance = () => g.__amDb ?? (g.__amDb = open());
+// Le schéma est rejoué s'il a changé depuis l'ouverture (rechargement à chaud en développement).
+const g = globalThis as unknown as { __amDb?: DatabaseSync; __amSchema?: string };
+function instance(): DatabaseSync {
+  g.__amDb ??= open();
+  if (g.__amSchema !== SCHEMA) {
+    migrate(g.__amDb);
+    g.__amSchema = SCHEMA;
+  }
+  return g.__amDb;
+}
 
 export const db = new Proxy({} as DatabaseSync, {
   get(_target, prop) {

@@ -6,6 +6,7 @@ import { latestRun, listAnswers, listSessions, listTests, testCounts, testState 
 import { pct, signed } from "@/lib/results";
 import type { Test, TestState } from "@/lib/types";
 import { newTestAction, seedDemoAction } from "../actions";
+import { TestMenu } from "./test-menu";
 
 export const metadata = { title: "Tes tests" };
 
@@ -160,6 +161,9 @@ async function Dashboard() {
                   <th scope="col" style={{ width: "10%" }}>Pari</th>
                   <th scope="col" style={{ width: "10%" }}>Réel</th>
                   <th scope="col" style={{ width: "12%" }}>Écart</th>
+                  <th scope="col" style={{ width: 56 }}>
+                    <span className="sr-only">Actions</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -199,6 +203,9 @@ async function Dashboard() {
                           —
                         </span>
                       )}
+                    </td>
+                    <td style={{ textAlign: "right", paddingRight: 10 }}>
+                      <TestMenu id={r.test.id} title={r.test.title} answered={r.answered} sealed={Boolean(r.test.sealedAt)} revealed={r.state === "revele"} />
                     </td>
                   </tr>
                 ))}

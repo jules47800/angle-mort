@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { clusterClicks, computeResults, inRect, inSentence, isSuccess, matrixOf, signed, type Click } from "../src/lib/results.ts";
 import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
 import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
+import { imageInfo } from "../src/lib/image-size.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -91,5 +92,24 @@ describe("diagnostic > cleanHypotheses", () => {
   it("drops a hypothesis whose proof and fix are placeholders", () => {
     const lazy = { ...good, preuves: [{ valeur: "2 / 4", texte: "x" }], correctif: "x" };
     assert.deepEqual(cleanHypotheses({ hypotheses: [lazy] }, zones), []);
+  });
+});
+
+describe("image > imageInfo", () => {
+  it("reads the size of a PNG from its header", async () => {
+    const { readFile } = await import("node:fs/promises");
+    const info = imageInfo(new Uint8Array(await readFile("public/demo/tarifs-v1.png")));
+    assert.deepEqual(info && [info.width, info.height, info.ext], [900, 1800, "png"]);
+  });
+  it("reads the size of a WebP (VP8X) header", () => {
+    const b = new Uint8Array(30);
+    b.set([...Buffer.from("RIFF")], 0);
+    b.set([...Buffer.from("WEBPVP8X")], 8);
+    b.set([0xbf, 0x02, 0x00], 24); // largeur - 1 = 703
+    b.set([0x7f, 0x05, 0x00], 27); // hauteur - 1 = 1407
+    assert.deepEqual(imageInfo(b) && [imageInfo(b)!.width, imageInfo(b)!.height], [704, 1408]);
+  });
+  it("rejects a file that is not an image", () => {
+    assert.equal(imageInfo(new Uint8Array(Buffer.from("<svg></svg>"))), null);
   });
 });

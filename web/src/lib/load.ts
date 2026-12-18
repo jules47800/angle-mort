@@ -2,6 +2,7 @@ import "server-only";
 import {
   getTest,
   latestDiagnostic,
+  latestAgentRuns,
   latestRun,
   listAnswers,
   listPanelAnswers,
@@ -37,6 +38,7 @@ export function loadReport(id: string) {
     results,
     aspect,
     diagnostic: latestDiagnostic(id),
+    agents: latestAgentRuns(id),
   };
 }
 
@@ -69,6 +71,18 @@ export function clientReport(r: Report) {
     })),
     run: r.run && { model: r.run.model, total: r.run.total, done: r.run.done, status: r.run.status },
     diagnostic: r.diagnostic,
+    agents: r.agents.map((a) => ({
+      model: a.model,
+      status: a.status,
+      x: a.x,
+      y: a.y,
+      confidence: a.confidence,
+      success: a.success,
+      element: a.element,
+      reasoning: a.reasoning,
+      answer: a.answer,
+      error: a.error,
+    })),
   };
 }
 
