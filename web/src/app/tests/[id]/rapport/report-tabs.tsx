@@ -80,7 +80,7 @@ export function ReportTabs({ report, initialTab, hasKey, versions }: { report: C
         <Panel id="resume" tab={tab}>
           <div className="stack" style={{ gap: 6 }}>
             <span className="lab">Résumé · N = {report.results.n}</span>
-            <h1 className="h1">{gapSentence(report.results.gap)}</h1>
+            <h1 className="h1">{gapSentence(report.results.gap, report.results)}</h1>
           </div>
           <Numbers report={report} />
           <VersionsNote report={report} onCompare={() => setTab("avant-apres")} />

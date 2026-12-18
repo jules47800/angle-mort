@@ -131,7 +131,7 @@ CREATE TABLE IF NOT EXISTS personas (
   behavior TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
--- v5 : prototypes recréés par l'IA, tests de parcours (DEC-61)
+-- v5 : prototypes recréés par l'IA, tests de parcours (DEC-61) ; v6 : pari posé après le partage (DEC-64)
 CREATE TABLE IF NOT EXISTS prototypes (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
@@ -171,6 +171,7 @@ function migrate(conn: DatabaseSync): void {
   if (!cols.includes("start_screen")) conn.exec("ALTER TABLE tests ADD COLUMN start_screen TEXT");
   if (!cols.includes("goal_screens")) conn.exec("ALTER TABLE tests ADD COLUMN goal_screens TEXT NOT NULL DEFAULT '[]'");
   if (!cols.includes("ai_notes")) conn.exec("ALTER TABLE tests ADD COLUMN ai_notes TEXT");
+  if (!cols.includes("bet_at")) conn.exec("ALTER TABLE tests ADD COLUMN bet_at TEXT");
   const scols = (conn.prepare("PRAGMA table_info(sessions)").all() as { name: string }[]).map((c) => c.name);
   if (!scols.includes("target")) conn.exec("ALTER TABLE sessions ADD COLUMN target INTEGER");
   if (!scols.includes("closes_at")) conn.exec("ALTER TABLE sessions ADD COLUMN closes_at TEXT");

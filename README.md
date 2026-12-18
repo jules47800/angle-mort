@@ -2,7 +2,7 @@
 
 > « Tu penses que ton interface est intuitive ? On va vérifier. »
 
-SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Le designer donne son interface (un **dépôt GitHub**, une page web, du code ou des captures) : le **studio IA** la recrée en prototype cliquable et prépare des **tests de parcours** pré-remplis. Le designer **parie** sur le taux de réussite et sur les zones où les gens vont se tromper. Un **panel IA** de personas simulés passe le test, puis les vrais participants le passent depuis leur téléphone (QR code). À la **révélation**, on compare trois couches (Designer, Panel IA, Humains), et on isole l'**angle mort** : les participants qui se trompent en étant sûrs d'eux. Un **diagnostic IA** propose ensuite des hypothèses et un correctif à tester.
+SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Le designer donne son interface (un **dépôt GitHub**, une page web, du code ou des captures) : le **studio IA** la recrée en prototype cliquable et prépare des **tests de parcours** pré-remplis, avec leurs **liens de partage** déjà créés. Un **panel IA** de personas simulés fait le parcours, puis les vrais participants le font depuis leur téléphone (lien ou QR code). Le designer peut aussi **parier** sur le taux de réussite (facultatif, jusqu'à la révélation). À la **révélation**, on compare le panel IA, les humains et, s'il existe, le pari, et on isole l'**angle mort** : les participants qui se trompent en étant sûrs d'eux. Un **diagnostic IA** propose ensuite des hypothèses et un correctif à tester.
 
 ## Où en est le projet
 
@@ -20,5 +20,5 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Le designer donne
 - [x] Sources URL (robot de capture, audit) et GitHub (écrans, audit, propositions IA), DEC-45 et DEC-46
 - [x] Lien à partager : information RGPD et droit de retrait (DEC-44)
 - [x] Protocole de recueil et de tests utilisateurs prêt : [`docs/protocole-tests.md`](docs/protocole-tests.md)
-- [x] Studio IA, la porte d'entrée : l'IA recrée l'interface (GitHub, page web, code, captures) et prépare des tests de parcours ; parier et partager en un geste (DEC-61 à DEC-63)
+- [x] Studio IA, la porte d'entrée : l'IA recrée l'interface (GitHub, page web, code, captures) et prépare des tests de parcours ; liens de partage créés directement, pari facultatif (DEC-61 à DEC-64)
 - [ ] À faire par l'équipe, avec de vrais humains : recueillir 30 réponses d'étudiants (lien à J-7, DEC-49), puis mener 5 tests utilisateurs de l'app

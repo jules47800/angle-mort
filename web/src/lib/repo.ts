@@ -69,6 +69,7 @@ function toTest(r: Row): Test {
     correctZones: json<CorrectZone[]>(r.correct_zones, []),
     betRate: num(r.bet_rate),
     betRisks: json<RiskZone[]>(r.bet_risks, []),
+    betAt: str(r.bet_at) ?? (r.bet_rate == null ? null : str(r.sealed_at)),
     sealedAt: str(r.sealed_at),
     revealedAt: str(r.revealed_at),
     parentId: str(r.parent_id),
@@ -118,6 +119,7 @@ type TestPatch = Partial<{
   correctZones: CorrectZone[];
   betRate: number | null;
   betRisks: RiskZone[];
+  betAt: string | null;
   sealedAt: string | null;
   revealedAt: string | null;
   parentId: string | null;
@@ -144,6 +146,7 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   correctZones: "correct_zones",
   betRate: "bet_rate",
   betRisks: "bet_risks",
+  betAt: "bet_at",
   sealedAt: "sealed_at",
   revealedAt: "revealed_at",
   parentId: "parent_id",

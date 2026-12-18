@@ -6,7 +6,7 @@ import { DrawableShot } from "@/components/drawable-shot";
 import { Lock } from "@/components/icons";
 import { ZoneBox } from "@/components/shot";
 import type { RiskZone, Test } from "@/lib/types";
-import { sealBetAction } from "../../../actions";
+import { sealBetAction, skipBetAction } from "../../../actions";
 
 /*
  * Le pari (DEC-02) : un taux de réussite et 1 à 3 zones à risque, chacune avec sa raison.
@@ -58,9 +58,12 @@ export function BetEditor({ test }: { test: Test }) {
 
       <section className="side" aria-label="Ton pari" style={{ gap: 24 }}>
         <div className="stack">
-          <span className="lab">Étape 2 · Ton pari</span>
+          <span className="lab">Étape 2 · Ton pari, facultatif</span>
           <h1 className="h1">Avant de voir qui que ce soit cliquer, parie.</h1>
-          <p className="muted">Ton pari sera comparé au panel IA et aux vrais participants. Devant tout le monde.</p>
+          <p className="muted">
+            Ton pari sera comparé au panel IA et aux vrais participants, et il nourrit ta « lucidité ». Tu peux aussi continuer sans parier : l&apos;angle mort se
+            mesure quand même.
+          </p>
         </div>
 
         <div className="stack" style={{ gap: 10 }}>
@@ -153,6 +156,20 @@ export function BetEditor({ test }: { test: Test }) {
               <button className="btn" disabled={incomplete || rate == null} onClick={() => setConfirming(true)}>
                 Sceller mon pari
               </button>
+              {!test.sealedAt && (
+                <button
+                  className="btn2"
+                  disabled={pending}
+                  onClick={() =>
+                    startTransition(async () => {
+                      const res = await skipBetAction(test.id);
+                      if (res && !res.ok) setError(res.error ?? "Impossible de continuer");
+                    })
+                  }
+                >
+                  Continuer sans parier
+                </button>
+              )}
             </div>
           ) : (
             <div className="stack" role="group" aria-label="Confirmation">

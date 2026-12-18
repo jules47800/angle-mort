@@ -33,7 +33,7 @@ function nextStep(t: Test, state: TestState, hasRun: boolean): string | null {
   if (state === "attente") return "Prochaine étape : révéler";
   if (state === "scelle") return hasRun ? "Prochaine étape : diffuser" : "Prochaine étape : panel IA ou diffusion";
   // Test de parcours préparé par le studio (DEC-61) : il ne manque en général que le pari.
-  if (t.prototypeId) return !t.goalScreens.length ? "Prochaine étape : choisir l'écran d'arrivée" : !t.mission ? "Prochaine étape : écrire la mission" : "Prochaine étape : parier et partager";
+  if (t.prototypeId) return !t.goalScreens.length ? "Prochaine étape : choisir l'écran d'arrivée" : !t.mission ? "Prochaine étape : écrire la mission" : "Prochaine étape : créer le lien";
   if (!t.image) return "Prochaine étape : importer la maquette";
   if (!t.correctZones.length) return "Prochaine étape : dessiner la bonne réponse";
   return "Prochaine étape : parier";
@@ -45,7 +45,8 @@ function hrefFor(t: Test, state: TestState, hasRun: boolean, hasLive: boolean): 
   if (state === "direct") return hasLive ? `${base}/salle` : `${base}/diffusion`;
   if (state === "attente") return `${base}/diffusion`;
   if (state === "scelle") return hasRun ? `${base}/diffusion` : `${base}/panel`;
-  if (t.prototypeId) return t.goalScreens.length && t.mission ? `${base}/pari` : `${base}/mission`;
+  // Le lien se crée en un geste depuis le studio (DEC-64).
+  if (t.prototypeId) return t.goalScreens.length && t.mission ? `/tests/studio/${t.prototypeId}` : `${base}/mission`;
   return reachedStep(t, false, false) >= 1 ? `${base}/pari` : `${base}/mission`;
 }
 
@@ -69,7 +70,7 @@ async function Dashboard() {
     const rate = state === "revele" && answers.length ? pct(answers.filter((a) => a.success).length, answers.length) : null;
     const hasLive = sessions.some((s) => s.status === "open" && s.mode === "live");
     const hasRun = Boolean(latestRun(test.id));
-    const format = `${test.format === "mobile" ? "Mobile" : "Ordinateur"}${test.prototypeId ? " · parcours" : ""}`;
+    const format = `${test.format === "mobile" ? "Mobile" : "Ordinateur"}${test.prototypeId ? " · parcours" : ""}${test.sealedAt && test.betRate == null ? " · sans pari" : ""}`;
     const sub =
       state === "revele"
         ? `${format} · révélé le ${date(test.revealedAt!)}`

@@ -58,6 +58,9 @@ export type Test = {
   correctZones: CorrectZone[];
   betRate: number | null;
   betRisks: RiskZone[];
+  /** Quand le pari a été posé. Il peut l'être après le partage du lien, mais toujours avant la révélation (DEC-64). */
+  betAt: string | null;
+  /** Le test est figé (mission, maquette ou prototype) : un lien peut être partagé. */
   sealedAt: string | null;
   revealedAt: string | null;
   parentId: string | null;

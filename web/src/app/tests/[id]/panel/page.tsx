@@ -53,14 +53,24 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
         <section className="main" aria-label="Personas du panel" style={{ gap: 18 }}>
           <div className="card row" style={{ gap: 18, padding: "12px 16px", flexWrap: "nowrap" }}>
             {/* Le tampon s'imprime au moment où l'on arrive du scellage (DEC-25). */}
-            <span className={`stamp${justSealed ? " stamp-in" : ""}`}>Scellé</span>
-            <span style={{ fontSize: 14 }}>
-              Ton pari : <strong className="mono">{test.betRate}{" "}%</strong> de réussite,{" "}
-              <strong>
-                {test.betRisks.length} zone{test.betRisks.length > 1 ? "s" : ""} à risque
-              </strong>
-              . Il ne bougera plus.
-            </span>
+            <span className={`stamp${justSealed ? " stamp-in" : ""}`}>{test.betRate != null ? "Scellé" : "Figé"}</span>
+            {test.betRate != null ? (
+              <span style={{ fontSize: 14 }}>
+                Ton pari : <strong className="mono">{test.betRate}{" "}%</strong> de réussite,{" "}
+                <strong>
+                  {test.betRisks.length} zone{test.betRisks.length > 1 ? "s" : ""} à risque
+                </strong>
+                . Il ne bougera plus.
+              </span>
+            ) : (
+              <span style={{ fontSize: 14 }}>
+                Test figé, sans pari. Tu peux encore{" "}
+                <Link href={`/tests/${id}/pari`} style={{ fontWeight: 600 }}>
+                  parier
+                </Link>{" "}
+                jusqu&apos;à la révélation (facultatif).
+              </span>
+            )}
           </div>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
             <div className="stack" style={{ gap: 6 }}>

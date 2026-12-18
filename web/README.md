@@ -9,7 +9,7 @@ Prototype fonctionnel du SaaS : studio IA qui recrée l'interface et prépare le
 1. L'IA lit la source, choisit 3 à 7 écrans et écrit 2 à 5 **tests de parcours** (mission, rappel, écran de départ, écran d'arrivée, risque repéré).
 2. Elle **recrée chaque écran à l'identique** en HTML et CSS, relié aux autres (`data-goto`), défauts compris. Un écran absent de la source mais nécessaire (une confirmation) peut être imaginé : il est étiqueté « imaginé, à vérifier ».
 3. Le robot rend chaque écran (image et éléments cliquables), sans réseau.
-4. Il ne reste qu'à **parier**, puis « **Sceller le pari et créer le lien** » : le lien à partager apparaît aussitôt, et le panel IA part en coulisse.
+4. Par défaut, **les liens de partage sont créés directement** et le panel IA est lancé (DEC-64) : il n'y a plus qu'à copier les liens. Le **pari est facultatif** : replié sous « Ajouter ton pari », possible jusqu'à la révélation (rien n'est visible avant).
 
 Le participant fait le parcours sur son téléphone et touche « J'ai fini » ; on lui demande alors sa confiance. Le rapport gagne un onglet **Parcours** : direct, détour ou échec, entonnoir du chemin prévu, endroits où l'on s'arrête (l'angle mort : arrêté ailleurs mais sûr d'avoir réussi), chemins fréquents, gestes sans effet, carte de chaleur par écran. Le **panel IA fait le parcours** écran par écran, et le **correctif v2** est appliqué dans le code du prototype.
 

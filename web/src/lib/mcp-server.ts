@@ -43,8 +43,8 @@ import type { TestState } from "./types";
  */
 
 const INSTRUCTIONS = `Angle mort mesure l'écart entre ce qu'un designer croit de son interface et ce que les gens font.
-Point d'entrée principal : le studio IA (studio_generate puis studio_status). À partir d'un dépôt GitHub public, d'une page web ou de code, l'IA recrée l'interface en prototype cliquable et prépare des tests de parcours pré-remplis ; il ne reste au designer qu'à parier (seal_bet) et à partager le lien (open_session, type « link »).
-Parcours d'un test : 1. maquette et mission (studio_generate, ou create_test pour une simple capture, review_mission) ; 2. pari du designer (seal_bet) ; 3. panel IA de personas et agents IA (run_panel, run_agents) ; 4. diffusion à des humains (open_session) ; 5. révélation (reveal) ; 6. rapport et diagnostic (get_results, get_diagnostic, generate_fix_v2).
+Point d'entrée principal : le studio IA (studio_generate puis studio_status). À partir d'un dépôt GitHub public, d'une page web ou de code, l'IA recrée l'interface en prototype cliquable et prépare des tests de parcours pré-remplis ; par défaut, les liens de partage sont créés tout de suite et le panel IA est lancé. Le pari du designer (seal_bet) est facultatif, possible jusqu'à la révélation.
+Parcours d'un test : 1. maquette et mission (studio_generate, ou create_test pour une simple capture, review_mission) ; 2. pari du designer, facultatif (seal_bet, jusqu'à la révélation) ; 3. panel IA de personas et agents IA (run_panel, run_agents) ; 4. diffusion à des humains (open_session) ; 5. révélation (reveal) ; 6. rapport et diagnostic (get_results, get_diagnostic, generate_fix_v2).
 Règles à respecter :
 - Le pari appartient au designer. N'appelle seal_bet qu'avec un taux et des zones que l'utilisateur t'a donnés explicitement ; ne propose jamais de chiffre toi-même, ce serait une ancre (DEC-28).
 - Les résultats (humains, panel, agents) restent scellés jusqu'à la révélation ; get_status ne donne que des compteurs.
@@ -226,7 +226,7 @@ export function buildMcpServer(request?: Request): McpServer {
     {
       title: "Sceller le pari du designer",
       description:
-        "Scelle le pari : taux de réussite attendu et 0 à 3 zones à risque avec leur raison. IRRÉVERSIBLE. N'utilise que des chiffres donnés explicitement par l'utilisateur dans la conversation, jamais les tiens.",
+        "Scelle le pari (facultatif) : taux de réussite attendu et 0 à 3 zones à risque avec leur raison. Possible jusqu'à la révélation, une seule fois, IRRÉVERSIBLE. N'utilise que des chiffres donnés explicitement par l'utilisateur dans la conversation, jamais les tiens.",
       inputSchema: z.object({
         id: testId,
         taux: z.number().int().min(0).max(100).describe("Part des participants qui réussiront du premier coup, selon le designer"),
@@ -453,14 +453,16 @@ export function buildMcpServer(request?: Request): McpServer {
         source: z.string().min(3).max(150_000).describe("github.com/propriétaire/dépôt, https://… ou le code lui-même"),
         format: z.enum(["mobile", "desktop"]).default("mobile"),
         priorite: z.string().max(300).default("").describe("Ce que le designer veut vérifier en priorité (facultatif)"),
+        partager: z.boolean().default(true).describe("Créer les liens de partage dès que les tests sont prêts (les tests sont alors figés)"),
+        panel: z.boolean().default(true).describe("Lancer le panel IA sur chaque test partagé"),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    async ({ type, source, format, priorite }) => {
+    async ({ type, source, format, priorite, partager, panel }) => {
       const missing = noKey();
       if (missing) return missing;
       const input = type === "github" ? { type, repo: source } : type === "url" ? { type, url: source } : { type, code: source };
-      const p = startStudio({ source: input, format, focus: priorite, label: "" });
+      const p = startStudio({ source: input, format, focus: priorite, label: "", share: partager, panel });
       return json({ analyse: p.id, statut: "en cours", suivi: link(`/tests/studio/${p.id}`), conseil: "Appelle studio_status toutes les 20 secondes environ." });
     },
   );
@@ -492,10 +494,15 @@ export function buildMcpServer(request?: Request): McpServer {
             mission: t.mission,
             etat: STATE_LABELS[testState(t, listSessions(t.id))],
             chemin_le_plus_court: path ? path.map(name).join(" → ") : "aucun : relier un élément dans l'éditeur",
+            lien_de_partage: (() => {
+              const s = listSessions(t.id).find((x) => x.status === "open" && x.mode === "link");
+              return s ? link(`/${s.code}`) : null;
+            })(),
+            pari: t.betRate ?? "aucun (facultatif)",
             editeur: link(`/tests/${t.id}/mission`),
           };
         }),
-        suite: "Demande au designer son pari pour chaque test (taux de participants qui iront au bout), puis seal_bet et open_session en type « link ».",
+        suite: "Transmets les liens de partage au designer. S'il veut parier (facultatif), demande-lui son taux et appelle seal_bet avant la révélation ; sans lien, open_session en type « link » le crée.",
       });
     },
   );

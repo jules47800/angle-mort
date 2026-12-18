@@ -123,7 +123,7 @@ export function RevealShow({ report }: { report: ClientReport }) {
         <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 16 }}>
           {/* Le verdict en dernier : pari, IA, humains, échelle, puis la phrase. */}
           <p className="disp rise" style={{ fontSize: 26, fontWeight: 700, animationDelay: "2.1s" }}>
-            {gapSentence(r.gap)}
+            {gapSentence(r.gap, r)}
           </p>
           {nav("Suivant : la carte →")}
         </div>

@@ -18,11 +18,15 @@ export async function POST(req: Request) {
   let format: "mobile" | "desktop";
   let focus = "";
   let label = "";
+  let share = true;
+  let panel = true;
   if ((req.headers.get("content-type") ?? "").startsWith("multipart/form-data")) {
     const form = await req.formData();
     format = form.get("format") === "desktop" ? "desktop" : "mobile";
     focus = String(form.get("focus") ?? "");
     label = String(form.get("label") ?? "");
+    share = form.get("share") !== "0";
+    panel = form.get("panel") !== "0";
     const files = form.getAll("files").filter((f): f is File => f instanceof File).slice(0, 6);
     if (!files.length) return Response.json({ error: "Ajoute au moins une capture d'écran." }, { status: 400 });
     const stored: { file: string; name: string }[] = [];
@@ -42,6 +46,8 @@ export async function POST(req: Request) {
     format = body.format === "desktop" ? "desktop" : "mobile";
     focus = typeof body.focus === "string" ? body.focus : "";
     label = typeof body.label === "string" ? body.label : "";
+    share = body.share !== false;
+    panel = body.panel !== false;
     const value = typeof body.value === "string" ? body.value.trim() : "";
     if (!value) return Response.json({ error: "La source est vide." }, { status: 400 });
     if (body.type === "github") source = { type: "github", repo: value };
@@ -51,6 +57,6 @@ export async function POST(req: Request) {
       source = { type: "code", code: value.slice(0, 150_000) };
     } else return Response.json({ error: "Source inconnue" }, { status: 400 });
   }
-  const proto = startStudio({ source, format, focus, label });
+  const proto = startStudio({ source, format, focus, label, share, panel });
   return Response.json({ id: proto.id });
 }

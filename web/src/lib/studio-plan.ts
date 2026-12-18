@@ -38,7 +38,9 @@ export function cleanPlan(plan: Plan, refs: Set<string>): { plan: Plan; warnings
     const source = refs.has(e.source) ? e.source : IMAGINED;
     screens.push({ id, nom: (e.nom || id).slice(0, 40), source, role: e.role.slice(0, 200) });
   }
-  const known = (id: string) => ids.get(id) ?? (screens.some((s) => s.id === id) ? id : null);
+  // L'IA désigne parfois un écran par son nom (« Paiement Pro ») au lieu de son identifiant : on le retrouve.
+  const known = (id: string) =>
+    ids.get(id) ?? (screens.some((s) => s.id === id) ? id : (screens.find((s) => s.id === slug(id) || slug(s.nom) === slug(id))?.id ?? null));
   const liens = plan.liens
     .map((l) => ({ de: known(l.de), vers: known(l.vers), element: l.element.slice(0, 80) }))
     .filter((l): l is PlanLink => Boolean(l.de && l.vers && l.de !== l.vers));

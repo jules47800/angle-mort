@@ -55,6 +55,12 @@ describe("studio > nettoyage du plan", () => {
     assert.equal(clean.tests[0].depart, "accueil-principal");
   });
 
+  it("retrouve un écran désigné par son nom plutôt que par son identifiant", () => {
+    const named = { ...plan, tests: [{ ...plan.tests[0], arrivee: ["Merci"] }] };
+    const { plan: clean } = cleanPlan(named, new Set(["/", "/pricing"]));
+    assert.deepEqual(clean.tests[0].arrivee, ["merci"]);
+  });
+
   it("marque comme imaginé un écran dont la source est inconnue", () => {
     const { plan: clean } = cleanPlan(plan, new Set(["/", "/pricing"]));
     assert.equal(clean.ecrans[2].source, IMAGINED);

@@ -10,7 +10,9 @@ import { Marker, Shot, ZoneBox } from "./shot";
 
 /* Les trois temps de la révélation (DEC-04), réutilisés dans le rapport. */
 
-export function gapSentence(gap: number | null): string {
+export function gapSentence(gap: number | null, results?: { n: number; rate: number; bet: number | null }): string {
+  // Sans pari (DEC-64), la phrase de tête porte sur ce que les gens ont fait.
+  if (gap == null && results && results.n > 0 && results.bet == null) return `${results.rate} % ont réussi. Voyons où les autres ont buté.`;
   if (gap == null) return "Pas encore de réponse humaine.";
   const a = Math.abs(gap);
   if (a <= 5) return `Ton pari tombe à ${a} point${a > 1 ? "s" : ""} près. Voyons où les autres ont buté.`;
@@ -32,8 +34,14 @@ export function Numbers({ report }: { report: ClientReport }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20 }}>
         <div className="k rise" style={{ border: "2px dashed #121212", background: "#fff" }}>
           <span className="lab">1 · Ton pari</span>
-          <div className="big">{r.bet ?? "—"} %</div>
-          <span className="muted">le designer, scellé avant le test</span>
+          <div className="big">{r.bet == null ? "—" : `${r.bet} %`}</div>
+          <span className="muted">
+            {r.bet == null
+              ? "pas de pari pour ce test"
+              : report.test.betAt && report.test.sealedAt && report.test.betAt > report.test.sealedAt
+                ? "posé après le partage, sans voir de réponse"
+                : "le designer, scellé avant le test"}
+          </span>
         </div>
         <div className="k rise" style={{ border: "1px solid #121212", background: "#fff", animationDelay: ".5s" }}>
           <span className="lab">2 · Panel IA</span>
@@ -59,7 +67,7 @@ export function Numbers({ report }: { report: ClientReport }) {
       {/* L'échelle arrive après la carte « Humains » (1 s) : sinon elle dévoile le chiffre avant sa carte. */}
       <div className="stack rise" style={{ gap: 8, padding: "0 4px", animationDelay: "1.5s" }}>
         <span className="lab">Échelle 0 → 100 % · bande grise = marge des humains</span>
-        <div className="scale" role="img" aria-label={`Humains ${r.rate} %, ${r.panel ? `panel IA ${r.panel.rate} %, ` : ""}pari ${r.bet} %`}>
+        <div className="scale" role="img" aria-label={`Humains ${r.rate} %${r.panel ? `, panel IA ${r.panel.rate} %` : ""}${r.bet != null ? `, pari ${r.bet} %` : ""}`}>
           {r.n > 0 && (
             <div
               aria-hidden="true"

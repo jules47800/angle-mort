@@ -15,6 +15,8 @@ import {
   updateTest,
   uploadInUse,
 } from "./repo";
+import { openTestSession } from "./commands";
+import { startPanel } from "./panel";
 import { openSource, type Source, type SourceInput } from "./studio-sources";
 import type { CorrectZone, Format, Prototype, ProtoScreen, Test } from "./types";
 
@@ -147,7 +149,16 @@ async function pool<T>(items: T[], size: number, worker: (item: T) => Promise<vo
   );
 }
 
-export type StudioInput = { source: SourceInput; format: Format; focus: string; label: string };
+export type StudioInput = {
+  source: SourceInput;
+  format: Format;
+  focus: string;
+  label: string;
+  /** Créer les liens de partage dès que les tests sont prêts (DEC-64). */
+  share?: boolean;
+  /** Lancer le panel IA sur chaque test partagé. */
+  panel?: boolean;
+};
 
 /** Lance le studio sans attendre : la page suit la progression par sondage. */
 export function startStudio(input: StudioInput): Prototype {
@@ -279,8 +290,16 @@ async function runStudio(id: string, input: StudioInput): Promise<void> {
       const test = createTest({ title: t.titre, format: input.format, mission: t.mission });
       updateTest(test.id, { missionShort: t.rappel, aiNotes: { pourquoi: t.pourquoi, risque: t.risque } });
       await applyJourney(test.id, proto, t.depart, t.arrivee);
-      if (!shortestPath(graph, t.depart, t.arrivee))
-        warnings.push(`« ${t.titre} » : aucun lien ne mène encore à l'arrivée. Relie un élément dans l'éditeur du test avant de parier.`);
+      if (!shortestPath(graph, t.depart, t.arrivee)) {
+        warnings.push(`« ${t.titre} » : aucun lien ne mène encore à l'arrivée. Relie un élément dans l'éditeur, puis crée son lien.`);
+        continue;
+      }
+      // Partage direct (DEC-64) : le test est figé, son lien est ouvert, le panel IA part en coulisse.
+      if (input.share) {
+        const res = openTestSession(test.id, "link", "Lien partagé", "");
+        if (!res.ok) warnings.push(`« ${t.titre} » : lien non créé (${res.error}).`);
+        else if (input.panel && process.env.OPENROUTER_API_KEY) startPanel(getTest(test.id)!, 2);
+      }
     }
     updatePrototype(id, { status: "done", progress: "Prêt", warnings });
   } finally {

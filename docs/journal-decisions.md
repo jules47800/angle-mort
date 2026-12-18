@@ -68,6 +68,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-61 | Studio IA : l'IA recrée l'interface et prépare les tests, c'est la porte d'entrée | Validé |
 | DEC-62 | Tests de parcours : naviguer, finir soi-même, et voir où l'on décroche | Validé |
 | DEC-63 | Correctif v2 d'un parcours : l'IA corrige le code, pas une image | Validé |
+| DEC-64 | Liens créés directement par le studio, pari facultatif (jusqu'à la révélation) | Validé |
 
 ---
 
@@ -569,6 +570,23 @@ Pour un test de parcours, « Générer la v2 avec l'IA » ne retouche plus une i
 **Pourquoi le code plutôt que l'image.** Un modèle d'image peut écrire une faute ou un faux prix, et il ne garde ni les liens ni la cohérence des autres écrans. En code, les textes non concernés restent identiques au caractère près, la v2 reste cliquable, et la différence entre les deux versions se limite au correctif. Sur notre essai, l'hypothèse « le lien des crédits IA passe inaperçu sous la carte » a donné exactement ce changement : un lien lisible, dans la carte Pro, au-dessus du bouton, et rien d'autre.
 
 Les écrans corrigés sont signalés « à vérifier avant de parier », comme les écrans imaginés (DEC-61).
+
+## DEC-64 — Liens créés directement, pari facultatif
+
+**Demande.** Une app propulsée par l'IA de bout en bout : à partir d'une base de code, tout est pré-rempli et le lien de partage sort directement. Jules doute aussi que le pari soit si important.
+
+**Constat.** Le pari ne sert pas à mesurer l'angle mort : les participants sûrs d'eux qui se trompent, comparés au panel IA, se mesurent sans lui. Il nourrit seulement le score de lucidité et le suspense de la révélation. L'imposer avant le lien bloquait le seul geste qui compte : partager.
+
+**Décision.**
+- **Partage direct.** À la fin d'une analyse du studio, chaque test jouable est figé, son lien de partage est ouvert et le panel IA est lancé, sans aucun geste humain. Deux cases, cochées par défaut, permettent de garder la main (relire avant de partager, ou éviter le coût du panel). Les tests sans chemin jusqu'à l'arrivée restent en brouillon et sont signalés.
+- **Ouvrir un lien suffit à figer un test** (mission, prototype ou maquette). Plus besoin de « sceller le pari » pour diffuser ; sur la page « Ton pari », « Continuer sans parier » fait de même.
+- **Le pari devient facultatif et peut venir plus tard, jusqu'à la révélation.** Ce n'est pas une brèche : rien n'est visible avant la révélation (ni réponses, ni panel IA, seulement des compteurs), donc parier après le partage se fait toujours à l'aveugle. Une seule fois, irréversible, et son heure est gardée : la révélation précise « posé après le partage, sans voir de réponse ». Le curseur reste sans valeur de départ (pas d'ancre).
+- **Divulgation progressive.** Dans le studio, le pari est replié sous « Ajouter ton pari (facultatif) » : l'action principale est le lien, avec un bouton Copier.
+- **Sans pari, tout se lit encore.** La carte du pari affiche « pas de pari pour ce test », et la phrase de tête parle de ce que les gens ont fait (« 62 % ont réussi. Voyons où les autres ont buté. »). Le score de lucidité ne compte que les tests pariés.
+
+**Vérifié en vrai.** Une analyse lancée sans aucune intervention a donné 2 tests figés, avec leurs liens ouverts et le panel IA lancé (12 parcours simulés chacun). Un pari posé ensuite a été accepté, puis un second refusé. La révélation d'un test sans pari est restée lisible.
+
+Le pari reste disponible pour qui veut mesurer sa lucidité, par exemple en soutenance (jury contre designer), mais il n'est plus sur le chemin du lien.
 
 ---
 

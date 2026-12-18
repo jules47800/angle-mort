@@ -33,6 +33,8 @@ export function StudioForm({ hasKey }: { hasKey: boolean }) {
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<"mobile" | "desktop">("mobile");
   const [focus, setFocus] = useState("");
+  const [share, setShare] = useState(true);
+  const [panel, setPanel] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [over, setOver] = useState(false);
@@ -57,12 +59,14 @@ export function StudioForm({ hasKey }: { hasKey: boolean }) {
         files.forEach((f) => body.append("files", f));
         body.set("format", format);
         body.set("focus", focus);
+        body.set("share", share ? "1" : "0");
+        body.set("panel", panel ? "1" : "0");
         res = await fetch("/api/tests/studio", { method: "POST", body });
       } else {
         res = await fetch("/api/tests/studio", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ type: kind, value, format, focus }),
+          body: JSON.stringify({ type: kind, value, format, focus, share, panel }),
         });
       }
       const json = (await res.json()) as { id?: string; error?: string };
@@ -185,6 +189,25 @@ export function StudioForm({ hasKey }: { hasKey: boolean }) {
           Sans précision, l&apos;IA choisit les parcours où une erreur coûte le plus : prix, inscription, paiement, navigation principale.
         </span>
       </div>
+
+      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0, gap: 8 }}>
+        <legend className="lab" style={{ marginBottom: 8 }}>
+          4 · Quand c&apos;est prêt
+        </legend>
+        <label className="row" style={{ gap: 10, flexWrap: "nowrap", fontSize: 15, alignItems: "flex-start" }}>
+          <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#121212", marginTop: 1 }} />
+          <span>
+            Créer les liens de partage tout de suite
+            <span className="muted" style={{ display: "block", fontSize: 13 }}>
+              Les tests sont figés à ce moment-là. Décoche pour relire les missions et les liens avant de partager.
+            </span>
+          </span>
+        </label>
+        <label className="row" style={{ gap: 10, flexWrap: "nowrap", fontSize: 15 }}>
+          <input type="checkbox" checked={panel} onChange={(e) => setPanel(e.target.checked)} style={{ width: 20, height: 20, accentColor: "#121212" }} />
+          Lancer le panel IA sur chaque test (environ 0,02 € par test)
+        </label>
+      </fieldset>
 
       {error && (
         <p role="alert" className="callout" style={{ borderLeftColor: "#B23C00" }}>

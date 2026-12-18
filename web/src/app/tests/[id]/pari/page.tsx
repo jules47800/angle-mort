@@ -20,7 +20,9 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   await io();
   const test = getTest(id);
   if (!test) notFound();
-  if (test.sealedAt) redirect(`/tests/${id}/panel`);
+  // Le pari est facultatif (DEC-64) : possible tant qu'il n'est pas posé et que le test n'est pas révélé.
+  if (test.revealedAt) redirect(`/tests/${id}/rapport`);
+  if (test.betRate != null) redirect(`/tests/${id}/panel`);
   if (!test.image || !test.mission || !test.correctZones.length) redirect(`/tests/${id}/mission`);
   return (
     <>

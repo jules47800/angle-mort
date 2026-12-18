@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { BetShare, ShareLink } from "@/components/bet-share";
+import { BetShare, LateBet, ShareLink } from "@/components/bet-share";
 import { StateChip } from "@/components/chrome";
 import { ProtoPlayer, type PlayerScreen } from "@/components/proto-player";
 import { graphOf, shortestPath } from "@/lib/prototype";
@@ -135,7 +135,7 @@ function Result({ proto, tests, note, head }: { proto: Proto; tests: RunTest[]; 
       )}
       {proto.warnings.length > 0 && (
         <div className="callout" role="note">
-          <strong>À vérifier avant de parier</strong>
+          <strong>À vérifier</strong>
           <ul style={{ margin: "6px 0 0", paddingLeft: 18, display: "flex", flexDirection: "column", gap: 4 }}>
             {proto.warnings.map((w, i) => (
               <li key={i}>{w}</li>
@@ -157,8 +157,8 @@ function Result({ proto, tests, note, head }: { proto: Proto; tests: RunTest[]; 
             </h2>
             <p className="muted" style={{ fontSize: 14 }}>
               {drafts
-                ? "Mission, départ, arrivée et rappel sont pré-remplis. Relis, parie, et le lien est à toi."
-                : "Tous les paris sont scellés. Suis les réponses depuis chaque test."}
+                ? "Mission, départ, arrivée et rappel sont pré-remplis. Relis si tu veux, puis crée le lien."
+                : "Les liens sont prêts : copie-les et envoie-les. Les réponses restent cachées jusqu'à la révélation."}
             </p>
           </div>
           {tests.map((t, i) => {
@@ -194,8 +194,8 @@ function Result({ proto, tests, note, head }: { proto: Proto; tests: RunTest[]; 
                   </>
                 ) : t.link ? (
                   <>
-                    {t.bet != null && <span className="mono" style={{ fontSize: 13 }}>Ton pari : {t.bet} % iront au bout</span>}
                     <ShareLink testId={t.id} code={t.link.code} url={t.link.url} />
+                    {t.bet != null ? <span className="mono" style={{ fontSize: 13 }}>Ton pari : {t.bet} % iront au bout</span> : <LateBet testId={t.id} />}
                   </>
                 ) : (
                   <div className="row" style={{ gap: 12, fontSize: 14 }}>

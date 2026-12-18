@@ -9,7 +9,7 @@ import { copyUpload, removeUpload, writeUpload } from "@/lib/media";
 import { startAgentCheck } from "@/lib/agents";
 import { capturePage } from "@/lib/capture";
 import { analyzeRepo, type RepoAnalysis } from "@/lib/github";
-import { openTestSession, revealTest, sealBet } from "@/lib/commands";
+import { freezeTest, openTestSession, revealTest, sealBet } from "@/lib/commands";
 import { startDiagnostic } from "@/lib/diagnostic";
 import { generateFixV2 } from "@/lib/fix-v2";
 import { reviewMission } from "@/lib/mission-review";
@@ -28,6 +28,8 @@ import {
   deleteTest,
   getPrototype,
   getTest,
+  latestRun,
+  listSessions,
   testsUsingPrototype,
   updatePrototype,
   uploadInUse,
@@ -128,7 +130,16 @@ export async function duplicateTestAction(id: string) {
 }
 
 export async function sealBetAction(id: string, input: { rate: number; risks: RiskZone[] }): Promise<{ ok: boolean; error?: string }> {
+  const shared = listSessions(id).length > 0;
   const res = sealBet(id, input);
+  if (!res.ok) return res;
+  // Pari posé après le partage (DEC-64) : on retourne suivre les réponses.
+  redirect(shared ? `/tests/${id}/diffusion` : `/tests/${id}/panel`);
+}
+
+/** Continuer sans parier (DEC-64) : le test est figé, le panel IA et la diffusion suivent. */
+export async function skipBetAction(id: string): Promise<{ ok: boolean; error?: string }> {
+  const res = freezeTest(id);
   if (!res.ok) return res;
   redirect(`/tests/${id}/panel`);
 }
@@ -287,24 +298,32 @@ export async function deletePersonaAction(id: string) {
 /* ---------- Studio IA et tests de parcours (DEC-61) ---------- */
 
 /**
- * « Parier et partager » : le seul geste humain qui reste après le studio. Le pari est scellé
- * (il ne peut pas être pré-rempli : c'est lui qu'on mesure), le panel IA part en coulisse si demandé,
- * et le lien à partager est créé dans la foulée.
+ * « Créer le lien » (DEC-64) : le test est figé et son lien ouvert, en un geste. Le pari est facultatif :
+ * s'il est donné, il est scellé au même moment ; le panel IA part en coulisse si demandé.
  */
-export async function sealAndShareAction(
+export async function shareAction(
   id: string,
-  rate: number,
+  rate: number | null,
   withPanel: boolean,
 ): Promise<{ ok: true; code: string; url: string } | { ok: false; error: string }> {
-  const sealed = sealBet(id, { rate, risks: [] });
-  if (!sealed.ok) return sealed;
-  const t = getTest(id)!;
-  if (withPanel && process.env.OPENROUTER_API_KEY) startPanel(t, 2);
+  if (rate != null) {
+    const sealed = sealBet(id, { rate, risks: [] });
+    if (!sealed.ok) return sealed;
+  }
   const res = openTestSession(id, "link", "Lien partagé", "");
   if (!res.ok) return res;
+  if (withPanel && process.env.OPENROUTER_API_KEY && !latestRun(id)) startPanel(getTest(id)!, 2);
   const h = await headers();
   refresh();
   return { ok: true, code: res.value.code, url: `${joinBase(h.get("host"), h.get("x-forwarded-proto"))}/${res.value.code}` };
+}
+
+/** Pari posé après le partage, jusqu'à la révélation (DEC-64). */
+export async function placeBetAction(id: string, rate: number): Promise<{ ok: boolean; error?: string }> {
+  const res = sealBet(id, { rate, risks: [] });
+  if (!res.ok) return res;
+  refresh();
+  return { ok: true };
 }
 
 /** Départ et arrivées d'un test de parcours, choisis dans l'éditeur. */
