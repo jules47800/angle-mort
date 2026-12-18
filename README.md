@@ -12,10 +12,11 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [ ] Réponses aux questions ouvertes (Q-01 à Q-07)
 - [x] Direction artistique : A « Instrument » + mise en scène de B, voir [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - [x] Maquettes haute fidélité v1 (page « Haute fidélité v1 » du canvas)
-- [ ] Visuels à générer (accueil, fin, page produit, avis)
+- [x] Visuels générés (accueil, fin, page produit), voir DEC-43 ; avis à recueillir
 - [x] Prototype codé v1 : [`web/`](web/) (Next.js, SQLite local, OpenRouter), parcours complet testé de bout en bout ; voir [`web/README.md`](web/README.md)
 - [x] Outils IA testés avec une vraie clé : panel, agents, diagnostic, relecture de mission, v2 générée
 - [x] Serveur MCP (`/api/mcp`), voir [`web/README.md`](web/README.md)
-- [ ] Page produit W1 codée, écrans URL / GitHub, lien à partager côté RGPD (Q-09)
+- [x] Page produit W1 codée (DEC-42), espace designer verrouillé (DEC-41)
+- [ ] Écrans URL / GitHub, lien à partager côté RGPD (Q-09)
 - [ ] Données pré-collectées auprès d'étudiants
 - [ ] Tests utilisateurs, itération v2

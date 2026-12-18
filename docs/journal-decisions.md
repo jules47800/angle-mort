@@ -47,6 +47,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-40 | Menu « … » sur les tests du tableau de bord, suppression confirmée | Validé (demandé par Jules) |
 | DEC-41 | Code d'accès pour l'espace designer, participants et page produit restent publics | Validé (sécurité de la séance live) |
 | DEC-42 | Page produit W1 codée : vrais chiffres ou exemple étiqueté, calculateur testé | Validé |
+| DEC-43 | Visuels générés (encre, papier, une touche d'orange sur l'angle mort), décoratifs | Validé (demande de Jules, DEC-25) |
 
 ---
 
@@ -324,6 +325,12 @@ La page W1 est maintenant la page d'accueil de l'app. Chaque bloc évite une err
 - **Le calculateur (B6)** et les tarifs piégés reposent sur une seule fonction de tarification, testée : 1 test Pro de 50 participants = 22 €, soit 0,44 € par participant. Quand un forfait ne convient pas (Étudiant au-delà de 30 participants), on le dit avant le paiement, avec le forfait qui convient.
 
 Ajout par rapport à la maquette : une section « Compatibilité agents », qui montre le résultat réel de nos tarifs (les agents réussissent là où les humains pressés échouent) et mentionne le serveur MCP. Sur téléphone, l'en-tête ne garde que le logo et l'action principale.
+
+## DEC-43 — Les visuels générés
+
+Trois visuels comblent les emplacements réservés en DEC-25 : la séance en salle (page produit, B3 « le produit porté »), le réticule qui salue (accueil du participant) et la salle face à l'écran (fin du parcours live). Ils sont générés par un modèle d'image (`npm run visuels`, environ 0,04 $ chacun) avec une consigne de style commune : encre sur papier quadrillé, rendu risographie, **une seule touche d'orange, toujours sur l'angle mort** (la case du QR code, la case de la matrice). Ils sont convertis en WebP (de 22 à 110 Ko) pour les téléphones de la salle.
+
+Ils sont décoratifs : texte alternatif vide pour les lecteurs d'écran, et jamais pendant le test lui-même (P3, P4 restent neutres). Sans les fichiers, l'app retombe sur les emplacements en pointillés.
 
 ---
 

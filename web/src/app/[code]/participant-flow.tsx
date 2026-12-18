@@ -53,6 +53,8 @@ export function ParticipantFlow(props: {
   imageW: number;
   imageH: number;
   format: Format;
+  /** Visuels générés (DEC-25), décoratifs : alt vide, ils n'apportent pas d'information. */
+  visuals: { accueil: boolean; fin: boolean };
 }) {
   const { code, mode } = props;
   const key = `angle-mort:${code}`;
@@ -178,11 +180,16 @@ export function ParticipantFlow(props: {
     return (
       <main className="phone">
         <Brand />
-        <div className="graph" style={{ aspectRatio: "4 / 3", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #121212", marginTop: 8 }} aria-hidden="true">
-          <span className="viser" style={{ display: "inline-flex" }}>
-            <Logo size={120} />
-          </span>
-        </div>
+        {props.visuals.accueil ? (
+          // eslint-disable-next-line @next/next/no-img-element -- visuel statique en WebP, 22 Ko
+          <img src="/visuels/accueil-reticule.webp" alt="" width={1200} height={900} style={{ width: "100%", height: "auto", border: "1px solid #121212", marginTop: 8 }} />
+        ) : (
+          <div className="graph" style={{ aspectRatio: "4 / 3", display: "flex", alignItems: "center", justifyContent: "center", border: "1px solid #121212", marginTop: 8 }} aria-hidden="true">
+            <span className="viser" style={{ display: "inline-flex" }}>
+              <Logo size={120} />
+            </span>
+          </div>
+        )}
         <h1 className="disp" style={{ fontSize: 36, lineHeight: 1.02, fontWeight: 800, marginTop: 4 }}>
           Une mission.
           <br />
@@ -291,11 +298,16 @@ export function ParticipantFlow(props: {
         <p className="disp" style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.25 }}>
           {mode === "live" ? "Lève les yeux vers l'écran. C'est le designer qui va transpirer." : "Ta réponse est enregistrée. Le designer la découvrira avec celles des autres."}
         </p>
-        <div className="graph" style={{ aspectRatio: "1", border: "1px solid #121212", display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden="true">
-          <span className="mono" style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-.04em" }}>
-            {revealed ? "✓" : "…"}
-          </span>
-        </div>
+        {props.visuals.fin && mode === "live" ? (
+          // eslint-disable-next-line @next/next/no-img-element -- visuel statique en WebP
+          <img src="/visuels/fin-salle.webp" alt="" width={1200} height={1200} style={{ width: "100%", height: "auto", border: "1px solid #121212" }} />
+        ) : (
+          <div className="graph" style={{ aspectRatio: "1", border: "1px solid #121212", display: "flex", alignItems: "center", justifyContent: "center" }} aria-hidden="true">
+            <span className="mono" style={{ fontSize: 64, fontWeight: 700, letterSpacing: "-.04em" }}>
+              {revealed ? "✓" : "…"}
+            </span>
+          </div>
+        )}
         <div className="stack" style={{ marginTop: "auto", gap: 8 }}>
           <span className="mono muted" style={{ fontSize: 12, textAlign: "center" }} aria-live="polite">
             {revealed ? "C'EST RÉVÉLÉ" : "APRÈS LA RÉVÉLATION"}

@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { io } from "next/cache";
@@ -34,6 +36,10 @@ async function Content({ params }: { params: Promise<{ code: string }> }) {
       imageW={test.imageW!}
       imageH={test.imageH!}
       format={test.format}
+      visuals={{
+        accueil: existsSync(path.join(process.cwd(), "public", "visuels", "accueil-reticule.webp")),
+        fin: existsSync(path.join(process.cwd(), "public", "visuels", "fin-salle.webp")),
+      }}
     />
   );
 }
