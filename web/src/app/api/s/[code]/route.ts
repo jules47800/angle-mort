@@ -1,4 +1,5 @@
-import { getParticipant, getSessionByCode, getTest, joinSession, listAnswers, recordAnswer, withdrawParticipant } from "@/lib/repo";
+import { cleanPath, reachedGoal, visited } from "@/lib/prototype";
+import { getParticipant, getPrototype, getSessionByCode, getTest, joinSession, listAnswers, recordAnswer, withdrawParticipant } from "@/lib/repo";
 import { isSuccess, matrixOf } from "@/lib/results";
 import type { Confidence } from "@/lib/types";
 
@@ -33,6 +34,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ code: st
       n: all.length,
       successCount: all.filter((a) => a.success).length,
       sureFail: m.sureFail,
+      journey: (() => {
+        const proto = test.prototypeId ? getPrototype(test.prototypeId) : null;
+        if (!proto || !test.startScreen) return null;
+        const name = (id: string) => proto.screens.find((s) => s.id === id)?.name ?? id;
+        return { seen: visited(mine.path ?? [], test.startScreen).map(name), goals: test.goalScreens.map(name) };
+      })(),
     };
   }
   return json({
@@ -62,6 +69,24 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
     const me = typeof body.token === "string" ? getParticipant(body.token) : null;
     if (!me || me.sessionId !== session.id) return json({ error: "Participant inconnu" }, 403);
     const test = getTest(session.testId)!;
+    const confidenceIn = body.confidence as Confidence;
+    // Test de parcours (DEC-61) : la réussite se calcule ici, à partir du chemin, jamais côté navigateur.
+    if (test.prototypeId) {
+      const proto = getPrototype(test.prototypeId);
+      if (!proto || !test.startScreen || !CONF.includes(confidenceIn)) return json({ error: "Réponse invalide" }, 400);
+      const path = cleanPath(body.path, new Set(proto.screens.map((s) => s.id)));
+      const first = path.find((s) => s.s === test.startScreen) ?? null;
+      const ok = recordAnswer(me.token, {
+        x: first?.x ?? null,
+        y: first?.y ?? null,
+        confidence: confidenceIn,
+        success: reachedGoal(path, test.startScreen, test.goalScreens),
+        timeMs: Math.min(3_600_000, Math.max(0, Number(body.timeMs) || 0)),
+        path,
+      });
+      getSessionByCode(code);
+      return json({ ok: true, duplicate: !ok });
+    }
     const x = Number(body.x);
     const y = Number(body.y);
     const confidence = body.confidence as Confidence;

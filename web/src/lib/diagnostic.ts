@@ -76,6 +76,27 @@ function zonesOf(r: Report): Map<string, Rect> {
   return zones;
 }
 
+/** Parcours (DEC-61) : écrans par leur nom, chemins, arrêts et gestes sans effet, déjà comptés. */
+function journeyBrief(r: Report) {
+  const j = r.journey;
+  if (!j) return "non applicable (test du premier clic)";
+  const name = (id: string) => j.screens.find((s) => s.id === id)?.name ?? id;
+  const h = j.humans;
+  return {
+    ecran_de_depart: name(j.start),
+    ecrans_d_arrivee: j.goals.map(name),
+    chemin_le_plus_court: h.expected?.map(name) ?? "aucun",
+    au_bout_par_le_chemin_le_plus_court: h.direct,
+    au_bout_avec_detours: h.indirect,
+    pas_au_bout: h.failed,
+    entonnoir: h.funnel.map((f) => ({ ecran: name(f.id), atteint_par: f.reached })),
+    arrets_des_echecs: h.stops.map((st) => ({ ecran: name(st.id), personnes: st.count, dont_sures_d_avoir_reussi: st.sure })),
+    chemins_frequents: h.paths.map((p) => ({ chemin: p.screens.map(name).join(" → "), personnes: p.count, au_bout: p.success })),
+    gestes_sans_effet: h.deadClicks.map((d) => ({ ecran: name(d.screen), element: d.label, gestes: d.count })),
+    panel_ia: j.panel ? { parcours: j.panel.n, au_bout: j.panel.direct + j.panel.indirect, arrets: j.panel.stops.map((st) => ({ ecran: name(st.id), personas: st.count })) } : "non lancé",
+  };
+}
+
 function brief(r: Report, zoneNames: string[]): string {
   const { test, results, panelAnswers } = r;
   const perPersona = new Map<string, { n: number; ok: number; elements: string[] }>();
@@ -132,12 +153,17 @@ function brief(r: Report, zoneNames: string[]): string {
           })),
         }
       : "non lancé",
+    parcours: journeyBrief(r),
   };
   return [
-    "Voici les résultats d'un test du premier clic sur la maquette jointe.",
+    r.journey
+      ? "Voici les résultats d'un test de PARCOURS sur un prototype de plusieurs écrans. L'image jointe est l'écran de départ ; la réussite veut dire « a atteint l'écran d'arrivée ». Les groupes de clics décrivent le premier geste."
+      : "Voici les résultats d'un test du premier clic sur la maquette jointe.",
     JSON.stringify(data, null, 2),
     results.n < 10 ? `Attention : seulement ${results.n} participant${results.n > 1 ? "s" : ""}. Dis-le dans une preuve et garde une confiance faible ou moyenne.` : "",
-    "Propose 1 à 3 hypothèses qui expliquent les échecs, la première sur l'angle mort (les participants sûrs d'eux mais qui ont raté).",
+    r.journey
+      ? "Propose 1 à 3 hypothèses qui expliquent les échecs du parcours, la première sur l'angle mort (les participants sûrs d'avoir réussi mais qui se sont arrêtés ailleurs). Appuie-toi sur les arrêts, les chemins et les gestes sans effet, pas seulement sur le premier geste."
+      : "Propose 1 à 3 hypothèses qui expliquent les échecs, la première sur l'angle mort (les participants sûrs d'eux mais qui ont raté).",
     "Pour chaque hypothèse : 2 ou 3 preuves tirées des données ci-dessus (cite les chiffres tels quels ; une preuve peut venir du pari, par exemple un code de zone à risque, ou du panel IA), un niveau de confiance, un correctif testable et la zone à modifier.",
     `Pour « zone », choisis exactement un nom dans cette liste : ${zoneNames.map((n) => `« ${n} »`).join(", ")}.`,
     [

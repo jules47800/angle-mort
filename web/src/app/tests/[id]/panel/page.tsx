@@ -103,7 +103,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             model={run?.model ?? PANEL_MODEL}
             hasKey={hasKey()}
             initial={run && { status: run.status, done: run.done, failed: run.failed, total: run.total, error: run.error }}
-            estimates={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => estimatePanel(n, personas.length))}
+            estimates={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => estimatePanel(n, personas.length, test.prototypeId ? 4 : 1))}
             personaCount={personas.length}
           />
           <p className="muted note" style={{ fontSize: 13 }}>

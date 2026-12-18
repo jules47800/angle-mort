@@ -65,6 +65,9 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-58 | Objectif de réponses : afficher la marge attendue | Validé |
 | DEC-59 | Copier le résumé, prêt à coller dans une messagerie | Validé |
 | DEC-60 | Révélation : rien de dévoilé trop tôt, 4ᵉ temps Avant / après | Validé |
+| DEC-61 | Studio IA : l'IA recrée l'interface et prépare les tests, c'est la porte d'entrée | Validé |
+| DEC-62 | Tests de parcours : naviguer, finir soi-même, et voir où l'on décroche | Validé |
+| DEC-63 | Correctif v2 d'un parcours : l'IA corrige le code, pas une image | Validé |
 
 ---
 
@@ -511,6 +514,61 @@ Les résultats d'un test se partagent d'abord dans Slack, Teams ou un mail. Le P
 - Le compteur « Révélation k / n » suit le nombre réel de temps, pour que la salle sache où elle en est.
 
 Même graphique et mêmes phrases que le rapport (DEC-54, DEC-55) : ce qu'on dit en salle est ce qu'on lira ensuite.
+
+## DEC-61 — Studio IA : l'IA recrée l'interface et prépare les tests
+
+**Constat.** Jusqu'ici, tout partait d'une capture statique : le designer importait un écran, écrivait la mission, dessinait la bonne réponse, et on ne mesurait qu'un seul clic. Or une erreur coûteuse se joue rarement en un clic : on s'égare à la deuxième étape, on s'arrête sur un écran en croyant avoir fini. Et la préparation manuelle d'un test freinait tout le reste.
+
+**Décision.** Le studio IA devient la fonction principale. Le designer donne une source, l'IA fait le reste, sauf le pari.
+1. **Lecture de la source** : un dépôt GitHub public (les écrans repérés par leurs routes, puis le fichier de chaque écran et ses imports locaux), une page web publique (un robot relève le texte, les styles calculés, les liens internes et les images), du code collé, ou des captures.
+2. **Plan** : l'IA choisit 3 à 7 écrans et écrit 2 à 5 tests de parcours (mission, rappel, écran de départ, écran d'arrivée, pourquoi, risque). Les liens doivent suivre le comportement réel du code (redirections, « non connecté → connexion ») dans l'état d'utilisateur que décrit la mission.
+3. **Recréation, écran par écran** : l'écran de départ d'abord, pour fixer le style, puis les autres en parallèle avec ce style en référence. L'IA reproduit aussi les défauts : c'est la vraie interface qu'on teste, pas une version améliorée.
+4. **Rendu** par le robot, sans réseau : une image par écran (le pari, le panel IA et les cartes de clics en ont besoin) et la liste des éléments cliquables avec leur destination.
+5. **Tests pré-remplis**, prêts à parier.
+
+**Pourquoi un seul document HTML, avec des écrans `<section data-screen>` et des liens `data-goto`.** C'est assez simple pour que l'IA l'écrive juste, que le designer le corrige en un clic (« Relier un élément ») et qu'on l'analyse sans rien exécuter : le graphe des écrans donne le chemin le plus court, le bon premier pas et les écrans inatteignables. Un test sans chemin jusqu'à l'arrivée ne peut pas être parié.
+
+**Sécurité et vie privée.** Aucun script de l'IA n'est gardé : seul notre petit moteur tourne, avec un nonce. Le prototype s'exécute dans une iframe isolée (sandbox sans même origine) et sous une politique sans réseau : pas de police, pas d'image, pas de traceur venus d'ailleurs. Les images de la source sont téléchargées et hébergées par Angle mort. Ainsi, un participant ne parle qu'à Angle mort, comme pour un test de premier clic.
+
+**Écrans imaginés.** Quand la source ne contient pas l'écran qui termine un parcours (une confirmation de paiement, par exemple), l'IA peut l'imaginer. Il est alors étiqueté en pointillés (même code que « brouillon ») et listé dans « À vérifier avant de parier ». L'IA propose, le designer valide (DEC-20).
+
+**Le pari n'est jamais pré-rempli.** C'est la seule donnée qui doit venir du designer, puisque c'est elle qu'Angle mort mesure (et un chiffre proposé serait une ancre, DEC-28). Il ne reste donc qu'un geste : un curseur sans valeur de départ, puis **« Sceller le pari et créer le lien »**. Le lien à partager apparaît aussitôt, avec un bouton Copier, et le panel IA part en coulisse (coché par défaut, décochable).
+
+**Formulaire du studio.** Trois questions, dans l'ordre où on les tranche : d'où vient l'interface, sur quel appareil, ce qu'on veut vérifier (facultatif). Les quatre sources restent visibles d'un coup (reconnaître plutôt que se souvenir) ; GitHub vient en premier, parce que le code donne les vrais textes, les vrais liens et les vrais écrans. La progression s'affiche en cinq étapes nommées, annoncées aux lecteurs d'écran, et on peut quitter la page : l'analyse continue. Sur le résultat, sur téléphone, la liste des tests (là où l'on parie et partage) passe avant l'aperçu du prototype, qui fait 700 px de haut : l'action d'abord, la vérification ensuite.
+
+**Place dans l'app.** « Studio IA » passe en tête de la navigation, devient le bouton principal du tableau de bord et l'appel à l'action de la page produit. Le test sur une simple capture reste possible, en second.
+
+**Mesuré sur deux essais réels.** Une page de tarifs en code : 4 écrans, 3 tests, 0,12 € de crédits IA, environ une minute. Un dépôt GitHub public (un modèle d'abonnement SaaS) : 6 écrans dont 1 imaginé, 4 tests, 0,49 €, environ trois minutes. Le coût réel est affiché à la fin de chaque analyse.
+
+**Serveur MCP.** Deux outils, `studio_generate` et `studio_status` : un agent peut lancer la boucle complète, mais doit toujours demander le pari au designer.
+
+## DEC-62 — Tests de parcours
+
+**Le participant.** Il navigue librement dans le prototype, sur son téléphone. Le bouton **« J'ai fini »** reste toujours visible dans la barre grise neutre, hors du prototype : finir est une décision du participant, pas un événement de l'interface. Puis on lui demande « Quelle confiance as-tu d'avoir accompli la mission ? », avec en plus « Je n'ai pas réussi ».
+
+**Pourquoi ne pas arrêter le test automatiquement à l'arrivée**, comme le font beaucoup d'outils de parcours : on perdrait la mesure qui fait Angle mort. Quelqu'un qui s'arrête sur un mauvais écran en se disant « sans aucun doute » est exactement l'angle mort que le designer n'avait pas vu venir.
+
+**La réussite** (« a atteint un écran d'arrivée ») est calculée par le serveur à partir du chemin, jamais par le navigateur. Le premier geste est gardé : la carte du premier clic reste valable, et le « bon premier pas » est déduit du prototype. Un bon premier clic prédit fortement la réussite d'une tâche (Bailey et Wolfson, 2009). Le suivi du regard n'est pas proposé en parcours : la trace ne se ramène pas proprement sur des écrans qui défilent et changent.
+
+**Le panel IA fait le parcours comme un humain.** Le persona ne voit que l'écran où il se trouve. Il touche un point, et c'est le robot, pas le modèle, qui dit où ce geste mène, d'après les éléments relevés au rendu. Le modèle ne peut donc ni deviner les écrans suivants ni tricher sur les liens. Il s'arrête quand il pense avoir fini, ou abandonne après trois gestes sans effet. Sur notre essai, 3 personas sur 6 se sont arrêtés sur la page de tarifs en croyant avoir trouvé le coût total.
+
+**Le rapport gagne un onglet « Parcours »**, construit sur quatre questions, dans l'ordre où un designer se les pose :
+1. Combien sont allés au bout, et par le chemin prévu ? Une barre empilée « direct, détour, échec » (encre, gris, blanc cerclé), chaque part écrite en clair.
+2. Où le chemin prévu perd-il du monde ? Un entonnoir écran par écran, avec la perte de chaque étape.
+3. Où s'arrêtent ceux qui échouent ? L'arrêt qui concentre le plus de « sûrs d'avoir réussi » est l'angle mort du parcours : c'est le seul endroit en orange (DEC-25).
+4. Qu'ont-ils touché ? Les chemins les plus fréquents en tableau, les gestes sans effet (des signifiants trompeurs, au sens de Norman), et une carte de chaleur par écran en petits multiples, avec les mêmes couleurs que la carte du premier clic.
+
+Le panel IA y est comparé aux humains, présenté comme une distribution simulée et non comme une mesure. L'onglet « Carte » devient « Premier geste ». La révélation demande « Qui est allé au bout du parcours ? », et le résumé copiable ajoute le chemin prévu et l'arrêt le plus fréquent. Le diagnostic IA reçoit les arrêts, les chemins et les gestes sans effet, pas seulement le premier clic.
+
+**L'éditeur du parcours.** Deux modes : « Jouer » (faire le parcours comme un participant) et « Relier un élément » (toucher un élément, choisir l'écran où il mène). Les liens déjà posés sont en pointillés, l'élément survolé est cerclé. Départ ▶ et arrivée ◎ se choisissent dans des contrôles natifs, et le chemin le plus court se recalcule à chaque changement. Si un autre test déjà scellé utilise le même prototype, la modification porte sur une copie : un pari scellé porte sur un prototype figé.
+
+## DEC-63 — Correctif v2 en code
+
+Pour un test de parcours, « Générer la v2 avec l'IA » ne retouche plus une image. L'IA reçoit tous les écrans du prototype et le correctif d'une hypothèse du diagnostic, et elle renvoie seulement les écrans qu'elle modifie, avec les mêmes identifiants et les mêmes liens. Le nouveau prototype est rendu, et un test v2 est créé avec la même mission, le même départ et la même arrivée, relié à la v1 : l'onglet Avant / après compare ainsi deux versions du même parcours.
+
+**Pourquoi le code plutôt que l'image.** Un modèle d'image peut écrire une faute ou un faux prix, et il ne garde ni les liens ni la cohérence des autres écrans. En code, les textes non concernés restent identiques au caractère près, la v2 reste cliquable, et la différence entre les deux versions se limite au correctif. Sur notre essai, l'hypothèse « le lien des crédits IA passe inaperçu sous la carte » a donné exactement ce changement : un lien lisible, dans la carte Pro, au-dessus du bouton, et rien d'autre.
+
+Les écrans corrigés sont signalés « à vérifier avant de parier », comme les écrans imaginés (DEC-61).
 
 ---
 

@@ -14,11 +14,18 @@ export function summaryText(report: ClientReport): string {
   const lines = [
     `Angle mort · « ${report.test.title} »${report.test.demo ? " (données fictives)" : ""}`,
     `Mission : ${report.test.mission}`,
-    `Réussite : ${r.rate} % (${r.success} sur ${r.n}, marge ${ci.low} à ${ci.high} %)` +
+    `${report.journey ? "Au bout du parcours" : "Réussite"} : ${r.rate} % (${r.success} sur ${r.n}, marge ${ci.low} à ${ci.high} %)` +
       (r.bet != null && r.gap != null ? ` · pari ${r.bet} % (${signed(r.gap)} pts)` : "") +
       (r.panel ? ` · panel IA ${r.panel.rate} %` : ""),
     `Angle mort : ${blindSpotSentence(report)}`,
   ];
+  // Parcours (DEC-61) : le chemin prévu et l'endroit où l'on décroche, en une ligne.
+  const j = report.journey;
+  if (j?.humans.expected) {
+    const name = (id: string) => j.screens.find((x) => x.id === id)?.name ?? id;
+    const stop = j.humans.stops[0];
+    lines.push(`Parcours : ${j.humans.direct} par le chemin le plus court (${j.humans.expected.map(name).join(" → ")})${stop ? ` · arrêt le plus fréquent : ${name(stop.id)}` : ""}`);
+  }
   const prev = report.versions.previous;
   if (prev) lines.push(`Avant / après : ${verdictSentence(prev.diff, prev.stats, report.versions.current).title}`);
   const top = report.diagnostic?.hypotheses?.find((h) => h.feedback !== "pas_convaincu");

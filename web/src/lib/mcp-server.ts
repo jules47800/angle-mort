@@ -30,6 +30,9 @@ import {
   updateTest,
 } from "./repo";
 import { pct } from "./results";
+import { graphOf, shortestPath } from "./prototype";
+import { getPrototype, testsUsingPrototype } from "./repo";
+import { startStudio } from "./studio";
 import type { TestState } from "./types";
 
 /*
@@ -40,7 +43,8 @@ import type { TestState } from "./types";
  */
 
 const INSTRUCTIONS = `Angle mort mesure l'écart entre ce qu'un designer croit de son interface et ce que les gens font.
-Parcours d'un test : 1. maquette et mission (create_test, review_mission) ; 2. pari du designer (seal_bet) ; 3. panel IA de personas et agents IA (run_panel, run_agents) ; 4. diffusion à des humains (open_session) ; 5. révélation (reveal) ; 6. rapport et diagnostic (get_results, get_diagnostic, generate_fix_v2).
+Point d'entrée principal : le studio IA (studio_generate puis studio_status). À partir d'un dépôt GitHub public, d'une page web ou de code, l'IA recrée l'interface en prototype cliquable et prépare des tests de parcours pré-remplis ; il ne reste au designer qu'à parier (seal_bet) et à partager le lien (open_session, type « link »).
+Parcours d'un test : 1. maquette et mission (studio_generate, ou create_test pour une simple capture, review_mission) ; 2. pari du designer (seal_bet) ; 3. panel IA de personas et agents IA (run_panel, run_agents) ; 4. diffusion à des humains (open_session) ; 5. révélation (reveal) ; 6. rapport et diagnostic (get_results, get_diagnostic, generate_fix_v2).
 Règles à respecter :
 - Le pari appartient au designer. N'appelle seal_bet qu'avec un taux et des zones que l'utilisateur t'a donnés explicitement ; ne propose jamais de chiffre toi-même, ce serait une ancre (DEC-28).
 - Les résultats (humains, panel, agents) restent scellés jusqu'à la révélation ; get_status ne donne que des compteurs.
@@ -439,6 +443,64 @@ export function buildMcpServer(request?: Request): McpServer {
   );
 
   server.registerTool(
+    "studio_generate",
+    {
+      title: "Recréer une interface et préparer les tests (studio IA)",
+      description:
+        "Lit une source (dépôt GitHub public, page web publique ou code), recrée chaque écran en prototype HTML cliquable et écrit 2 à 5 tests de parcours pré-remplis (mission, départ, arrivée). Tâche de fond de 1 à 5 minutes : suis-la avec studio_status.",
+      inputSchema: z.object({
+        type: z.enum(["github", "url", "code"]).describe("Nature de la source"),
+        source: z.string().min(3).max(150_000).describe("github.com/propriétaire/dépôt, https://… ou le code lui-même"),
+        format: z.enum(["mobile", "desktop"]).default("mobile"),
+        priorite: z.string().max(300).default("").describe("Ce que le designer veut vérifier en priorité (facultatif)"),
+      }),
+      annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+    },
+    async ({ type, source, format, priorite }) => {
+      const missing = noKey();
+      if (missing) return missing;
+      const input = type === "github" ? { type, repo: source } : type === "url" ? { type, url: source } : { type, code: source };
+      const p = startStudio({ source: input, format, focus: priorite, label: "" });
+      return json({ analyse: p.id, statut: "en cours", suivi: link(`/tests/studio/${p.id}`), conseil: "Appelle studio_status toutes les 20 secondes environ." });
+    },
+  );
+
+  server.registerTool(
+    "studio_status",
+    {
+      title: "Suivre une analyse du studio",
+      description: "Progression d'une analyse du studio, puis, une fois prête, ses écrans et ses tests de parcours (mission, chemin le plus court). Le pari reste à demander au designer.",
+      inputSchema: z.object({ analyse: z.string().min(4).max(20).describe("Identifiant renvoyé par studio_generate") }),
+      annotations: { readOnlyHint: true },
+    },
+    async ({ analyse }) => {
+      const p = getPrototype(analyse);
+      if (!p) return fail("Analyse introuvable.");
+      if (p.status !== "done") return json({ statut: p.status === "running" ? "en cours" : "échec", etape: p.progress, erreur: p.error ?? undefined });
+      const graph = graphOf(p.html);
+      const name = (id: string) => p.screens.find((s) => s.id === id)?.name ?? id;
+      return json({
+        statut: "prête",
+        cout_dollars: Number(p.cost.toFixed(3)),
+        ecrans: p.screens.map((s) => ({ id: s.id, nom: s.name, origine: s.origin === "imagine" ? "imaginé par l'IA, à vérifier" : "recréé d'après la source" })),
+        a_verifier: p.warnings,
+        tests: testsUsingPrototype(p.id).map((t) => {
+          const path = t.startScreen ? shortestPath(graph, t.startScreen, t.goalScreens) : null;
+          return {
+            id: t.id,
+            titre: t.title,
+            mission: t.mission,
+            etat: STATE_LABELS[testState(t, listSessions(t.id))],
+            chemin_le_plus_court: path ? path.map(name).join(" → ") : "aucun : relier un élément dans l'éditeur",
+            editeur: link(`/tests/${t.id}/mission`),
+          };
+        }),
+        suite: "Demande au designer son pari pour chaque test (taux de participants qui iront au bout), puis seal_bet et open_session en type « link ».",
+      });
+    },
+  );
+
+  server.registerTool(
     "generate_fix_v2",
     {
       title: "Générer la v2 corrigée",
@@ -452,7 +514,10 @@ export function buildMcpServer(request?: Request): McpServer {
       if (missing) return missing;
       try {
         const { test, note } = await generateFixV2(id, hypothese);
-        return json({ id: test.id, titre: test.title, a_verifier: "Image générée par IA : vérifier chaque texte et chiffre, puis dessiner la bonne réponse.", note_du_modele: note || undefined, lien: link(`/tests/${test.id}/mission`) });
+        const a_verifier = test.prototypeId
+          ? "Écrans corrigés par l'IA dans le code du prototype : vérifie-les (et leurs liens) dans l'éditeur avant de parier. Même mission, même départ, même arrivée."
+          : "Image générée par IA : vérifier chaque texte et chiffre, puis dessiner la bonne réponse.";
+        return json({ id: test.id, titre: test.title, a_verifier, note_du_modele: note || undefined, lien: link(`/tests/${test.id}/mission`) });
       } catch (e) {
         return fail(e instanceof Error ? e.message : String(e));
       }

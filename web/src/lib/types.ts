@@ -40,7 +40,7 @@ export type Test = {
   format: Format;
   image: string | null;
   /** D'où vient la maquette : importée, retouchée par l'IA (à vérifier), de la démo, ou capturée sur une URL. */
-  imageSource: "import" | "ia" | "demo" | "url";
+  imageSource: "import" | "ia" | "demo" | "url" | "prototype";
   /** Page capturée par le robot (source URL ou GitHub, DEC-45). */
   sourceUrl: string | null;
   /** Éléments cliquables relevés sur la page capturée, avec leur nom accessible. */
@@ -62,6 +62,68 @@ export type Test = {
   revealedAt: string | null;
   parentId: string | null;
   demo: boolean;
+  /** Prototype interactif recréé par l'IA (DEC-61) : le test devient un test de parcours. */
+  prototypeId: string | null;
+  /** Écran d'où part le participant, et écrans qui valent réussite quand il les atteint. */
+  startScreen: string | null;
+  goalScreens: string[];
+  /** Pourquoi l'IA a proposé ce test, et où elle pense que les gens vont se tromper. */
+  aiNotes: { pourquoi: string; risque: string } | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+/** Une étape d'un parcours : un geste sur un écran, et l'écran où il mène (ou rien). */
+export type PathStep = {
+  /** Écran sur lequel le geste a eu lieu. */
+  s: string;
+  /** Point touché, normalisé sur le rendu de l'écran (0 à 1). */
+  x: number;
+  y: number;
+  /** Libellé de l'élément touché, s'il y en a un. */
+  el: string;
+  /** Écran atteint par ce geste, ou null si le geste ne mène nulle part. */
+  to: string | null;
+  /** Millisecondes depuis l'affichage du premier écran. */
+  t: number;
+  /** Pensée du persona (panel IA seulement). */
+  th?: string;
+};
+
+/** Élément cliquable d'un écran de prototype, relevé au rendu. Coordonnées normalisées sur l'image de l'écran. */
+export type ProtoTarget = Rect & { label: string; goto: string | null };
+
+export type ProtoScreen = {
+  id: string;
+  name: string;
+  /** Recréé d'après la source, ou imaginé par l'IA pour compléter un parcours (à vérifier). */
+  origin: "source" | "imagine";
+  /** D'où vient l'écran : route, adresse, fichier, capture. */
+  source: string;
+  image: string | null;
+  imageW: number | null;
+  imageH: number | null;
+  targets: ProtoTarget[];
+};
+
+export type StudioSourceType = "github" | "url" | "code" | "images";
+
+export type Prototype = {
+  id: string;
+  title: string;
+  format: Format;
+  sourceType: StudioSourceType;
+  sourceRef: string;
+  focus: string;
+  html: string;
+  screens: ProtoScreen[];
+  status: "running" | "done" | "error";
+  progress: string;
+  error: string | null;
+  warnings: string[];
+  cost: number;
+  model: string;
+  originId: string | null;
   createdAt: string;
   updatedAt: string;
 };
@@ -97,6 +159,8 @@ export type Participant = {
   timeMs: number | null;
   /** Trace du regard sur la maquette avant le geste, si le participant l'a acceptée (DEC-52). */
   gaze: { x: number; y: number; t: number }[] | null;
+  /** Parcours complet sur un prototype (DEC-61). */
+  path: PathStep[] | null;
 };
 
 /** Une réponse humaine complète (le participant a touché l'écran et donné sa confiance). */
@@ -129,6 +193,7 @@ export type PanelAnswer = {
   success: boolean;
   element: string;
   thought: string;
+  path: PathStep[] | null;
 };
 
 export type Hypothesis = {

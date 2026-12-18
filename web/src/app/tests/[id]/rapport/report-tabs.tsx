@@ -12,11 +12,13 @@ import { confidenceLabel, type Hypothesis } from "@/lib/types";
 import { usePoll, type TestStatus } from "@/lib/use-poll";
 import { CompareView, VersionsNote } from "@/components/compare-view";
 import { CopySummary } from "@/components/copy-summary";
+import { JourneyView } from "@/components/journey-view";
 import { VersionPicker, type VersionOption } from "@/components/version-picker";
 import { duplicateAsV2Action, feedbackAction, generateV2Action, startAgentsAction, startDiagnosticAction } from "../../../actions";
 
 const TABS = [
   { id: "resume", label: "Résumé" },
+  { id: "parcours", label: "Parcours" },
   { id: "avant-apres", label: "Avant / après" },
   { id: "carte", label: "Carte" },
   { id: "angle-mort", label: "Angle mort" },
@@ -29,7 +31,10 @@ type TabId = (typeof TABS)[number]["id"];
 
 export function ReportTabs({ report, initialTab, hasKey, versions }: { report: ClientReport; initialTab: string; hasKey: boolean; versions: VersionOption[] }) {
   // « Avant / après » n'existe que si une version précédente a été révélée (DEC-54).
-  const tabs = TABS.filter((t) => t.id !== "avant-apres" || report.versions.previous);
+  // « Parcours » n'existe que pour un test de parcours sur prototype (DEC-61).
+  const tabs = TABS.filter((t) => (t.id !== "avant-apres" || report.versions.previous) && (t.id !== "parcours" || report.journey)).map((t) =>
+    t.id === "carte" && report.journey ? { ...t, label: "Premier geste" } : t,
+  );
   const [tab, setTab] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "resume");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -94,6 +99,11 @@ export function ReportTabs({ report, initialTab, hasKey, versions }: { report: C
             </details>
           )}
         </Panel>
+        {report.journey && (
+          <Panel id="parcours" tab={tab}>
+            <JourneyView report={report} />
+          </Panel>
+        )}
         {report.versions.previous && (
           <Panel id="avant-apres" tab={tab}>
             <CompareView report={report} previous={report.versions.previous} />

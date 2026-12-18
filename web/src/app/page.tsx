@@ -49,23 +49,24 @@ export default function Home() {
           Espace designer
         </Link>
         {/* Baymard B4 : pas de compte imposé pour commencer. */}
-        <Link className="btn" href="/tests">
+        <Link className="btn" href="/tests/studio">
           Essayer sans compte
         </Link>
       </header>
 
       <section className="graph hero">
         <div className="stack" style={{ flex: "1 1 460px", gap: 24 }}>
-          <span className="lab">Test du premier clic · pari · panel IA · agents</span>
+          <span className="lab">Studio IA · parcours · pari · panel IA · agents</span>
           <h1 className="disp" style={{ fontSize: "clamp(42px, 6vw, 64px)", lineHeight: 0.98, fontWeight: 800, letterSpacing: "-.035em" }}>
             Tu penses que ton interface est intuitive ? On va vérifier.
           </h1>
           <p className="muted" style={{ fontSize: 19, maxWidth: 520 }}>
-            Parie sur tes utilisateurs, fais tester ta maquette par de vrais humains, un panel IA et des agents IA, et découvre qui se trompe en étant sûr de lui.
+            Donne ton code, ta page ou tes captures : l&apos;IA recrée ton interface, cliquable, et prépare les tests de parcours. Tu paries, tu partages le lien,
+            et tu découvres qui se trompe en étant sûr de lui.
           </p>
           <div className="row" style={{ gap: 12 }}>
-            <Link className="btn lg" href="/tests">
-              Créer un test sans compte
+            <Link className="btn lg" href="/tests/studio">
+              Recréer mon interface
             </Link>
             <a className="btn2 lg" href="#rapport">
               Voir un rapport
@@ -80,12 +81,13 @@ export default function Home() {
       <section className="ink">
         <div className="sec row" style={{ padding: "26px 32px", gap: 32, justifyContent: "space-between" }}>
           <span className="lab" style={{ color: "#D9D6CF" }}>
-            Teste ce que tu veux
+            L&apos;IA recrée ton interface à partir
           </span>
           <div className="mono row" style={{ gap: 36, fontSize: 15, fontWeight: 500 }}>
-            <span>UNE MAQUETTE</span>
-            <span>UNE URL</span>
-            <span>UN DÉPÔT GITHUB</span>
+            <span>D&apos;UN DÉPÔT GITHUB</span>
+            <span>D&apos;UNE PAGE WEB</span>
+            <span>DE TON CODE</span>
+            <span>DE CAPTURES</span>
           </div>
         </div>
       </section>
@@ -94,10 +96,10 @@ export default function Home() {
         <h2 className="h2-site">Comment ça marche</h2>
         <ol className="how">
           {[
-            ["01", "Parie", "Combien vont réussir ? Où vont-ils se tromper ? Ton pari est scellé."],
-            ["02", "Fais tester", "En salle avec un QR code, ou par un lien envoyé à tes utilisateurs."],
-            ["03", "Révèle", "Ton pari, le panel IA et les humains, côte à côte."],
-            ["04", "Corrige", "Des hypothèses de l'IA, et une v2 à retester."],
+            ["01", "Donne ton interface", "L'IA la recrée écran par écran, cliquable, et écrit les tests des parcours à risque."],
+            ["02", "Parie", "Combien iront au bout ? Ton pari est scellé : c'est lui qu'on mesure."],
+            ["03", "Partage le lien", "Tes utilisateurs font le parcours sur leur téléphone, ou toute la salle avec un QR code."],
+            ["04", "Révèle et corrige", "Ton pari, le panel IA et les humains, côte à côte. Puis une v2 à retester."],
           ].map(([n, t, d]) => (
             <li key={n}>
               <span className="mono" style={{ fontSize: 14, fontWeight: 700 }}>

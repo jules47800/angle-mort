@@ -11,6 +11,8 @@ export const DIAGNOSTIC_MODEL = process.env.OPENROUTER_MODEL_DIAGNOSTIC || "anth
 export const FAST_MODEL = process.env.OPENROUTER_MODEL_FAST || PANEL_MODEL;
 /** Retouche de la maquette pour le correctif v2 (modèle qui sort des images). */
 export const IMAGE_MODEL = process.env.OPENROUTER_MODEL_IMAGE || "google/gemini-nano-banana-3";
+/** Studio (DEC-61) : recréer une interface en HTML demande un modèle fort en code et en vision. */
+export const PROTOTYPE_MODEL = process.env.OPENROUTER_MODEL_PROTOTYPE || DIAGNOSTIC_MODEL;
 /** Compatibilité agents : de vrais modèles d'agents, donc ici varier les modèles a du sens (Q-01). */
 export const AGENT_MODELS = (process.env.OPENROUTER_MODELS_AGENTS || "anthropic/claude-sonnet-5.5,openai/gpt-5.6-terra,google/gemini-3.8-flash")
   .split(",")
@@ -64,17 +66,20 @@ export async function completeJson<T>(opts: {
   system: string;
   text: string;
   imageUrl?: string;
+  /** Plusieurs images (captures d'écran d'une même app). */
+  imageUrls?: string[];
   schemaName: string;
   schema: JsonSchema;
   maxTokens?: number;
   /** Effort de réflexion des modèles qui raisonnent avant de répondre ; les tokens de réflexion comptent dans maxTokens. */
   reasoning?: "minimal" | "low" | "medium" | "high";
+  timeoutMs?: number;
 }): Promise<{ data: T; cost: number }> {
   const key = process.env.OPENROUTER_API_KEY;
   if (!key) throw new OpenRouterError("Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local.");
 
   const content: unknown[] = [{ type: "text", text: opts.text }];
-  if (opts.imageUrl) content.push({ type: "image_url", image_url: { url: opts.imageUrl } });
+  for (const url of [opts.imageUrl, ...(opts.imageUrls ?? [])]) if (url) content.push({ type: "image_url", image_url: { url } });
 
   const call = (strictRouting: boolean) =>
     fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -101,7 +106,7 @@ export async function completeJson<T>(opts: {
         provider: { require_parameters: strictRouting },
         usage: { include: true },
       }),
-      signal: AbortSignal.timeout(90_000),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 90_000),
     });
 
   let res = await call(true);
@@ -122,6 +127,46 @@ export async function completeJson<T>(opts: {
   const data = parseJson<T>(raw);
   if (data === undefined) throw new OpenRouterError(`Réponse illisible du modèle : ${raw.slice(0, 200)}`);
   return { data, cost };
+}
+
+/**
+ * Appel en texte libre (DEC-61) : pour produire du HTML, un schéma JSON obligerait le modèle à
+ * échapper chaque guillemet du code, ce qui coûte des jetons et casse plus souvent.
+ */
+export async function completeText(opts: {
+  model: string;
+  system: string;
+  text: string;
+  imageUrls?: string[];
+  maxTokens?: number;
+  reasoning?: "minimal" | "low" | "medium" | "high";
+  timeoutMs?: number;
+}): Promise<{ text: string; cost: number }> {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) throw new OpenRouterError("Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local.");
+  const content: unknown[] = [{ type: "text", text: opts.text }];
+  for (const url of opts.imageUrls ?? []) content.push({ type: "image_url", image_url: { url } });
+  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "Angle mort" },
+    body: JSON.stringify({
+      model: opts.model,
+      messages: [
+        { role: "system", content: opts.system },
+        { role: "user", content },
+      ],
+      max_tokens: opts.maxTokens ?? 16_000,
+      ...(opts.reasoning ? { reasoning: { effort: opts.reasoning, exclude: true } } : {}),
+      usage: { include: true },
+    }),
+    signal: AbortSignal.timeout(opts.timeoutMs ?? 300_000),
+  });
+  if (!res.ok) throw new OpenRouterError(explain(res.status, await res.text().catch(() => ""), opts.model));
+  const payload = (await res.json()) as Payload;
+  if (payload.error) throw new OpenRouterError(payload.error.message ?? "Erreur OpenRouter");
+  const choice = payload.choices?.[0];
+  if (choice?.finish_reason === "length") throw new OpenRouterError("Réponse coupée : l'écran est trop long pour une seule génération.");
+  return { text: choice?.message?.content ?? "", cost: Number(payload.usage?.cost ?? 0) };
 }
 
 /** Lit le JSON d'une réponse, même entouré de balises de code ou de texte. */

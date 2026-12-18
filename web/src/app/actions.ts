@@ -1,6 +1,7 @@
 "use server";
 
 import path from "node:path";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { applyDemoV2, seedDemo } from "@/lib/demo";
@@ -15,11 +16,21 @@ import { reviewMission } from "@/lib/mission-review";
 import { createPersona, customPersonas, deletePersona } from "@/lib/persona-store";
 import { initialsOf } from "@/lib/persona-text";
 import { startPanel } from "@/lib/panel";
+import { joinBase } from "@/lib/network";
+import { sanitizePrototypeHtml, screensOf } from "@/lib/prototype";
+import { renderPrototype } from "@/lib/prototype-render";
+import { applyJourney } from "@/lib/studio";
 import {
   closeAllSessions,
+  clonePrototype,
   createTest,
+  deletePrototype,
   deleteTest,
+  getPrototype,
   getTest,
+  testsUsingPrototype,
+  updatePrototype,
+  uploadInUse,
   isDescendant,
   newId,
   setHypothesisFeedback,
@@ -44,6 +55,16 @@ export async function saveMissionAction(
   const t = getTest(id);
   if (!t) return { ok: false, error: "Test introuvable" };
   if (t.sealedAt) return { ok: false, error: "Le pari est scellé : la maquette et la mission ne bougent plus." };
+  // Test de parcours (DEC-61) : format, bon premier pas et regard viennent du prototype, pas de l'éditeur.
+  if (t.prototypeId) {
+    updateTest(id, {
+      title: input.title.trim().slice(0, 80) || "Sans titre",
+      mission: input.mission.trim().slice(0, 200),
+      missionShort: input.missionShort.trim().slice(0, 48),
+      guessLabel: input.guessLabel === "hasard" ? "hasard" : "devine",
+    });
+    return { ok: true, savedAt: new Date().toISOString() };
+  }
   updateTest(id, {
     title: input.title.trim().slice(0, 80) || "Sans titre",
     format: input.format === "desktop" ? "desktop" : "mobile",
@@ -81,8 +102,8 @@ export async function seedDemoAction() {
 export async function deleteTestAction(id: string) {
   const t = getTest(id);
   deleteTest(id);
-  // L'image n'est plus référencée par aucun test : on l'efface aussi du disque.
-  if (t?.image) await removeUpload(t.image);
+  // L'image n'est plus référencée par aucun test ni prototype : on l'efface aussi du disque.
+  if (t?.image && !uploadInUse(t.image)) await removeUpload(t.image);
   redirect("/tests");
 }
 
@@ -261,4 +282,101 @@ export async function deletePersonaAction(id: string) {
   // Les personas de base ne sont pas en base : seuls ceux du designer peuvent être retirés.
   if (id.startsWith("perso-")) deletePersona(id);
   refresh();
+}
+
+/* ---------- Studio IA et tests de parcours (DEC-61) ---------- */
+
+/**
+ * « Parier et partager » : le seul geste humain qui reste après le studio. Le pari est scellé
+ * (il ne peut pas être pré-rempli : c'est lui qu'on mesure), le panel IA part en coulisse si demandé,
+ * et le lien à partager est créé dans la foulée.
+ */
+export async function sealAndShareAction(
+  id: string,
+  rate: number,
+  withPanel: boolean,
+): Promise<{ ok: true; code: string; url: string } | { ok: false; error: string }> {
+  const sealed = sealBet(id, { rate, risks: [] });
+  if (!sealed.ok) return sealed;
+  const t = getTest(id)!;
+  if (withPanel && process.env.OPENROUTER_API_KEY) startPanel(t, 2);
+  const res = openTestSession(id, "link", "Lien partagé", "");
+  if (!res.ok) return res;
+  const h = await headers();
+  refresh();
+  return { ok: true, code: res.value.code, url: `${joinBase(h.get("host"), h.get("x-forwarded-proto"))}/${res.value.code}` };
+}
+
+/** Départ et arrivées d'un test de parcours, choisis dans l'éditeur. */
+export async function setJourneyAction(id: string, start: string, goals: string[]): Promise<{ ok: boolean; error?: string }> {
+  const t = getTest(id);
+  if (!t?.prototypeId) return { ok: false, error: "Ce test n'a pas de prototype." };
+  if (t.sealedAt) return { ok: false, error: "Le pari est scellé : le parcours ne bouge plus." };
+  const proto = getPrototype(t.prototypeId);
+  if (!proto || !proto.screens.some((s) => s.id === start)) return { ok: false, error: "Écran de départ introuvable." };
+  await applyJourney(id, proto, start, goals.slice(0, 4));
+  return { ok: true };
+}
+
+/**
+ * Relier un élément à un écran (ou retirer le lien), depuis l'éditeur. Le HTML arrive du navigateur :
+ * il est nettoyé à nouveau et doit garder exactement les mêmes écrans. Si un autre test scellé utilise
+ * ce prototype, on travaille sur une copie : un pari scellé porte sur un prototype figé.
+ */
+export async function relinkAction(id: string, html: string, screen: string): Promise<{ ok: boolean; error?: string }> {
+  const t = getTest(id);
+  if (!t?.prototypeId) return { ok: false, error: "Ce test n'a pas de prototype." };
+  if (t.sealedAt) return { ok: false, error: "Le pari est scellé : le prototype ne bouge plus." };
+  let proto = getPrototype(t.prototypeId);
+  if (!proto) return { ok: false, error: "Prototype introuvable." };
+  const clean = sanitizePrototypeHtml(html).slice(0, 2_000_000);
+  const before = proto.screens.map((s) => s.id).join(",");
+  if (screensOf(clean).map((s) => s.id).join(",") !== before) return { ok: false, error: "Les écrans du prototype ont changé : recharge la page." };
+  if (!proto.screens.some((s) => s.id === screen)) return { ok: false, error: "Écran introuvable." };
+  try {
+    const [rendered] = await renderPrototype(clean, proto.format, `proto-${proto.id}`, [screen]);
+    const screens = proto.screens.map((s) =>
+      s.id === screen && rendered ? { ...s, image: rendered.image, imageW: rendered.imageW, imageH: rendered.imageH, targets: rendered.targets } : s,
+    );
+    const frozen = testsUsingPrototype(proto.id).some((o) => o.id !== id && o.sealedAt);
+    if (frozen) {
+      proto = clonePrototype(proto, screens, clean);
+      await applyJourney(id, proto, t.startScreen ?? screens[0].id, t.goalScreens);
+    } else {
+      const old = proto.screens.find((s) => s.id === screen)?.image;
+      updatePrototype(proto.id, { html: clean, screens });
+      proto = getPrototype(proto.id)!;
+      if (old && !uploadInUse(old)) await removeUpload(old);
+      // Le bon premier pas de chaque brouillon qui partage ce prototype suit les nouveaux liens.
+      for (const other of testsUsingPrototype(proto.id).filter((o) => !o.sealedAt)) await applyJourney(other.id, proto, other.startScreen ?? screens[0].id, other.goalScreens);
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+}
+
+/** Un test de plus sur un prototype existant : le designer écrit sa propre mission. */
+export async function newTestOnPrototypeAction(protoId: string) {
+  const proto = getPrototype(protoId);
+  if (!proto || proto.status !== "done" || !proto.screens.length) redirect("/tests/studio");
+  const t = createTest({ title: `${proto.title} · nouveau parcours`.slice(0, 80), format: proto.format });
+  await applyJourney(t.id, proto, proto.screens[0].id, []);
+  redirect(`/tests/${t.id}/mission`);
+}
+
+/** Supprimer une analyse : ses tests brouillons partent avec elle ; les tests scellés gardent leur image de départ. */
+export async function deletePrototypeAction(protoId: string) {
+  const proto = getPrototype(protoId);
+  if (!proto) redirect("/tests/studio");
+  for (const t of testsUsingPrototype(protoId)) {
+    if (t.sealedAt) continue;
+    deleteTest(t.id);
+    if (t.image && !uploadInUse(t.image)) await removeUpload(t.image);
+  }
+  if (testsUsingPrototype(protoId).length) redirect(`/tests/studio/${protoId}?note=${encodeURIComponent("Des tests scellés utilisent encore ce prototype : il est gardé.")}`);
+  deletePrototype(protoId);
+  for (const sc of proto.screens) if (sc.image && !uploadInUse(sc.image)) await removeUpload(sc.image);
+  for (const m of proto.html.matchAll(/\/api\/media\/([A-Za-z0-9._-]+)/g)) if (!uploadInUse(m[1])) await removeUpload(m[1]);
+  redirect("/tests/studio");
 }

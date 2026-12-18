@@ -1,6 +1,21 @@
 # Angle mort — l'application
 
-Prototype fonctionnel du SaaS : création d'un test, pari scellé, panel IA, séance live avec QR code, révélation en trois temps, rapport avec diagnostic IA.
+Prototype fonctionnel du SaaS : studio IA qui recrée l'interface et prépare les tests, pari scellé, panel IA, séance live avec QR code ou lien, révélation, rapport avec diagnostic IA.
+
+## Le studio IA, point de départ (DEC-61 à DEC-63)
+
+`/tests/studio` : donne un **dépôt GitHub public**, une **page web publique**, du **code** ou des **captures**, et choisis téléphone ou ordinateur.
+
+1. L'IA lit la source, choisit 3 à 7 écrans et écrit 2 à 5 **tests de parcours** (mission, rappel, écran de départ, écran d'arrivée, risque repéré).
+2. Elle **recrée chaque écran à l'identique** en HTML et CSS, relié aux autres (`data-goto`), défauts compris. Un écran absent de la source mais nécessaire (une confirmation) peut être imaginé : il est étiqueté « imaginé, à vérifier ».
+3. Le robot rend chaque écran (image et éléments cliquables), sans réseau.
+4. Il ne reste qu'à **parier**, puis « **Sceller le pari et créer le lien** » : le lien à partager apparaît aussitôt, et le panel IA part en coulisse.
+
+Le participant fait le parcours sur son téléphone et touche « J'ai fini » ; on lui demande alors sa confiance. Le rapport gagne un onglet **Parcours** : direct, détour ou échec, entonnoir du chemin prévu, endroits où l'on s'arrête (l'angle mort : arrêté ailleurs mais sûr d'avoir réussi), chemins fréquents, gestes sans effet, carte de chaleur par écran. Le **panel IA fait le parcours** écran par écran, et le **correctif v2** est appliqué dans le code du prototype.
+
+Dans l'éditeur d'un test de parcours : « Jouer » pour l'essayer, « Relier un élément » pour corriger un lien en un clic. Le chemin le plus court est recalculé à chaque changement.
+
+Sécurité : le prototype tourne dans une iframe `sandbox` sans même origine, sous une politique CSP sans réseau ; aucun script de l'IA n'est gardé. Polices et images externes sont exclues, et les images de la source sont hébergées par Angle mort. Coût mesuré : 0,12 € pour 4 écrans depuis du code, 0,49 € pour 6 écrans depuis un dépôt GitHub. Le coût réel s'affiche à la fin de chaque analyse.
 
 ## Lancer
 
@@ -50,7 +65,9 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 | Panel IA (6 personas) | D4 | `google/gemini-3.8-flash`, réflexion courte | ≈ 0,07 € pour 30 réponses |
 | Compatibilité agents | D4 et onglet « Agents IA » du rapport | Claude Sonnet 5.5, GPT-5.6 Terra, Gemini 3.8 Flash | ≈ 0,03 € |
 | Diagnostic IA | Rapport, lancé à la révélation | `anthropic/claude-sonnet-5.5` | ≈ 0,03 € |
-| Correctif v2 généré | Rapport, « Générer la v2 avec l'IA » | `google/gemini-nano-banana-3` (image) | ≈ 0,03 € |
+| Correctif v2 généré | Rapport, « Générer la v2 avec l'IA » | image : `google/gemini-nano-banana-3` ; parcours : le modèle du studio, sur le code | ≈ 0,03 à 0,10 € |
+| Studio IA (plan et recréation) | `/tests/studio` | `anthropic/claude-sonnet-5.5` (`OPENROUTER_MODEL_PROTOTYPE`) | 0,10 à 0,50 € par analyse |
+| Panel IA en parcours | D4, test de parcours | comme le panel, un appel par écran traversé | ≈ 0,02 € pour 6 parcours |
 
 Les résultats du panel et des agents restent scellés jusqu'à la révélation, comme le pari. Une maquette retouchée par l'IA arrive en brouillon, avec un avertissement : on vérifie chaque texte avant de parier.
 
@@ -66,7 +83,7 @@ L'app expose un serveur MCP (Streamable HTTP) sur `http://localhost:3000/api/mcp
 claude mcp add --transport http angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer <ton jeton>"
 ```
 
-Outils : `list_tests`, `get_test`, `create_test` (depuis une image ou une page web capturée), `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `analyze_repo`, `generate_fix_v2`.
+Outils : `studio_generate` et `studio_status` (le studio IA : recréer une interface et préparer les tests), `list_tests`, `get_test`, `create_test` (depuis une image ou une page web capturée), `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `analyze_repo`, `generate_fix_v2`.
 
 Garde-fous, identiques à ceux de l'interface (`src/lib/commands.ts`) : aucun résultat avant la révélation (`get_results` refuse, `get_status` ne donne que des compteurs) ; le pari est irréversible et ses chiffres doivent venir du designer, jamais de l'agent ; `create_test` n'accepte que des adresses d'images publiques. Sans jeton, ou avec un mauvais jeton, le serveur répond 401 : il écoute sur le réseau local pour les téléphones de la salle, il ne doit pas être pilotable par n'importe qui sur le Wi-Fi.
 

@@ -1,6 +1,7 @@
 import "server-only";
 import { startDiagnostic } from "./diagnostic";
-import { closeAllSessions, getTest, latestDiagnostic, listAnswers, openSession, updateTest } from "./repo";
+import { graphOf, shortestPath } from "./prototype";
+import { closeAllSessions, getPrototype, getTest, latestDiagnostic, listAnswers, openSession, updateTest } from "./repo";
 import type { Rect, RiskZone, Session, SessionMode } from "./types";
 
 /*
@@ -18,7 +19,13 @@ export function sealBet(id: string, input: { rate: number; risks: RiskZone[] }):
   const t = getTest(id);
   if (!t) return { ok: false, error: "Test introuvable" };
   if (t.sealedAt) return { ok: false, error: "Ce pari est déjà scellé." };
-  if (!t.image || !t.mission || !t.correctZones.length) return { ok: false, error: "Termine d'abord la maquette, la mission et la bonne réponse." };
+  if (t.prototypeId) {
+    // Test de parcours (DEC-61) : il faut un départ, une arrivée, et un chemin qui y mène.
+    const proto = getPrototype(t.prototypeId);
+    if (!proto || !t.startScreen || !t.goalScreens.length || !t.image || !t.mission) return { ok: false, error: "Termine d'abord la mission, l'écran de départ et l'écran d'arrivée." };
+    if (!shortestPath(graphOf(proto.html), t.startScreen, t.goalScreens))
+      return { ok: false, error: "Aucun chemin ne mène du départ à l'arrivée : relie un élément dans l'éditeur du parcours avant de parier." };
+  } else if (!t.image || !t.mission || !t.correctZones.length) return { ok: false, error: "Termine d'abord la maquette, la mission et la bonne réponse." };
   const rate = Math.round(Number(input.rate));
   if (!(rate >= 0 && rate <= 100)) return { ok: false, error: "Le taux doit être entre 0 et 100 %." };
   const risks = input.risks.slice(0, 3).map((r) => ({ ...cleanRect(r), label: r.label.trim().slice(0, 60), reason: r.reason.trim().slice(0, 140) }));

@@ -119,7 +119,8 @@ export function MapView({ report, shotWidth = 260, footer }: { report: ClientRep
   const active = sessions.filter((s) => (counts.get(s.id) ?? 0) > 0);
   // Avec plusieurs séances, la dernière (souvent le jury) s'affiche aussi en réticules.
   const reticleSession = active.length > 1 ? active[active.length - 1].id : null;
-  const heat = useMemo(() => humans.filter((h) => !hidden.has(h.sessionId)), [humans, hidden]);
+  // Un participant de parcours peut finir sans geste (DEC-61) : pas de point sur la carte.
+  const heat = useMemo(() => humans.filter((h) => !hidden.has(h.sessionId) && h.x != null && h.y != null), [humans, hidden]);
   const top = r.clusters.slice(0, 3);
 
   return (
@@ -128,7 +129,7 @@ export function MapView({ report, shotWidth = 260, footer }: { report: ClientRep
         <Heatmap points={heat} />
         {showBet && test.betRisks.map((z, i) => <ZoneBox key={`r${i}`} rect={z} kind="risk" tag={`R${i + 1}`} />)}
         {showPanel && panel.map((p, i) => <Marker key={`p${i}`} p={p} kind="ia" size={18} />)}
-        {reticleSession && !hidden.has(reticleSession) && humans.filter((h) => h.sessionId === reticleSession).map((h, i) => <Marker key={`j${i}`} p={h} kind="reticle" />)}
+        {reticleSession && !hidden.has(reticleSession) && heat.filter((h) => h.sessionId === reticleSession).map((h, i) => <Marker key={`j${i}`} p={h} kind="reticle" />)}
       </Shot>
       <div style={{ flex: "1 1 360px", display: "flex", flexDirection: "column", gap: 18, minWidth: 0, alignSelf: "stretch" }}>
         <div role="group" aria-label="Couches affichées" className="row" style={{ gap: 8 }}>

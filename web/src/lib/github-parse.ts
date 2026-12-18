@@ -4,7 +4,8 @@ export type Route = { path: string; file: string; dynamic: boolean };
 export type CodeIssue = { code: string; wcag: string; label: string; count: number; examples: string[] };
 export type Proposal = { ecran: string; mission: string; pourquoi: string; risque: string };
 export function parseRepo(raw: string): { owner: string; name: string } | null {
-  const m = raw.trim().match(/^(?:https?:\/\/github\.com\/)?([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?(?:\/.*)?$/);
+  // Avec ou sans « https:// » et « www. » : on accepte ce que les gens collent vraiment.
+  const m = raw.trim().match(/^(?:(?:https?:\/\/)?(?:www\.)?github\.com\/)?([A-Za-z0-9-]{1,39})\/([A-Za-z0-9._-]{1,100}?)(?:\.git)?(?:[/?#].*)?$/);
   return m ? { owner: m[1], name: m[2] } : null;
 }
 
@@ -64,3 +65,30 @@ export function auditSource(files: { path: string; text: string }[]): CodeIssue[
     .filter((i) => i.count > 0);
 }
 
+
+const dirname = (f: string) => (f.includes("/") ? f.slice(0, f.lastIndexOf("/")) : ".");
+/** Résout « a/b/../c/./d » en « a/c/d », sans dépendre de node:path (module partagé). */
+function normalize(p: string): string {
+  const out: string[] = [];
+  for (const seg of p.split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") out.pop();
+    else out.push(seg);
+  }
+  return out.join("/");
+}
+
+const EXTS = ["", ".tsx", ".ts", ".jsx", ".js", ".vue", ".svelte", ".astro", "/index.tsx", "/index.ts", "/index.jsx", "/index.js", "/index.vue"];
+
+/** Résout les imports locaux d'un fichier (relatifs, @/ ou ~/) vers des chemins du dépôt. Fonction pure. */
+export function localImports(file: string, text: string, paths: Set<string>): string[] {
+  const out: string[] = [];
+  const srcRoot = [...paths].some((p) => p.startsWith("src/")) ? "src/" : "";
+  for (const m of text.matchAll(/(?:from\s+|import\s*\(\s*|import\s+)["']((?:\.{1,2}\/|@\/|~\/)[^"']+)["']/g)) {
+    const spec = m[1];
+    const base = spec.startsWith("@/") || spec.startsWith("~/") ? srcRoot + spec.slice(2) : normalize(`${dirname(file)}/${spec}`);
+    const hit = EXTS.map((e) => base + e).find((c) => paths.has(c));
+    if (hit && !out.includes(hit)) out.push(hit);
+  }
+  return out;
+}

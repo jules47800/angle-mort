@@ -117,7 +117,7 @@ export function RevealShow({ report }: { report: ClientReport }) {
       <main className="screen">
         {head(`Révélation 1 / ${total} · N = ${r.n}`)}
         <h1 className="disp" style={{ fontSize: "clamp(34px, 4vw, 50px)", lineHeight: 1, fontWeight: 800 }}>
-          Qui a réussi du premier coup ?
+          {report.journey ? "Qui est allé au bout du parcours ?" : "Qui a réussi du premier coup ?"}
         </h1>
         <Numbers report={report} />
         <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 16 }}>

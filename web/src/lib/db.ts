@@ -131,6 +131,27 @@ CREATE TABLE IF NOT EXISTS personas (
   behavior TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+-- v5 : prototypes recréés par l'IA, tests de parcours (DEC-61)
+CREATE TABLE IF NOT EXISTS prototypes (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  format TEXT NOT NULL DEFAULT 'mobile',
+  source_type TEXT NOT NULL,
+  source_ref TEXT NOT NULL DEFAULT '',
+  focus TEXT NOT NULL DEFAULT '',
+  html TEXT NOT NULL DEFAULT '',
+  screens TEXT NOT NULL DEFAULT '[]',
+  plan TEXT NOT NULL DEFAULT '{}',
+  status TEXT NOT NULL,
+  progress TEXT NOT NULL DEFAULT '',
+  error TEXT,
+  warnings TEXT NOT NULL DEFAULT '[]',
+  cost REAL NOT NULL DEFAULT 0,
+  model TEXT NOT NULL DEFAULT '',
+  origin_id TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_participants_test ON participants(test_id);
 CREATE INDEX IF NOT EXISTS idx_panel_answers_test ON panel_answers(test_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_test ON sessions(test_id);
@@ -146,11 +167,18 @@ function migrate(conn: DatabaseSync): void {
   if (!cols.includes("audit")) conn.exec("ALTER TABLE tests ADD COLUMN audit TEXT NOT NULL DEFAULT '[]'");
   if (!cols.includes("guess_label")) conn.exec("ALTER TABLE tests ADD COLUMN guess_label TEXT NOT NULL DEFAULT 'devine'");
   if (!cols.includes("eye_tracking")) conn.exec("ALTER TABLE tests ADD COLUMN eye_tracking INTEGER NOT NULL DEFAULT 0");
+  if (!cols.includes("prototype_id")) conn.exec("ALTER TABLE tests ADD COLUMN prototype_id TEXT");
+  if (!cols.includes("start_screen")) conn.exec("ALTER TABLE tests ADD COLUMN start_screen TEXT");
+  if (!cols.includes("goal_screens")) conn.exec("ALTER TABLE tests ADD COLUMN goal_screens TEXT NOT NULL DEFAULT '[]'");
+  if (!cols.includes("ai_notes")) conn.exec("ALTER TABLE tests ADD COLUMN ai_notes TEXT");
   const scols = (conn.prepare("PRAGMA table_info(sessions)").all() as { name: string }[]).map((c) => c.name);
   if (!scols.includes("target")) conn.exec("ALTER TABLE sessions ADD COLUMN target INTEGER");
   if (!scols.includes("closes_at")) conn.exec("ALTER TABLE sessions ADD COLUMN closes_at TEXT");
   const pcols = (conn.prepare("PRAGMA table_info(participants)").all() as { name: string }[]).map((c) => c.name);
   if (!pcols.includes("gaze")) conn.exec("ALTER TABLE participants ADD COLUMN gaze TEXT");
+  if (!pcols.includes("path")) conn.exec("ALTER TABLE participants ADD COLUMN path TEXT");
+  const acols = (conn.prepare("PRAGMA table_info(panel_answers)").all() as { name: string }[]).map((c) => c.name);
+  if (!acols.includes("path")) conn.exec("ALTER TABLE panel_answers ADD COLUMN path TEXT");
 }
 
 function open(): DatabaseSync {

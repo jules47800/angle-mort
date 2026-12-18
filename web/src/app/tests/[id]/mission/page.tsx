@@ -3,8 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { io } from "next/cache";
 import { PageFallback, Steps, TestHeader } from "@/components/chrome";
 import { hasKey } from "@/lib/openrouter";
-import { getTest, listSessions, testState } from "@/lib/repo";
+import { getPrototype, getTest, listSessions, testState } from "@/lib/repo";
 import { versionOptions } from "@/lib/load";
+import { JourneyEditor } from "./journey-editor";
 import { MissionEditor } from "./mission-editor";
 
 export const metadata = { title: "Maquette et mission" };
@@ -25,6 +26,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   if (!test) notFound();
   // Pari scellé : la maquette et la mission sont figées (DEC-03).
   if (test.sealedAt) redirect(`/tests/${id}/panel`);
+  const proto = test.prototypeId ? getPrototype(test.prototypeId) : null;
   return (
     <>
       <TestHeader title={test.title} state={testState(test, listSessions(id))} />
@@ -34,7 +36,15 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           {note.slice(0, 300)}
         </p>
       )}
-      <MissionEditor test={test} hasKey={hasKey()} versions={versionOptions(id)} />
+      {proto?.status === "done" ? (
+        <JourneyEditor
+          test={test}
+          versions={versionOptions(id)}
+          proto={{ id: proto.originId ?? proto.id, title: proto.title, html: proto.html, format: proto.format, screens: proto.screens.map((s) => ({ id: s.id, name: s.name, origin: s.origin })) }}
+        />
+      ) : (
+        <MissionEditor test={test} hasKey={hasKey()} versions={versionOptions(id)} />
+      )}
     </>
   );
 }

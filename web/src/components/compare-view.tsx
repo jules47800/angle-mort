@@ -207,7 +207,7 @@ export function CompareView({ report, previous }: { report: ClientReport; previo
               imageH={report.test.imageH}
               format={report.test.format}
               zones={report.test.correctZones}
-              points={report.humans.map((h) => ({ x: h.x, y: h.y }))}
+              points={report.humans.filter((h) => h.x != null && h.y != null).map((h) => ({ x: h.x, y: h.y }))}
               n={after.n}
             />
           )}

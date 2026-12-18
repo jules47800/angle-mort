@@ -165,6 +165,10 @@ describe("github > parseRepo", () => {
     assert.deepEqual(parseRepo("https://github.com/jules47800/angle-mort.git"), { owner: "jules47800", name: "angle-mort" });
     assert.equal(parseRepo("https://gitlab.com/a/b"), null);
   });
+  it("accepte l'adresse sans https:// ni www, et ignore la suite du chemin", () => {
+    assert.deepEqual(parseRepo("github.com/vercel/nextjs-subscription-payments"), { owner: "vercel", name: "nextjs-subscription-payments" });
+    assert.deepEqual(parseRepo("www.github.com/a-b/c.d/tree/main?x=1"), { owner: "a-b", name: "c.d" });
+  });
 });
 
 describe("personas > describePersona", () => {

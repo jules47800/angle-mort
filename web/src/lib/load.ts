@@ -1,5 +1,7 @@
 import "server-only";
+import { graphOf, summarizeJourneys } from "./prototype";
 import {
+  getPrototype,
   getTest,
   latestDiagnostic,
   latestAgentRuns,
@@ -15,7 +17,7 @@ import {
 import { personaName } from "./persona-store";
 import { computeResults } from "./results";
 import { compareRates, median, wilsonPct, type Interval, type RateDiff } from "./stats";
-import type { Answer, Test } from "./types";
+import type { Answer, PathStep, Test } from "./types";
 
 export type VersionStats = {
   n: number;
@@ -67,7 +69,7 @@ function loadVersions(test: Test, answers: Answer[]) {
             correctZones: parent.correctZones,
           },
           stats: versionStats(before),
-          points: before.map((a) => ({ x: a.x, y: a.y })),
+          points: before.filter((a) => a.x != null && a.y != null).map((a) => ({ x: a.x, y: a.y })),
           diff: compareRates(versionStats(before), after),
         }
       : null;
@@ -91,6 +93,7 @@ export function loadReport(id: string) {
   const run = latestRun(id);
   const panelAnswers = run ? listPanelAnswers(run.id) : [];
   const aspect = test.imageW && test.imageH ? test.imageH / test.imageW : 2;
+  const journey = loadJourney(test, answers, panelAnswers);
   const results = computeResults({
     humans: answers,
     panel: panelAnswers.length ? panelAnswers : null,
@@ -111,6 +114,25 @@ export function loadReport(id: string) {
     diagnostic: latestDiagnostic(id),
     agents: latestAgentRuns(id),
     versions: loadVersions(test, answers),
+    journey,
+  };
+}
+
+/**
+ * Test de parcours (DEC-61) : écrans du prototype et synthèse des chemins, humains et panel IA.
+ * Les parcours eux-mêmes restent anonymes : on n'envoie au client que les gestes, sans jeton.
+ */
+function loadJourney(test: Test, answers: Answer[], panel: { path: PathStep[] | null; success: boolean; confidence: string }[]) {
+  const proto = test.prototypeId ? getPrototype(test.prototypeId) : null;
+  if (!proto || !test.startScreen) return null;
+  const graph = graphOf(proto.html);
+  return {
+    prototypeId: proto.originId ?? proto.id,
+    start: test.startScreen,
+    goals: test.goalScreens,
+    screens: proto.screens.map((s) => ({ id: s.id, name: s.name, origin: s.origin, image: s.image, imageW: s.imageW, imageH: s.imageH })),
+    humans: summarizeJourneys(answers, graph, test.startScreen, test.goalScreens),
+    panel: panel.length ? summarizeJourneys(panel, graph, test.startScreen, test.goalScreens) : null,
   };
 }
 
@@ -140,6 +162,7 @@ export function clientReport(r: Report) {
       sessionId: a.sessionId,
       timeMs: a.timeMs,
       gaze: a.gaze,
+      path: a.path,
     })),
     panel: r.panelAnswers.map((p) => ({
       x: p.x,
@@ -150,10 +173,12 @@ export function clientReport(r: Report) {
       personaName: personaName(p.persona),
       element: p.element,
       thought: p.thought,
+      path: p.path,
     })),
     run: r.run && { model: r.run.model, total: r.run.total, done: r.run.done, status: r.run.status },
     diagnostic: r.diagnostic,
     versions: r.versions,
+    journey: r.journey,
     agents: r.agents.map((a) => ({
       model: a.model,
       status: a.status,

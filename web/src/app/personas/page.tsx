@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { BrandHeader, PageFallback } from "@/components/chrome";
+import { BrandHeader, MainNav, PageFallback } from "@/components/chrome";
 import { customPersonas } from "@/lib/persona-store";
 import { PERSONAS, type Persona } from "@/lib/personas";
 import { deletePersonaAction } from "../actions";
@@ -13,14 +12,7 @@ export default function Page() {
   return (
     <>
       <BrandHeader>
-        <nav aria-label="Navigation principale" style={{ display: "flex", gap: 24, fontSize: 14, fontWeight: 600, flex: 1, marginLeft: 24 }}>
-          <Link href="/tests" style={{ textDecoration: "none" }}>
-            Tests
-          </Link>
-          <Link href="/personas" aria-current="page" style={{ textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 }}>
-            Personas
-          </Link>
-        </nav>
+        <MainNav current="/personas" />
       </BrandHeader>
       <Suspense fallback={<PageFallback />}>
         <Content />

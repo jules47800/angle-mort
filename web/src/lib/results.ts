@@ -151,7 +151,13 @@ export function computeResults(input: {
   const { humans, panel, aspect, correctZones, risks, bet } = input;
   const success = humans.filter((h) => h.success).length;
   const rate = pct(success, humans.length);
-  const clusters = clusterClicks(humans, aspect, correctZones, risks);
+  // Un participant de parcours peut finir sans geste (DEC-61) : il compte dans le taux, pas dans les groupes de clics.
+  const clusters = clusterClicks(
+    humans.filter((h) => h.x != null && h.y != null),
+    aspect,
+    correctZones,
+    risks,
+  );
   const withSureFail = clusters.filter((c) => c.sureFail > 0).sort((a, b) => b.sureFail - a.sureFail);
   const blindSpot = withSureFail[0] ?? null;
   const inBlind = (p: Click) => !p.success && blindSpot != null && clusterOf(p, clusters, aspect, correctZones, risks)?.key === blindSpot.key;

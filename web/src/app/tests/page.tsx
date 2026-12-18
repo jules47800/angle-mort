@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { BrandHeader, PageFallback, reachedStep, StateChip } from "@/components/chrome";
+import { BrandHeader, MainNav, PageFallback, reachedStep, StateChip } from "@/components/chrome";
 import { latestRun, listAnswers, listSessions, listTests, testCounts, testState } from "@/lib/repo";
 import { pct, signed } from "@/lib/results";
 import { demoMissing } from "@/lib/demo";
@@ -15,14 +15,7 @@ export default function Page() {
   return (
     <>
       <BrandHeader>
-        <nav aria-label="Navigation principale" style={{ display: "flex", gap: 24, fontSize: 14, fontWeight: 600, flex: 1, marginLeft: 24 }}>
-          <Link href="/tests" aria-current="page" style={{ textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 }}>
-            Tests
-          </Link>
-          <Link href="/personas" style={{ textDecoration: "none" }}>
-            Personas
-          </Link>
-        </nav>
+        <MainNav current="/tests" />
       </BrandHeader>
       <Suspense fallback={<PageFallback />}>
         <Dashboard />
@@ -39,6 +32,8 @@ function nextStep(t: Test, state: TestState, hasRun: boolean): string | null {
   if (state === "direct") return "Réponses en cours";
   if (state === "attente") return "Prochaine étape : révéler";
   if (state === "scelle") return hasRun ? "Prochaine étape : diffuser" : "Prochaine étape : panel IA ou diffusion";
+  // Test de parcours préparé par le studio (DEC-61) : il ne manque en général que le pari.
+  if (t.prototypeId) return !t.goalScreens.length ? "Prochaine étape : choisir l'écran d'arrivée" : !t.mission ? "Prochaine étape : écrire la mission" : "Prochaine étape : parier et partager";
   if (!t.image) return "Prochaine étape : importer la maquette";
   if (!t.correctZones.length) return "Prochaine étape : dessiner la bonne réponse";
   return "Prochaine étape : parier";
@@ -50,6 +45,7 @@ function hrefFor(t: Test, state: TestState, hasRun: boolean, hasLive: boolean): 
   if (state === "direct") return hasLive ? `${base}/salle` : `${base}/diffusion`;
   if (state === "attente") return `${base}/diffusion`;
   if (state === "scelle") return hasRun ? `${base}/diffusion` : `${base}/panel`;
+  if (t.prototypeId) return t.goalScreens.length && t.mission ? `${base}/pari` : `${base}/mission`;
   return reachedStep(t, false, false) >= 1 ? `${base}/pari` : `${base}/mission`;
 }
 
@@ -73,7 +69,7 @@ async function Dashboard() {
     const rate = state === "revele" && answers.length ? pct(answers.filter((a) => a.success).length, answers.length) : null;
     const hasLive = sessions.some((s) => s.status === "open" && s.mode === "live");
     const hasRun = Boolean(latestRun(test.id));
-    const format = test.format === "mobile" ? "Mobile" : "Ordinateur";
+    const format = `${test.format === "mobile" ? "Mobile" : "Ordinateur"}${test.prototypeId ? " · parcours" : ""}`;
     const sub =
       state === "revele"
         ? `${format} · révélé le ${date(test.revealedAt!)}`
@@ -111,9 +107,15 @@ async function Dashboard() {
             {live ? ` · ${live} en direct` : ""}
           </span>
         </div>
-        <form action={newTestAction}>
-          <button className="btn">+ Nouveau test</button>
-        </form>
+        {/* Le studio est la porte d'entrée (DEC-61) ; la capture seule reste possible, en second. */}
+        <div className="row" style={{ gap: 10 }}>
+          <form action={newTestAction}>
+            <button className="btn2">Test sur une capture</button>
+          </form>
+          <Link className="btn" href="/tests/studio">
+            + Recréer avec l&apos;IA
+          </Link>
+        </div>
       </div>
 
       {/* Score de lucidité (DEC-17) : apprendre par la calibration, sans culpabiliser (Q-05). */}
@@ -140,12 +142,13 @@ async function Dashboard() {
           <div className="card" style={{ padding: 28, display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
             <p style={{ fontSize: 17, fontWeight: 600 }}>Aucun test pour l&apos;instant.</p>
             <p className="muted" style={{ maxWidth: 560 }}>
-              Importe une maquette, écris une mission, parie sur le résultat. Ou prépare la démo de soutenance : nos propres tarifs, piégés exprès.
+              Donne ton code, ta page ou tes captures au studio : l&apos;IA recrée l&apos;interface et prépare les tests. Ou prépare la démo de soutenance : nos
+              propres tarifs, piégés exprès.
             </p>
             <div className="row">
-              <form action={newTestAction}>
-                <button className="btn">+ Nouveau test</button>
-              </form>
+              <Link className="btn" href="/tests/studio">
+                + Recréer avec l&apos;IA
+              </Link>
               <form action={seedDemoAction}>
                 <button className="btn2">Préparer la démo</button>
               </form>

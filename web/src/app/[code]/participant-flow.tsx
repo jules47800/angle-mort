@@ -4,8 +4,9 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react
 import { toImage, type GazeSample } from "@/lib/gaze-math";
 import { gazeAvailable, GazeTracker } from "@/lib/gaze-tracker";
 import { Logo } from "@/components/icons";
+import { PrototypeFrame, type FrameMessage } from "@/components/prototype-frame";
 import { mediaUrl, rectStyle } from "@/components/shot";
-import type { Confidence, CorrectZone, Format, SessionMode } from "@/lib/types";
+import type { Confidence, CorrectZone, Format, PathStep, SessionMode } from "@/lib/types";
 import { confidenceLabel, type GuessLabel } from "@/lib/types";
 
 /*
@@ -30,6 +31,8 @@ type Result = {
   n: number;
   successCount: number;
   sureFail: number;
+  /** Test de parcours : écrans vus et écrans d'arrivée, par leur nom. */
+  journey?: { seen: string[]; goals: string[] } | null;
 };
 
 const elapsedSince = (start: number | null) => (start ? performance.now() - start : 0);
@@ -66,6 +69,8 @@ export function ParticipantFlow(props: {
   eyeTracking: boolean;
   /** Visuels générés (DEC-25), décoratifs : alt vide, ils n'apportent pas d'information. */
   visuals: { accueil: boolean; fin: boolean };
+  /** Test de parcours (DEC-61) : le prototype recréé et son écran de départ. */
+  journey?: { html: string; start: string } | null;
 }) {
   const { code, mode } = props;
   const key = `angle-mort:${code}`;
@@ -88,6 +93,15 @@ export function ParticipantFlow(props: {
   const [dot, setDot] = useState<{ x: number; y: number } | null>(null);
   const [gazeNote, setGazeNote] = useState<string | null>(null);
   const [tracking, setTracking] = useState(false);
+  // Parcours (DEC-61) : chaque geste dans le prototype, puis « J'ai fini ».
+  const journey = props.journey ?? null;
+  const steps = useRef<PathStep[]>([]);
+  const [finishing, setFinishing] = useState(false);
+  // Le chrono d'un parcours part quand le prototype est affiché ; chaque geste est gardé (200 au plus).
+  const onFrame = useCallback((m: FrameMessage) => {
+    if (m.type === "ready") shownAt.current = performance.now();
+    if (m.type === "step" && steps.current.length < 200) steps.current.push({ s: m.s, x: m.x, y: m.y, el: m.el, to: m.to, t: m.t });
+  }, []);
 
   const stopTracker = useCallback(() => {
     tracker.current?.stop();
@@ -206,14 +220,17 @@ export function ParticipantFlow(props: {
   }, [api, key, props.eyeTracking]);
 
   async function answer(confidence: Confidence) {
-    if (!tap || !token) return;
+    if ((!tap && !journey) || !token) return;
     setBusy(true);
     setError(null);
     try {
+      const payload = journey
+        ? { action: "answer", token, confidence, path: steps.current, timeMs: elapsedSince(shownAt.current) }
+        : { action: "answer", token, ...tap, confidence, timeMs: elapsedSince(shownAt.current), gaze: gaze.current.length ? gaze.current : undefined };
       const res = await fetch(api, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "answer", token, ...tap, confidence, timeMs: elapsedSince(shownAt.current), gaze: gaze.current.length ? gaze.current : undefined }),
+        body: JSON.stringify(payload),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
       if (!json.ok) throw new Error(json.error ?? "Réponse non enregistrée");
@@ -302,18 +319,20 @@ export function ParticipantFlow(props: {
         <h1 className="disp" style={{ fontSize: 36, lineHeight: 1.02, fontWeight: 800, marginTop: 4 }}>
           Une mission.
           <br />
-          Un seul geste.
+          {journey ? "Fais comme chez toi." : "Un seul geste."}
         </h1>
         {/* Script d'accueil (DEC-12, Krug) : réduire l'anxiété d'évaluation. */}
         <p style={{ fontSize: 17 }}>On teste l&apos;interface, pas toi. Si tu te trompes, c&apos;est sa faute à elle.</p>
         <p className="mono muted" style={{ fontSize: 12, letterSpacing: ".06em" }}>
-          30 S · ANONYME · RIEN À INSTALLER
+          {journey ? "2 MIN · ANONYME · RIEN À INSTALLER" : "30 S · ANONYME · RIEN À INSTALLER"}
         </p>
         {/* Information RGPD (DEC-44) : avant de commencer, sans mur de consentement. */}
         <details className="privacy">
           <summary>Ce qu&apos;on garde de ta réponse</summary>
           <ul>
-            <li>L&apos;endroit que tu touches, ton niveau de confiance et le temps mis.</li>
+            <li>
+              {journey ? "Les écrans que tu parcours, les endroits que tu touches" : "L'endroit que tu touches"}, ton niveau de confiance et le temps mis.
+            </li>
             <li>Ni nom, ni e-mail, ni compte, ni cookie publicitaire.</li>
             <li>Un code technique sur ton téléphone, pour reprendre si la page se recharge et pour retirer ta réponse.</li>
             <li>{mode === "link" ? "Seul le designer de ce test voit les réponses, regroupées." : "Les réponses ne s'affichent qu'à la révélation, regroupées, jamais nominatives."} Elles sont supprimées avec le test.</li>
@@ -339,9 +358,16 @@ export function ParticipantFlow(props: {
         <p className="disp" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>
           {props.mission}
         </p>
-        <div style={{ borderTop: "1px solid #121212", paddingTop: 16, fontSize: 16 }}>
-          Un écran va s&apos;afficher. <strong>Touche l&apos;endroit où tu irais en premier.</strong> Un seul geste compte.
-        </div>
+        {journey ? (
+          <div style={{ borderTop: "1px solid #121212", paddingTop: 16, fontSize: 16 }}>
+            Un site va s&apos;afficher. <strong>Navigue comme d&apos;habitude jusqu&apos;à accomplir la mission</strong>, puis touche « J&apos;ai fini ». Si tu bloques,
+            dis-le : c&apos;est une réponse aussi utile.
+          </div>
+        ) : (
+          <div style={{ borderTop: "1px solid #121212", paddingTop: 16, fontSize: 16 }}>
+            Un écran va s&apos;afficher. <strong>Touche l&apos;endroit où tu irais en premier.</strong> Un seul geste compte.
+          </div>
+        )}
         {props.format === "desktop" && (
           <p className="muted" style={{ fontSize: 14 }}>
             C&apos;est un écran d&apos;ordinateur : tu peux zoomer avec deux doigts avant de toucher.
@@ -402,6 +428,60 @@ export function ParticipantFlow(props: {
         )}
       </div>
     );
+
+  if (step === "test" && journey) {
+    return (
+      <div className="neutre" style={{ height: "100dvh", display: "flex", flexDirection: "column" }}>
+        <div className="neutre-bar">
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>Mission : {props.missionShort}</span>
+          <span style={{ display: "flex", gap: 6, flex: "none", alignItems: "center" }}>
+            <button aria-label="Relire la mission" aria-expanded={showMission} onClick={() => setShowMission((v) => !v)}>
+              ⓘ
+            </button>
+            {/* Toujours à portée, jamais dans le prototype : finir est une décision du participant. */}
+            <button className="neutre-done" onClick={() => setFinishing(true)}>
+              J&apos;ai fini
+            </button>
+          </span>
+        </div>
+        {showMission && (
+          <div role="dialog" aria-label="Ta mission" style={{ background: "#fff", padding: "14px 16px", fontSize: 16, borderBottom: "1px solid #3A3A3A" }}>
+            {props.mission}
+          </div>
+        )}
+        <div style={{ flex: 1, minHeight: 0 }}>
+          <PrototypeFrame html={journey.html} format={props.format} mode="play" screen={journey.start} height="100%" title="Le site à tester" onMessage={onFrame} />
+        </div>
+        {finishing && (
+          <>
+            <div className="sheet-backdrop" aria-hidden="true" onClick={() => setFinishing(false)} />
+            <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="conf-title">
+              {/* Confiance demandée à la fin, jamais avant (DEC-05) : « sûr d'avoir réussi » mais raté = l'angle mort. */}
+              <h2 id="conf-title" style={{ margin: "0 0 4px", fontSize: 22, lineHeight: 1.25 }}>
+                Quelle confiance as-tu d&apos;avoir accompli la mission ?
+              </h2>
+              {(["sur", "pense", "devine"] as const).map((c, i) => (
+                <button key={c} className="nb" autoFocus={i === 0} disabled={busy} onClick={() => answer(c)}>
+                  {confidenceLabel(c, props.guessLabel)}
+                </button>
+              ))}
+              <button className="nb" disabled={busy} onClick={() => answer("devine")} style={{ background: "transparent" }}>
+                Je n&apos;ai pas réussi
+              </button>
+              <button className="linkish muted" style={{ fontSize: 14, alignSelf: "center", fontWeight: 500 }} onClick={() => setFinishing(false)}>
+                Continuer le parcours
+              </button>
+              {error && (
+                <p role="alert" style={{ fontSize: 14 }}>
+                  {error}
+                </p>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    );
+  }
 
   if (step === "test")
     return (
@@ -520,6 +600,32 @@ export function ParticipantFlow(props: {
   // Résultat personnel
   const r = result!;
   const sure = r.confidence === "sur";
+  if (r.journey)
+    return (
+      <main className="phone">
+        <span className="lab">Ton résultat</span>
+        <h1 className="disp" style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.05 }}>
+          {r.success ? "Mission accomplie." : "Pas jusqu'au bout."}
+        </h1>
+        <p style={{ fontSize: 17 }}>
+          {r.success && sure && "Et tu le savais."}
+          {r.success && !sure && "Même en hésitant : tu as atteint le bon écran."}
+          {!r.success && sure && `Tu pensais avoir réussi : tu fais partie des ${r.sureFail} personnes dans l'angle mort. C'est le site qui t'a piégé, pas toi.`}
+          {!r.success && !sure && "Tu hésitais, et le site ne t'a pas aidé. C'est exactement ce qu'on cherchait à voir."}
+        </p>
+        <div className="stack" style={{ gap: 6 }}>
+          <span className="lab">Ton chemin</span>
+          <ol style={{ margin: 0, paddingLeft: 22, display: "flex", flexDirection: "column", gap: 4, fontSize: 16 }}>
+            {r.journey.seen.map((name, i) => (
+              <li key={i}>{name}</li>
+            ))}
+          </ol>
+        </div>
+        <p className="muted" style={{ fontSize: 14 }}>
+          L&apos;arrivée attendue : {r.journey.goals.join(" ou ")}. {r.successCount} sur {r.n} y sont arrivés.
+        </p>
+      </main>
+    );
   return (
     <main className="phone">
       <span className="lab">Ton résultat</span>

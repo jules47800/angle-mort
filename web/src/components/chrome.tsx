@@ -40,6 +40,33 @@ export function BrandHeader({ children }: { children?: ReactNode }) {
   );
 }
 
+const NAV = [
+  { href: "/tests/studio", label: "Studio IA" },
+  { href: "/tests", label: "Tests" },
+  { href: "/personas", label: "Personas" },
+] as const;
+
+/**
+ * Navigation principale. Le studio IA vient en premier : c'est par lui qu'un test commence (DEC-61).
+ * La page courante est soulignée et annoncée (aria-current), pas seulement mise en gras.
+ */
+export function MainNav({ current }: { current: (typeof NAV)[number]["href"] }) {
+  return (
+    <nav aria-label="Navigation principale" style={{ display: "flex", gap: 24, fontSize: 14, fontWeight: 600, flex: 1, marginLeft: 24, flexWrap: "wrap" }}>
+      {NAV.map((n) => (
+        <Link
+          key={n.href}
+          href={n.href}
+          aria-current={n.href === current ? "page" : undefined}
+          style={n.href === current ? { textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 } : { textDecoration: "none" }}
+        >
+          {n.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
 /** En-tête d'un test : retour au tableau de bord, nom du test, état. */
 export function TestHeader({ title, state, demo, children }: { title: string; state: TestState; demo?: boolean; children?: ReactNode }) {
   return (

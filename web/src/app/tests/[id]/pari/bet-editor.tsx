@@ -65,7 +65,7 @@ export function BetEditor({ test }: { test: Test }) {
 
         <div className="stack" style={{ gap: 10 }}>
           <label htmlFor="taux" className="lab">
-            Combien vont réussir du premier coup ?
+            {test.prototypeId ? "Combien iront au bout du parcours ?" : "Combien vont réussir du premier coup ?"}
           </label>
           <div className="row" style={{ gap: 14, flexWrap: "nowrap" }}>
             <input

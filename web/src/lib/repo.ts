@@ -14,6 +14,10 @@ import type {
   PanelAnswer,
   PanelRun,
   Participant,
+  PathStep,
+  ProtoScreen,
+  Prototype,
+  StudioSourceType,
   RiskZone,
   Session,
   SessionMode,
@@ -69,6 +73,10 @@ function toTest(r: Row): Test {
     revealedAt: str(r.revealed_at),
     parentId: str(r.parent_id),
     demo: Number(r.demo) === 1,
+    prototypeId: str(r.prototype_id),
+    startScreen: str(r.start_screen),
+    goalScreens: json<string[]>(r.goal_screens, []),
+    aiNotes: json<Test["aiNotes"]>(r.ai_notes, null),
     createdAt: String(r.created_at),
     updatedAt: String(r.updated_at),
   };
@@ -113,6 +121,10 @@ type TestPatch = Partial<{
   sealedAt: string | null;
   revealedAt: string | null;
   parentId: string | null;
+  prototypeId: string | null;
+  startScreen: string | null;
+  goalScreens: string[];
+  aiNotes: Test["aiNotes"];
 }>;
 
 const COLUMNS: Record<keyof TestPatch, string> = {
@@ -135,6 +147,10 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   sealedAt: "sealed_at",
   revealedAt: "revealed_at",
   parentId: "parent_id",
+  prototypeId: "prototype_id",
+  startScreen: "start_screen",
+  goalScreens: "goal_screens",
+  aiNotes: "ai_notes",
 };
 
 export function updateTest(id: string, patch: TestPatch): void {
@@ -143,7 +159,9 @@ export function updateTest(id: string, patch: TestPatch): void {
   for (const [key, value] of Object.entries(patch) as [keyof TestPatch, unknown][]) {
     if (value === undefined) continue;
     sets.push(`${COLUMNS[key]} = ?`);
-    values.push(Array.isArray(value) ? JSON.stringify(value) : typeof value === "boolean" ? (value ? 1 : 0) : (value as string | number | null));
+    values.push(
+      Array.isArray(value) || (value !== null && typeof value === "object") ? JSON.stringify(value) : typeof value === "boolean" ? (value ? 1 : 0) : (value as string | number | null),
+    );
   }
   if (!sets.length) return;
   sets.push("updated_at = ?");
@@ -265,6 +283,7 @@ function toParticipant(r: Row): Participant {
     success: r.success == null ? null : Number(r.success) === 1,
     timeMs: num(r.time_ms),
     gaze: r.gaze == null ? null : json<{ x: number; y: number; t: number }[] | null>(r.gaze, null),
+    path: r.path == null ? null : json<PathStep[] | null>(r.path, null),
   };
 }
 
@@ -291,16 +310,35 @@ export function withdrawParticipant(token: string): boolean {
   return Number(db.prepare("DELETE FROM participants WHERE token = ?").run(token).changes) > 0;
 }
 
+/** Un participant de parcours peut finir sans avoir touché l'écran (il abandonne) : x et y restent vides. */
 export function recordAnswer(
   token: string,
-  a: { x: number; y: number; confidence: Confidence; success: boolean; timeMs: number; gaze?: { x: number; y: number; t: number }[] | null },
+  a: {
+    x: number | null;
+    y: number | null;
+    confidence: Confidence;
+    success: boolean;
+    timeMs: number;
+    gaze?: { x: number; y: number; t: number }[] | null;
+    path?: PathStep[] | null;
+  },
 ): boolean {
   const res = db
     .prepare(
-      `UPDATE participants SET x = ?, y = ?, confidence = ?, success = ?, time_ms = ?, answered_at = ?, gaze = ?
+      `UPDATE participants SET x = ?, y = ?, confidence = ?, success = ?, time_ms = ?, answered_at = ?, gaze = ?, path = ?
        WHERE token = ? AND answered_at IS NULL`,
     )
-    .run(a.x, a.y, a.confidence, a.success ? 1 : 0, Math.round(a.timeMs), now(), a.gaze?.length ? JSON.stringify(a.gaze) : null, token);
+    .run(
+      a.x,
+      a.y,
+      a.confidence,
+      a.success ? 1 : 0,
+      Math.round(a.timeMs),
+      now(),
+      a.gaze?.length ? JSON.stringify(a.gaze) : null,
+      a.path ? JSON.stringify(a.path) : null,
+      token,
+    );
   return Number(res.changes) > 0;
 }
 
@@ -370,11 +408,11 @@ export function finishRun(id: string, status: PanelRun["status"], error: string 
   db.prepare("UPDATE panel_runs SET status = ?, error = ?, finished_at = ? WHERE id = ?").run(status, error, now(), id);
 }
 
-export function addPanelAnswer(a: Omit<PanelAnswer, "id">): void {
+export function addPanelAnswer(a: Omit<PanelAnswer, "id" | "path"> & { path?: PathStep[] | null }): void {
   db.prepare(
-    `INSERT INTO panel_answers (id, run_id, test_id, persona, pass, x, y, confidence, success, element, thought)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(newId(), a.runId, a.testId, a.persona, a.pass, a.x, a.y, a.confidence, a.success ? 1 : 0, a.element, a.thought);
+    `INSERT INTO panel_answers (id, run_id, test_id, persona, pass, x, y, confidence, success, element, thought, path)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(newId(), a.runId, a.testId, a.persona, a.pass, a.x, a.y, a.confidence, a.success ? 1 : 0, a.element, a.thought, a.path ? JSON.stringify(a.path) : null);
 }
 
 export function listPanelAnswers(runId: string): PanelAnswer[] {
@@ -391,6 +429,7 @@ export function listPanelAnswers(runId: string): PanelAnswer[] {
       success: Number(r.success) === 1,
       element: String(r.element),
       thought: String(r.thought),
+      path: r.path == null ? null : json<PathStep[] | null>(r.path, null),
     }),
   );
 }
@@ -508,4 +547,104 @@ export function testState(test: Test, sessions: Session[]): TestState {
   if (sessions.some((s) => s.status === "open")) return "direct";
   if (sessions.length) return "attente";
   return "scelle";
+}
+
+/* ---------- Prototypes recréés par l'IA (DEC-61) ---------- */
+
+function toPrototype(r: Row): Prototype {
+  return {
+    id: String(r.id),
+    title: String(r.title),
+    format: (r.format as Format) ?? "mobile",
+    sourceType: r.source_type as StudioSourceType,
+    sourceRef: String(r.source_ref ?? ""),
+    focus: String(r.focus ?? ""),
+    html: String(r.html ?? ""),
+    screens: json<ProtoScreen[]>(r.screens, []),
+    status: r.status as Prototype["status"],
+    progress: String(r.progress ?? ""),
+    error: str(r.error),
+    warnings: json<string[]>(r.warnings, []),
+    cost: Number(r.cost ?? 0),
+    model: String(r.model ?? ""),
+    originId: str(r.origin_id),
+    createdAt: String(r.created_at),
+    updatedAt: String(r.updated_at),
+  };
+}
+
+export function createPrototype(input: { title: string; format: Format; sourceType: StudioSourceType; sourceRef: string; focus: string; model: string }): Prototype {
+  const id = newId();
+  const t = now();
+  db.prepare(
+    `INSERT INTO prototypes (id, title, format, source_type, source_ref, focus, status, progress, model, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'running', 'Lecture de la source', ?, ?, ?)`,
+  ).run(id, input.title, input.format, input.sourceType, input.sourceRef, input.focus, input.model, t, t);
+  return getPrototype(id)!;
+}
+
+export function getPrototype(id: string): Prototype | null {
+  const r = db.prepare("SELECT * FROM prototypes WHERE id = ?").get(id) as Row | undefined;
+  return r ? toPrototype(r) : null;
+}
+
+/** Les analyses du studio (sans les copies faites pour un test scellé). */
+export function listPrototypes(): Prototype[] {
+  return (db.prepare("SELECT * FROM prototypes WHERE origin_id IS NULL ORDER BY created_at DESC").all() as Row[]).map(toPrototype);
+}
+
+type PrototypePatch = Partial<Pick<Prototype, "title" | "html" | "screens" | "status" | "progress" | "error" | "warnings" | "format">>;
+const PROTO_COLUMNS: Record<keyof PrototypePatch, string> = {
+  title: "title",
+  html: "html",
+  screens: "screens",
+  status: "status",
+  progress: "progress",
+  error: "error",
+  warnings: "warnings",
+  format: "format",
+};
+
+export function updatePrototype(id: string, patch: PrototypePatch): void {
+  const sets: string[] = [];
+  const values: (string | number | null)[] = [];
+  for (const [key, value] of Object.entries(patch) as [keyof PrototypePatch, unknown][]) {
+    if (value === undefined) continue;
+    sets.push(`${PROTO_COLUMNS[key]} = ?`);
+    values.push(Array.isArray(value) ? JSON.stringify(value) : (value as string | null));
+  }
+  if (!sets.length) return;
+  sets.push("updated_at = ?");
+  values.push(now(), id);
+  db.prepare(`UPDATE prototypes SET ${sets.join(", ")} WHERE id = ?`).run(...values);
+}
+
+export function addPrototypeCost(id: string, cost: number): void {
+  db.prepare("UPDATE prototypes SET cost = cost + ? WHERE id = ?").run(cost, id);
+}
+
+export function testsUsingPrototype(id: string): Test[] {
+  return (db.prepare("SELECT * FROM tests WHERE prototype_id = ? ORDER BY created_at").all(id) as Row[]).map(toTest);
+}
+
+/** Copie d'un prototype pour un test, quand l'original est figé par un autre test scellé. */
+export function clonePrototype(p: Prototype, screens: ProtoScreen[], html: string): Prototype {
+  const id = newId();
+  const t = now();
+  db.prepare(
+    `INSERT INTO prototypes (id, title, format, source_type, source_ref, focus, html, screens, status, progress, warnings, cost, model, origin_id, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'done', '', ?, 0, ?, ?, ?, ?)`,
+  ).run(id, p.title, p.format, p.sourceType, p.sourceRef, p.focus, html, JSON.stringify(screens), JSON.stringify(p.warnings), p.model, p.originId ?? p.id, t, t);
+  return getPrototype(id)!;
+}
+
+export function deletePrototype(id: string): void {
+  db.prepare("UPDATE tests SET prototype_id = NULL WHERE prototype_id = ?").run(id);
+  db.prepare("DELETE FROM prototypes WHERE id = ?").run(id);
+}
+
+/** Vrai si un fichier d'upload sert encore à un test ou à un prototype. */
+export function uploadInUse(file: string): boolean {
+  if (db.prepare("SELECT 1 FROM tests WHERE image = ?").get(file)) return true;
+  return Boolean(db.prepare("SELECT 1 FROM prototypes WHERE screens LIKE ? OR html LIKE ?").get(`%${file}%`, `%${file}%`));
 }
