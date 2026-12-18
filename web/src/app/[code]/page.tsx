@@ -1,0 +1,39 @@
+import { Suspense } from "react";
+import { notFound } from "next/navigation";
+import { io } from "next/cache";
+import { getSessionByCode, getTest } from "@/lib/repo";
+import { ParticipantFlow } from "./participant-flow";
+
+export const metadata = { title: "Une mission, un seul geste" };
+
+/** Adresse courte à taper depuis le vidéoprojecteur : angle-mort/GVA (insensible à la casse). */
+export default function Page({ params }: PageProps<"/[code]">) {
+  return (
+    <Suspense fallback={<div className="phone" />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  if (!/^[a-zA-Z]{3}$/.test(code)) notFound();
+  await io();
+  const session = getSessionByCode(code);
+  const test = session && getTest(session.testId);
+  if (!session || !test?.image) notFound();
+  return (
+    <ParticipantFlow
+      code={session.code}
+      mode={session.mode}
+      open={session.status === "open"}
+      revealed={Boolean(test.revealedAt)}
+      mission={test.mission}
+      missionShort={test.missionShort || "Ta mission"}
+      image={test.image}
+      imageW={test.imageW!}
+      imageH={test.imageH!}
+      format={test.format}
+    />
+  );
+}

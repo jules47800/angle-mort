@@ -13,6 +13,8 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Direction artistique : A « Instrument » + mise en scène de B, voir [`docs/direction-artistique.md`](docs/direction-artistique.md)
 - [x] Maquettes haute fidélité v1 (page « Haute fidélité v1 » du canvas)
 - [ ] Visuels à générer (accueil, fin, page produit, avis)
-- [ ] Prototype codé (pile pressentie : Next.js, Supabase Realtime, OpenRouter, Vercel)
+- [x] Prototype codé v1 : [`web/`](web/) (Next.js, SQLite local, OpenRouter), parcours complet testé de bout en bout ; voir [`web/README.md`](web/README.md)
+- [ ] Panel IA et diagnostic testés avec une vraie clé OpenRouter
+- [ ] Page produit W1 codée, écrans URL / GitHub, lien à partager côté RGPD (Q-09)
 - [ ] Données pré-collectées auprès d'étudiants
 - [ ] Tests utilisateurs, itération v2

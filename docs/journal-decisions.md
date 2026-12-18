@@ -31,6 +31,13 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-24 | Direction artistique : A « Instrument », avec la mise en scène de B pour la révélation | Validé |
 | DEC-25 | Donner de l'âme sans toucher aux données : tampons, microcopie, visuels générés plus tard | Validé |
 | DEC-26 | La haute fidélité raconte le scénario de la démo (nos tarifs piégés) | Validé |
+| DEC-27 | Pile de la v1 : Next.js, SQLite local, sondage, OpenRouter côté serveur | Validé (base locale demandée par Jules) |
+| DEC-28 | Le curseur du pari n'a pas de valeur par défaut | Proposé |
+| DEC-29 | Les clics sont regroupés d'abord par les zones nommées par le designer | Proposé |
+| DEC-30 | Panel IA : un appel indépendant par passage, un seul modèle, coordonnées sur l'image | Proposé |
+| DEC-31 | Le diagnostic IA part en coulisse dès « Clore et révéler » | Proposé |
+| DEC-32 | Les données de démo sont étiquetées « fictives » sur chaque écran | Validé |
+| DEC-33 | Règle « le panel a vu l'angle mort » : au moins la moitié de la proportion humaine | À tester |
 
 ---
 
@@ -223,10 +230,47 @@ Les wireframes gardaient l'exemple Rail Léman. La haute fidélité suit le scé
 
 ---
 
+## DEC-27 — Pile de la v1
+
+Jules a demandé Next.js ou Astro, avec une base locale. Next.js, parce qu'Angle mort est une application (formulaires, temps réel, API), pas un site de contenu.
+- **SQLite intégré à Node** (`node:sqlite`) : un fichier, aucune compilation native sous Windows, rien à installer pour le jury.
+- **Sondage** (toutes les 1 à 4 s) à la place de Supabase Realtime : pour 40 téléphones, c'est suffisant et ça résiste mieux à un Wi-Fi de salle instable. Supabase reste l'option pour un déploiement en ligne.
+- **OpenRouter côté serveur** : la clé ne quitte jamais le serveur (`.env.local`).
+
+## DEC-28 — Pas de valeur par défaut sur le pari *(proposé)*
+
+Un curseur pré-réglé sur 50 % ou 70 % est lui-même une ancre (Tversky et Kahneman, 1974) : le designer ajusterait autour de ce chiffre au lieu de parier. Le curseur n'affiche ni poignée ni remplissage tant que le designer ne l'a pas touché, et « Sceller » reste désactivé. Coût UX : un geste de plus.
+
+## DEC-29 — Regroupement des clics *(proposé)*
+
+Un algorithme de proximité seul coupait le « prix » en deux groupes et faisait mentir la phrase de la révélation. Les zones que le designer a nommées (bonne réponse, zones à risque) servent de **zones d'intérêt** : un clic dedans appartient à cette zone. Les autres clics sont regroupés par proximité (« zone A », « zone B »), et la carte les signale comme « personne ne l'avait vue venir ». Effet de bord utile : les libellés du designer reviennent dans les phrases de la révélation.
+
+## DEC-30 — Fonctionnement du panel IA *(proposé)*
+
+- **Un appel par passage**, sans mémoire des autres réponses : comme les humains (DEC-04), les réponses simulées doivent être indépendantes.
+- **Un seul modèle** (Gemini Flash par défaut, choisi pour son pointage sur image) : varier les modèles ne simule pas des humains différents (Q-01). Ce sont les personas qui varient.
+- Le modèle répond par un point (0 à 1000 sur chaque axe), la confiance avec les mêmes trois niveaux que les humains, l'élément touché et une phrase de pensée. La réussite est calculée par **la même règle** que pour les humains.
+- Les résultats restent cachés jusqu'à la révélation (DEC-03) : l'écran ne montre qu'une progression.
+
+## DEC-31 — Diagnostic lancé en coulisse *(proposé)*
+
+Le diagnostic demande une vingtaine de secondes. Il démarre au clic sur « Clore et révéler », pendant que la salle regarde le décompte et les trois écrans : quand le présentateur clique « Pourquoi ? », il est prêt. Le modèle ne reçoit que des chiffres déjà calculés et l'image, avec la consigne de ne citer que ces chiffres.
+
+## DEC-32 — Données fictives étiquetées
+
+Le bouton « Préparer la démo » crée un exemple révélé avec 34 participants et un panel inventés. Ils portent l'étiquette « données fictives » sur le tableau de bord, dans l'en-tête du test et sur le nom de la séance. Les vraies données d'étudiants restent à collecter (Q-07).
+
+## DEC-33 — « Le panel a vu l'angle mort » *(à tester)*
+
+Règle proposée : le panel a vu l'angle mort si sa part de réponses « sûres mais ratées » dans la zone de l'angle mort atteint au moins la moitié de la part humaine. Exemple de la démo : 3 sur 30 côté IA (10 %) contre 12 sur 34 côté humains (35 %), donc non. À la révélation, la carte nuance : « Il est tombé dans le piège, mais sans en être sûr ». Seuil arbitraire, à discuter avec l'équipe.
+
+---
+
 ## Idées pour après la v1
 
 | Code | Idée | Pourquoi c'est intéressant |
 |---|---|---|
+| IDEE-02 | **Suivi du regard par webcam** (OpenFace ou équivalent, proposé par Jules), avec consentement explicite | Distinguer « je n'ai pas vu la note » de « je l'ai vue mais mal comprise » : c'est exactement la question que pose l'angle mort. Réserves : précision d'une webcam de l'ordre de quelques centimètres à l'écran, encore moins sur téléphone ; calibrage qui casse la promesse des 30 secondes ; données du visage sensibles au sens du RGPD ; licence d'OpenFace limitée à la recherche non commerciale (à vérifier). Piste : en option, sur ordinateur, avec le lien à partager, traitement dans le navigateur, et seulement « a regardé la zone : oui / non ». |
 | IDEE-01 | **Serveur MCP d'Angle mort** (proposé par Jules) | Claude ou n'importe quel agent pourrait créer un test, lancer le panel IA et lire la révélation depuis l'éditeur ou Figma. Colle au thème du salon de l'IA et à la compatibilité agents (DEC-19). Une version en lecture seule (lister les tests, lire les résultats) suffirait pour une démo. |
 
 ## Questions ouvertes

@@ -1,0 +1,81 @@
+import { getParticipant, getSessionByCode, getTest, joinSession, listAnswers, recordAnswer } from "@/lib/repo";
+import { isSuccess, matrixOf } from "@/lib/results";
+import type { Confidence } from "@/lib/types";
+
+/*
+ * API du participant, anonyme (DEC-11) : rejoindre, répondre, et voir son résultat
+ * seulement après la révélation et seulement s'il le demande (DEC-21).
+ */
+
+const CONF: Confidence[] = ["sur", "pense", "devine"];
+const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+
+export async function GET(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  const session = getSessionByCode(code);
+  if (!session) return json({ error: "Séance introuvable" }, 404);
+  const test = getTest(session.testId);
+  if (!test) return json({ error: "Séance introuvable" }, 404);
+  const token = new URL(req.url).searchParams.get("token");
+  const me = token ? getParticipant(token) : null;
+  const mine = me && me.sessionId === session.id ? me : null;
+
+  let result = null;
+  if (test.revealedAt && mine?.answeredAt && new URL(req.url).searchParams.get("result") === "1") {
+    const all = listAnswers(test.id);
+    const m = matrixOf(all);
+    result = {
+      success: mine.success,
+      confidence: mine.confidence,
+      x: mine.x,
+      y: mine.y,
+      correctZones: test.correctZones,
+      n: all.length,
+      successCount: all.filter((a) => a.success).length,
+      sureFail: m.sureFail,
+    };
+  }
+  return json({
+    open: session.status === "open",
+    revealed: Boolean(test.revealedAt),
+    joined: Boolean(mine),
+    answered: Boolean(mine?.answeredAt),
+    result,
+  });
+}
+
+export async function POST(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  const session = getSessionByCode(code);
+  if (!session) return json({ error: "Séance introuvable" }, 404);
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body) return json({ error: "Requête illisible" }, 400);
+
+  if (body.action === "join") {
+    if (session.status !== "open") return json({ error: "Cette séance est close." }, 409);
+    const p = joinSession(session);
+    return json({ token: p.token });
+  }
+
+  if (body.action === "answer") {
+    if (session.status !== "open") return json({ error: "Cette séance est close : ta réponse n'a pas pu compter." }, 409);
+    const me = typeof body.token === "string" ? getParticipant(body.token) : null;
+    if (!me || me.sessionId !== session.id) return json({ error: "Participant inconnu" }, 403);
+    const test = getTest(session.testId)!;
+    const x = Number(body.x);
+    const y = Number(body.y);
+    const confidence = body.confidence as Confidence;
+    if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1) || !CONF.includes(confidence)) return json({ error: "Réponse invalide" }, 400);
+    const ok = recordAnswer(me.token, {
+      x,
+      y,
+      confidence,
+      success: isSuccess({ x, y }, test.correctZones),
+      timeMs: Math.min(600_000, Math.max(0, Number(body.timeMs) || 0)),
+    });
+    // Un seul geste compte (DEC-14) : une deuxième réponse est ignorée.
+    return json({ ok: true, duplicate: !ok });
+  }
+
+  return json({ error: "Action inconnue" }, 400);
+}

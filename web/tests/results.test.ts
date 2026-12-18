@@ -1,0 +1,74 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { clusterClicks, computeResults, inRect, inSentence, isSuccess, matrixOf, signed, type Click } from "../src/lib/results.ts";
+import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
+
+// Repère de la démo : maquette de 300 × 600, ratio 2.
+const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
+const PRICE: RiskZone = { x: 22 / 300, y: 156 / 600, w: 160 / 300, h: 62 / 600, label: "Le prix « 19 € »", reason: "Total supposé." };
+const click = (x: number, y: number, confidence: Click["confidence"], zones: CorrectZone[] = [NOTE]): Click => ({ x, y, confidence, success: isSuccess({ x, y }, zones) });
+const onPrice = (c: Click["confidence"]) => click(0.27, 0.31, c);
+const onNote = (c: Click["confidence"]) => click(0.46, 0.66, c);
+
+describe("results > inRect", () => {
+  it("accepts a tap just outside the zone, within a finger's tolerance", () => {
+    assert.equal(inRect({ x: 0.505, y: 0.5 }, { x: 0, y: 0, w: 0.5, h: 1 }), true);
+  });
+  it("rejects a tap clearly outside the zone", () => {
+    assert.equal(inRect({ x: 0.6, y: 0.5 }, { x: 0, y: 0, w: 0.5, h: 1 }), false);
+  });
+});
+
+describe("results > matrixOf", () => {
+  it("counts 'sure but failed' as the blind spot quadrant", () => {
+    const m = matrixOf([onPrice("sur"), onPrice("sur"), onPrice("pense"), onNote("sur"), onNote("devine")]);
+    assert.deepEqual(m, { sureFail: 2, sureOk: 1, unsureFail: 1, unsureOk: 1 });
+  });
+});
+
+describe("results > clusterClicks", () => {
+  it("groups clicks by the zones the designer named", () => {
+    const clusters = clusterClicks([onPrice("sur"), click(0.3, 0.33, "sur"), onNote("pense")], 2, [NOTE], [PRICE]);
+    assert.deepEqual(
+      clusters.map((c) => [c.label, c.count, c.risk]),
+      [
+        ["Le prix « 19 € »", 2, "R1"],
+        ["la note « crédits IA »", 1, null],
+      ],
+    );
+  });
+  it("names unexpected groups with a letter", () => {
+    const clusters = clusterClicks([click(0.9, 0.95, "sur")], 2, [NOTE], [PRICE]);
+    assert.equal(clusters[0].label, "zone A");
+  });
+});
+
+describe("results > computeResults", () => {
+  const humans = [...Array(3).fill(onPrice("sur")), onNote("sur")];
+  it("measures the gap between the bet and reality", () => {
+    const r = computeResults({ humans, panel: null, aspect: 2, correctZones: [NOTE], risks: [PRICE], bet: 75 });
+    assert.equal(r.rate, 25);
+    assert.equal(r.gap, -50);
+  });
+  it("credits the bet when its risk zone holds the blind spot", () => {
+    const r = computeResults({ humans, panel: null, aspect: 2, correctZones: [NOTE], risks: [PRICE], bet: 75 });
+    assert.equal(r.betCaught, "R1");
+  });
+  it("says the AI panel missed the blind spot when it was never sure there", () => {
+    const panel = [onPrice("pense"), onNote("sur"), onNote("sur"), onNote("pense")];
+    const r = computeResults({ humans, panel, aspect: 2, correctZones: [NOTE], risks: [PRICE], bet: 75 });
+    assert.equal(r.panel?.trapped, 1);
+    assert.equal(r.panel?.sawBlindSpot, false);
+  });
+});
+
+describe("results > wording", () => {
+  it("writes signed gaps with a true minus sign", () => {
+    assert.equal(signed(-43), "−43");
+    assert.equal(signed(5), "+5");
+  });
+  it("lowercases a label inside a sentence but keeps acronyms", () => {
+    assert.equal(inSentence("Le prix"), "le prix");
+    assert.equal(inSentence("IA générative"), "IA générative");
+  });
+});
