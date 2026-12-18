@@ -17,11 +17,17 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-10 | Démarche : wireframes basse fidélité, puis code | Validé |
 | DEC-11 | Participants sans compte, via QR code, anonymes | Proposé |
 | DEC-12 | Script d'accueil « on teste l'interface, pas toi » | Proposé |
-| DEC-13 | Démo sur une marque fictive (« Rail Léman »), pas sur SNCF | Proposé |
+| DEC-13 | Démo sur une marque fictive (« Rail Léman »), pas sur SNCF | Remplacé par DEC-23 pour la démo ; Rail Léman reste l'exemple des wireframes |
 | DEC-14 | Un seul clic par mission (test du premier clic) | Proposé |
 | DEC-15 | Carte de chaleur en palette séquentielle perceptuelle, jamais arc-en-ciel | Proposé |
 | DEC-16 | Clics simulés en contour, clics humains en remplissage | Proposé |
 | DEC-17 | Score de lucidité du designer dans le tableau de bord | Proposé |
+| DEC-18 | Une page produit pour Angle mort, construite sur les 10 erreurs mesurées par Baymard | Validé (transposition à tester) |
+| DEC-19 | Trois sources de test : maquette, URL, dépôt GitHub | Validé (ordre de réalisation proposé) |
+| DEC-20 | L'IA choisit la forme de proposition la plus pertinente selon l'app, le designer valide | Validé (validation par le designer : proposé) |
+| DEC-21 | Résultat personnel du participant seulement s'il le demande | Validé |
+| DEC-22 | Deux modes : séance live et lien à partager | Validé |
+| DEC-23 | Démo : le jury teste notre propre page produit, version piégée puis corrigée | Validé |
 
 ---
 
@@ -138,16 +144,74 @@ Clics humains en remplissage (carte de chaleur), clics du panel IA en contours. 
 
 Le tableau de bord suit l'écart moyen entre les paris du designer et la réalité, test après test. La vraie valeur du produit, c'est d'améliorer l'intuition du designer : c'est un apprentissage par la calibration (Lichtenstein, Fischhoff et Phillips, *Calibration of probabilities*, 1982).
 
+## DEC-18 — Page produit fondée sur Baymard
+
+**Source.** Baymard Institute, *Product Page UX 2026: 10 Pitfalls and Best Practices* (Edward Scott ; publié le 24 oct. 2023, mis à jour le 18 mars 2026). Benchmark de 155+ grands sites e-commerce américains et européens, 30 000+ notes attribuées à la main. Seulement 48 % des sites ordinateur ont une page produit « correcte » ou mieux (38 % sur mobile, 36 % en appli).
+
+**Ce qu'on en fait.** Angle mort n'est pas un site e-commerce, mais il a une page produit (sa vitrine et ses tarifs). On transpose les 10 erreurs une par une. C'est une **hypothèse** : les chiffres de Baymard viennent de l'e-commerce, pas du SaaS. On le dit honnêtement dans le dossier, et on teste notre page (DEC-23).
+
+| # | Erreur mesurée par Baymard (% des sites qui la font) | Transposition sur la page d'Angle mort |
+|---|---|---|
+| B1 | Tailles dans une liste déroulante (57 %) | Forfaits et nombre de participants en boutons visibles |
+| B2 | Pas d'image qui montre l'échelle (37 %) | Une vraie capture de rapport, lisible, pas une illustration |
+| B3 | Produit pas montré « porté » (23 %) | Le produit en situation : photo d'une séance live en salle |
+| B4 | Sauvegarde qui exige un compte (89 %) | « Créer un test sans compte » |
+| B5 | Pas de prix à l'unité (81 %) | Prix par participant |
+| B6 | Coût total absent de la page (67 %) | Calculateur du coût total affiché par défaut, crédits IA compris |
+| B7 | Politique de retour introuvable (44 %) | Résiliation, remboursement et suppression des données près du bouton et dans le pied de page |
+| B8 | Pas d'option cadeau (78 %) | **Non transposé** : pas de sens pour un SaaS, on ne force pas |
+| B9 | Avis négatifs sans réponse (89 %) | Une critique affichée avec la réponse de l'équipe, dans un style distinct |
+| B10 | Photos des clients dans les avis non navigables (63 %) | Avis accompagnés de la capture du résultat, en carrousel |
+
+Wireframe : W1 sur le canvas.
+
+## DEC-19 — Trois sources de test
+
+**Choix de Jules.** Le designer peut tester une maquette (image, Figma), une URL, ou un dépôt GitHub.
+
+**Ma réserve.** Tester seulement du code, c'est tester tard, quand corriger coûte cher. La maquette reste donc la porte d'entrée principale. Et reconstruire les écrans d'une app à partir de son code est très difficile (compiler, données, connexions).
+
+**Ordre de réalisation proposé.**
+1. Maquette (image) : le cœur, indispensable pour la démo.
+2. URL : un robot parcourt les pages publiques, capture chaque écran et lit son code (libellés, accessibilité). C'est là que se fait la **compatibilité agents** : un agent IA tente la mission sur la vraie page.
+3. GitHub : on lit le code pour l'audit (libellés, accessibilité) et on parcourt la préproduction déployée, plutôt que de recompiler l'app nous-mêmes.
+
+## DEC-20 — Propositions IA « selon l'app »
+
+**Choix de Jules.** L'IA choisit la forme la plus pertinente : variantes à tester en A/B, capture des écrans existants, correctifs.
+
+**Ajout proposé.** L'IA **recommande** avec une phrase de justification, le designer **valide** avant toute diffusion. Sinon, le designer ne sait plus ce qu'il teste, ce qui contredit le principe du produit (« l'IA propose, les humains tranchent »).
+
+## DEC-21 — Résultat personnel à la demande
+
+Après la révélation, le participant voit un bouton « Voir mon résultat ». Rien ne s'affiche sans qu'il le demande. On respecte ceux qui ne veulent pas savoir, et personne n'est exposé devant les autres.
+
+## DEC-22 — Séance live et lien à partager
+
+- **Lien à partager** (asynchrone) : de gros échantillons, envoyés à ses propres utilisateurs. Ça règle le problème des cartes de chaleur à 5 points.
+- **Séance live** (QR code, salle, révélation) : le moment fort de la soutenance.
+
+L'étape 4 de la création d'un test s'appelle désormais « Diffusion ».
+
+## DEC-23 — Démo sur notre propre page produit
+
+Le jury teste sur son téléphone la page tarifs d'Angle mort (W2). Mission : « Combien te coûtera un test avec 50 participants ? ». Le piège est l'erreur B6 de Baymard : le prix mensuel est en gros, les crédits IA sont dans une note en petit. Angle mort attendu : toucher le prix, sûr que c'est le total.
+
+À la révélation, on annonce que le piège est voulu, puis on montre la page corrigée (W1). Le message : « on a fait passer notre propre produit par Angle mort ».
+
 ---
 
 ## Questions ouvertes
 
 | Code | Question | Pourquoi ça compte |
 |---|---|---|
-| Q-01 | Compatibilité agents : sur une image de maquette ou sur une page web réelle ? | Un agent lit le code (arbre d'accessibilité), pas seulement une image |
+| Q-01 | ~~Compatibilité agents : image ou page réelle ?~~ | Tranché par DEC-19 : agents testés sur une URL ou une préproduction |
 | Q-02 | Maquettes ordinateur en séance live sur téléphone ? | Une maquette ordinateur réduite sur un écran de téléphone fausse la loi de Fitts |
-| Q-03 | Le participant voit-il son résultat personnel (« tu étais dans l'angle mort ») ? | Engagement contre sentiment d'échec |
+| Q-03 | ~~Résultat personnel du participant ?~~ | Tranché par DEC-21 : seulement à la demande |
 | Q-04 | Libellés de confiance : « J'ai deviné » ou « Au hasard » ? | Aveu gênant ou non |
 | Q-05 | Le score de lucidité (DEC-17) : motivant ou culpabilisant ? | Gamification contre pression |
 | Q-06 | Mode salle : fond sombre ou clair au vidéoprojecteur ? | Les projecteurs délavent les fonds sombres |
 | Q-07 | Combien d'étudiants pour les données pré-collectées, et quand ? | Une carte de chaleur à 5 points est vide |
+| Q-08 | Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ? | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
+| Q-09 | Lien à partager : quel consentement et quelles données recueillir (RGPD) ? | Des inconnus testent depuis un lien public |
+| Q-10 | Confier son dépôt GitHub : quelles permissions demander et comment rassurer ? | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |

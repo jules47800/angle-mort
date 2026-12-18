@@ -17,7 +17,7 @@ Tableau de bord
        1. Maquette & mission   (import, format, mission, bonne réponse)
        2. Ton pari             (taux de réussite + zones à risque) → SCELLÉ  [DEC-03]
        3. Panel IA             (personas, lancement) → résultats CACHÉS
-       4. Séance               (QR code, compteur, clore)                    [DEC-04]
+       4. Diffusion            (séance live avec QR code, ou lien à partager) [DEC-04, DEC-22]
        5. Révélation           (chiffres → carte → angle mort)
        6. Rapport              (diagnostic IA, correctif, test v2)            [DEC-09]
 ```
@@ -43,5 +43,9 @@ Scan QR → Accueil (« on teste l'interface, pas toi ») → Mission → Maquet
 | R2 Révélation — carte | `R2-Carte.dc.html` | Vidéoprojecteur |
 | R3 Révélation — angle mort | `R3-Angle-mort.dc.html` | Vidéoprojecteur |
 | D5 Rapport & diagnostic IA | `D5-Rapport.dc.html` | Ordinateur |
+| W1 Page produit d'Angle mort (Baymard appliqué) | `W1-Page-produit.dc.html` | Ordinateur |
+| W2 Tarifs v1 piégés, testés par le jury | `W2-Piege-mobile.dc.html` | Téléphone |
+
+À faire : les écrans de l'analyse d'une URL ou d'un dépôt GitHub (écrans trouvés, propositions IA) et ceux du lien à partager (DEC-19, DEC-20, DEC-22).
 
 Les données affichées dans les wireframes (34 participants, 32 %, etc.) sont des **exemples** pour juger la mise en page, pas des résultats.

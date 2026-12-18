@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>W2 Tarifs v1 piégés</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#FFFFFF;line-height:1.45}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.btn{font:700 17px/1 Inter,system-ui,sans-serif;min-height:54px;padding:0 20px;border-radius:12px;border:2px solid #1F1F1C;background:#1F1F1C;color:#FFFFFF;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+.muted{color:#5E5E58}
+.risk{position:absolute;border:2.5px dashed #1F1F1C;border-radius:12px;background-image:repeating-linear-gradient(45deg,rgba(31,31,28,.12) 0 4px,transparent 4px 9px);pointer-events:none}
+.tag{position:absolute;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap}
+</style>
+</helmet>
+<div class="wf" style="width: 390px; height: 844px; box-sizing: border-box; padding: 20px 22px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px"><div class="ph" style="width: 24px; height: 24px; border-radius: 5px" aria-hidden="true"></div><strong>Angle mort</strong></div>
+<button aria-label="Menu" style="width: 44px; height: 44px; border: 1.5px solid #9A9A93; border-radius: 10px; background: #FFFFFF; font-size: 20px">☰</button>
+</div>
+<div>
+<h1 style="margin: 0; font-size: 34px; line-height: 1.1">Tarifs</h1>
+<p class="muted" style="margin: 6px 0 0; font-size: 16px">Teste tes interfaces avec de vrais utilisateurs.</p>
+</div>
+<article style="border: 2.5px solid #1F1F1C; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<strong style="font-size: 20px">Pro</strong>
+<div style="position: relative; display: flex; align-items: baseline; gap: 6px; align-self: flex-start">
+<span style="font-size: 56px; font-weight: 800; line-height: 1">[XX] €</span><span style="font-size: 18px" class="muted">/ mois</span>
+<div class="risk" style="inset: -10px -12px"></div>
+<div class="tag" style="top: -30px; right: -12px; background: #1F1F1C; color: #FFFFFF">Angle mort attendu</div>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 16px">
+<li>✓ Participants illimités*</li>
+<li>✓ Panel IA</li>
+<li>✓ Diagnostic IA</li>
+</ul>
+<a class="btn" href="#pro">Choisir Pro</a>
+</article>
+<div style="position: relative; align-self: flex-start">
+<a href="#credits" style="font-size: 12px">* Crédits IA facturés en plus selon l'usage · détail</a>
+<div style="position: absolute; inset: -8px -10px; border: 2.5px dashed #2457D6; border-radius: 8px; pointer-events: none"></div>
+<div class="tag" style="bottom: -30px; left: -10px; background: #2457D6; color: #FFFFFF">Bonne réponse</div>
+</div>
+<article style="margin-top: 18px; border: 1.5px solid #9A9A93; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 10px">
+<strong style="font-size: 20px">Étudiant</strong>
+<div style="display: flex; align-items: baseline; gap: 6px"><span style="font-size: 40px; font-weight: 800; line-height: 1">[X] €</span><span class="muted">/ mois</span></div>
+<div style="height: 10px; border-radius: 5px; background: #D6D6D0"></div>
+<div style="height: 10px; border-radius: 5px; background: #D6D6D0; width: 70%"></div>
+</article>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
