@@ -246,7 +246,6 @@ async function Dashboard() {
  */
 function BetVsReal({ rows, example }: { rows: Row[]; example: boolean }) {
   const ticks = [0, 25, 50, 75, 100];
-  const grid = "minmax(80px, 150px) 1fr 92px";
   return (
     <figure style={{ margin: 0, flex: "2 1 440px", minWidth: 0 }} className="stack">
       <figcaption className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
@@ -270,9 +269,9 @@ function BetVsReal({ rows, example }: { rows: Row[]; example: boolean }) {
           const real = r.rate!;
           const lo = Math.min(bet, real);
           return (
-            <div key={r.test.id} title={`${r.test.title} : pari ${bet} %, réel ${real} %`} style={{ display: "grid", gridTemplateColumns: grid, gap: 12, alignItems: "center" }}>
+            <div key={r.test.id} title={`${r.test.title} : pari ${bet} %, réel ${real} %`} className="chart-row">
               <span style={{ fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.test.title}</span>
-              <div style={{ position: "relative", height: 20 }}>
+              <div className="chart-track" style={{ position: "relative", height: 20 }}>
                 {ticks.map((t) => (
                   <div key={t} aria-hidden="true" style={{ position: "absolute", left: `${t}%`, top: 0, bottom: 0, borderLeft: "1px solid #E4E1DA" }} />
                 ))}
@@ -287,9 +286,9 @@ function BetVsReal({ rows, example }: { rows: Row[]; example: boolean }) {
             </div>
           );
         })}
-        <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: grid, gap: 12 }}>
+        <div aria-hidden="true" className="chart-row">
           <span />
-          <div style={{ position: "relative", height: 14 }}>
+          <div className="chart-track" style={{ position: "relative", height: 14 }}>
             {ticks.map((t) => (
               <span key={t} className="mono muted" style={{ position: "absolute", left: `${t}%`, transform: "translateX(-50%)", fontSize: 10 }}>
                 {t}

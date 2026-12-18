@@ -47,9 +47,9 @@ function IntervalChart({ rows }: { rows: { label: string; stats: VersionStats; c
       <figcaption className="lab">Taux de réussite et sa marge à 95 %</figcaption>
       <div role="img" aria-label={rows.map(describe).join(" ; ")} className="stack" style={{ gap: 14 }}>
         {rows.map((r) => (
-          <div key={r.label} title={describe(r)} style={{ display: "grid", gridTemplateColumns: "minmax(90px, 140px) 1fr 104px", alignItems: "center", gap: 12 }}>
+          <div key={r.label} title={describe(r)} className="chart-row">
             <span style={{ fontSize: 14, fontWeight: r.current ? 700 : 500, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.label}</span>
-            <div style={{ position: "relative", height: 24 }}>
+            <div className="chart-track" style={{ position: "relative", height: 24 }}>
               {ticks.map((t) => (
                 <div key={t} aria-hidden="true" style={{ position: "absolute", left: `${t}%`, top: 0, bottom: 0, borderLeft: "1px solid #E4E1DA" }} />
               ))}
@@ -86,9 +86,9 @@ function IntervalChart({ rows }: { rows: { label: string; stats: VersionStats; c
             </span>
           </div>
         ))}
-        <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: "minmax(90px, 140px) 1fr 104px", gap: 12 }}>
+        <div aria-hidden="true" className="chart-row">
           <span />
-          <div style={{ position: "relative", height: 16 }}>
+          <div className="chart-track" style={{ position: "relative", height: 16 }}>
             {ticks.map((t) => (
               <span key={t} className="mono muted" style={{ position: "absolute", left: `${t}%`, transform: "translateX(-50%)", fontSize: 11 }}>
                 {t}

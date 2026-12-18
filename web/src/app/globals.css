@@ -355,3 +355,11 @@ a.step:hover { color: var(--encre); }
 /* Lien d'action dans une phrase (bouton qui ressemble à un lien) : cible d'au moins 24 px (WCAG 2.5.8). */
 .linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
 .linklike:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }
+
+/* Lignes de graphique (intervalles, pari face au réel) : nom | piste | valeur.
+   Sur téléphone, le nom et la valeur passent au-dessus, la piste prend toute la largeur. */
+.chart-row { display: grid; grid-template-columns: minmax(80px, 150px) minmax(0, 1fr) 104px; gap: 12px; align-items: center; }
+@media (max-width: 640px) {
+  .chart-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; }
+  .chart-row > .chart-track { grid-column: 1 / -1; grid-row: 2; }
+}
