@@ -49,3 +49,5 @@ Scan QR → Accueil (« on teste l'interface, pas toi ») → Mission → Maquet
 À faire : les écrans de l'analyse d'une URL ou d'un dépôt GitHub (écrans trouvés, propositions IA) et ceux du lien à partager (DEC-19, DEC-20, DEC-22).
 
 Les données affichées dans les wireframes (34 participants, 32 %, etc.) sont des **exemples** pour juger la mise en page, pas des résultats.
+
+Codé dans `web/` (v1) : tous les écrans ci-dessus sauf W1 et W2, plus un écran « Diffusion » (séance live ou lien) et le résultat personnel du participant (DEC-21). Les routes sont listées dans `web/README.md`.

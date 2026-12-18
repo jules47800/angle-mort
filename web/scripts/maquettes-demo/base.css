@@ -1,0 +1,12 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap");
+html,body{margin:0;width:300px;height:600px;overflow:hidden;background:#F4F2ED}
+.mk{position:relative;width:300px;height:600px;font-family:Inter,system-ui,sans-serif;color:#121212;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.m-lab{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#4A4844}
+.abs{position:absolute}
+.head{left:16px;top:18px;right:16px;height:32px;display:flex;align-items:center;justify-content:space-between}
+.burger{width:30px;height:30px;border:1px solid #121212;border-radius:4px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0 7px;box-sizing:border-box}
+.burger div{height:2px;background:#121212}
+.card{background:#fff;border:1px solid #121212;border-radius:4px}
+.cta{background:#121212;color:#F4F2ED;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.feat{display:flex;flex-direction:column;gap:6px;font-size:13px}
