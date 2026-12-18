@@ -56,7 +56,8 @@ export function Numbers({ report }: { report: ClientReport }) {
           )}
         </div>
       </div>
-      <div className="stack" style={{ gap: 8, padding: "0 4px" }}>
+      {/* L'échelle arrive après la carte « Humains » (1 s) : sinon elle dévoile le chiffre avant sa carte. */}
+      <div className="stack rise" style={{ gap: 8, padding: "0 4px", animationDelay: "1.5s" }}>
         <span className="lab">Échelle 0 → 100 % · bande grise = marge des humains</span>
         <div className="scale" role="img" aria-label={`Humains ${r.rate} %, ${r.panel ? `panel IA ${r.panel.rate} %, ` : ""}pari ${r.bet} %`}>
           {r.n > 0 && (

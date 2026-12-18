@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { BlindSpotSummary, gapSentence, MapView, mapSentence, Matrix, Numbers } from "@/components/reveal-parts";
+import { IntervalChart, verdictSentence } from "@/components/compare-view";
 import type { ClientReport } from "@/lib/load";
 
 /*
@@ -11,14 +12,16 @@ import type { ClientReport } from "@/lib/load";
  * Clavier : Espace ou → pour avancer, ← pour revenir.
  */
 
-const LAST = 3;
 
 export function RevealShow({ report }: { report: ClientReport }) {
   const [step, setStep] = useState(0);
   const [count, setCount] = useState(3);
   const { results: r, test } = report;
+  // Quatrième temps « Avant / après » si une version précédente a été révélée (DEC-60).
+  const previous = report.versions.previous;
+  const total = previous ? 4 : 3;
 
-  const next = useCallback(() => setStep((s) => Math.min(LAST, s + 1)), []);
+  const next = useCallback(() => setStep((s) => Math.min(total, s + 1)), [total]);
   const prev = useCallback(() => setStep((s) => Math.max(1, s - 1)), []);
 
   // Décompte : 3, 2, 1, puis les chiffres.
@@ -112,13 +115,14 @@ export function RevealShow({ report }: { report: ClientReport }) {
   if (step === 1)
     return (
       <main className="screen">
-        {head(`Révélation 1 / 3 · N = ${r.n}`)}
+        {head(`Révélation 1 / ${total} · N = ${r.n}`)}
         <h1 className="disp" style={{ fontSize: "clamp(34px, 4vw, 50px)", lineHeight: 1, fontWeight: 800 }}>
           Qui a réussi du premier coup ?
         </h1>
         <Numbers report={report} />
         <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 16 }}>
-          <p className="disp" style={{ fontSize: 26, fontWeight: 700 }}>
+          {/* Le verdict en dernier : pari, IA, humains, échelle, puis la phrase. */}
+          <p className="disp rise" style={{ fontSize: 26, fontWeight: 700, animationDelay: "2.1s" }}>
             {gapSentence(r.gap)}
           </p>
           {nav("Suivant : la carte →")}
@@ -129,7 +133,7 @@ export function RevealShow({ report }: { report: ClientReport }) {
   if (step === 2)
     return (
       <main className="screen" style={{ gap: 18 }}>
-        {head(`Révélation 2 / 3 · N = ${r.n}`)}
+        {head(`Révélation 2 / ${total} · N = ${r.n}`)}
         <h1 className="disp" style={{ fontSize: "clamp(30px, 3.4vw, 42px)", lineHeight: 1, fontWeight: 800 }}>
           Où les gens ont-ils touché en premier ?
         </h1>
@@ -150,9 +154,40 @@ export function RevealShow({ report }: { report: ClientReport }) {
       </main>
     );
 
+  if (step === 4 && previous) {
+    const v = verdictSentence(previous.diff, previous.stats, report.versions.current);
+    return (
+      <main className="screen" style={{ gap: 24 }}>
+        {head(`Révélation 4 / 4 · N = ${r.n}`)}
+        <h1 className="disp" style={{ fontSize: "clamp(30px, 3.4vw, 42px)", lineHeight: 1.05, fontWeight: 800 }}>
+          Et par rapport à « {previous.test.title} » ?
+        </h1>
+        <div className="stack rise" style={{ gap: 28, maxWidth: 980 }}>
+          <IntervalChart
+            rows={[
+              { label: previous.test.title, stats: previous.stats, current: false },
+              { label: "Cette version", stats: report.versions.current, current: true },
+            ]}
+          />
+        </div>
+        <div className="row" style={{ marginTop: "auto", justifyContent: "space-between", gap: 16, alignItems: "flex-end" }}>
+          <div className="stack rise" style={{ gap: 8, maxWidth: 760, animationDelay: "0.8s" }}>
+            <p className="disp" style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.15 }}>
+              {v.title}
+            </p>
+            <p className="muted" style={{ fontSize: 17 }}>
+              {v.detail}
+            </p>
+          </div>
+          {nav("Le rapport complet →", `/tests/${test.id}/rapport?onglet=avant-apres`)}
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="screen" style={{ position: "relative", overflow: "hidden", gap: 20 }}>
-      {head(`Révélation 3 / 3 · N = ${r.n}`)}
+      {head(`Révélation 3 / ${total} · N = ${r.n}`)}
       <h1 className="disp" style={{ fontSize: "clamp(32px, 3.6vw, 44px)", lineHeight: 1.05, fontWeight: 800 }}>
         Se tromper en étant sûr de soi.
       </h1>
@@ -161,7 +196,7 @@ export function RevealShow({ report }: { report: ClientReport }) {
         <div style={{ flex: "1 1 340px", display: "flex", flexDirection: "column", gap: 22, minWidth: 0 }}>
           <BlindSpotSummary report={report} />
           <div className="row" style={{ marginTop: "auto", justifyContent: "flex-end" }}>
-            {nav("Pourquoi ? Le diagnostic IA →", `/tests/${test.id}/rapport?onglet=diagnostic`)}
+            {previous ? nav("Suivant : avant / après →") : nav("Pourquoi ? Le diagnostic IA →", `/tests/${test.id}/rapport?onglet=diagnostic`)}
           </div>
         </div>
       </div>

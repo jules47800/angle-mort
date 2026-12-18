@@ -64,6 +64,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-57 | Corrections d'interface issues de l'audit | Validé |
 | DEC-58 | Objectif de réponses : afficher la marge attendue | Validé |
 | DEC-59 | Copier le résumé, prêt à coller dans une messagerie | Validé |
+| DEC-60 | Révélation : rien de dévoilé trop tôt, 4ᵉ temps Avant / après | Validé |
 
 ---
 
@@ -499,6 +500,17 @@ Le champ « objectif de réponses » proposait 30 ou 50 sans dire pourquoi. Comb
 Les résultats d'un test se partagent d'abord dans Slack, Teams ou un mail. Le PDF est utile pour archiver, mais trop lourd pour dire « la v2 marche » à son équipe.
 
 **Décision.** Un bouton **Copier le résumé** dans la barre du rapport, à côté de l'export PDF. Il copie cinq ou six lignes de texte brut : le titre (avec la mention « données fictives » si besoin), la mission, la réussite avec sa marge, le pari et le panel IA, la phrase de l'angle mort, le verdict Avant / après, et la première piste du diagnostic non rejetée. Le bouton confirme « Résumé copié » sur place, et le message est annoncé aux lecteurs d'écran. Mêmes phrases que le rapport : le texte partagé ne peut pas dire autre chose que l'écran.
+
+## DEC-60 — Révélation : ne rien dévoiler trop tôt, et un 4ᵉ temps « Avant / après »
+
+**Constat d'audit.** Dans le 2ᵉ temps de la révélation, l'échelle 0 → 100 % et la phrase d'écart s'affichaient d'emblée, avant que la carte des humains ne monte. Le point « humains » sur l'échelle donnait la réponse une seconde et demie avant le moment prévu. Toute la mise en scène repose sur ce suspense : le pari d'abord, puis l'IA, puis les humains.
+
+**Décision.**
+- **Ordre strict** : pari → panel IA → humains → échelle (1,5 s) → phrase d'écart (2,1 s). L'échelle et la phrase arrivent après la carte qu'elles résument, jamais avant. Avec « réduire les animations », tout s'affiche d'un coup (même règle que le reste de l'app).
+- **Un 4ᵉ temps quand une version précédente est révélée** : « Et par rapport à « Tarifs v1 » ? ». Le graphique des marges et le verdict (« Cette version fait mieux : 32 % → 71 % ») viennent clore la séance, avec un lien direct vers l'onglet Avant / après du rapport. Sans version précédente, la révélation garde ses 3 temps : on n'ajoute pas un écran vide.
+- Le compteur « Révélation k / n » suit le nombre réel de temps, pour que la salle sache où elle en est.
+
+Même graphique et mêmes phrases que le rapport (DEC-54, DEC-55) : ce qu'on dit en salle est ce qu'on lira ensuite.
 
 ---
 

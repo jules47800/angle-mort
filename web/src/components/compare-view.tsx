@@ -39,7 +39,7 @@ export function verdictSentence(diff: RateDiff, before: VersionStats, after: Ver
   };
 }
 
-function IntervalChart({ rows }: { rows: { label: string; stats: VersionStats; current: boolean }[] }) {
+export function IntervalChart({ rows }: { rows: { label: string; stats: VersionStats; current: boolean }[] }) {
   const ticks = [0, 25, 50, 75, 100];
   const describe = (r: (typeof rows)[number]) => `${r.label} : ${r.stats.rate} %, marge ${r.stats.ci.low} à ${r.stats.ci.high} %, ${r.stats.n} participants`;
   return (
