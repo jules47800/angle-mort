@@ -1,6 +1,6 @@
 # Direction artistique — deux micro design systems
 
-Proposés le 2026-12-18, à départager (DEC-24). Fiches et écran de révélation appliqué : page « Direction artistique » du canvas.
+Proposés le 2026-12-18. **Choix : A, avec la mise en scène de B pour la révélation (DEC-24).** Haute fidélité : page « Haute fidélité v1 » du canvas, styles partagés dans `maquettes/wireframes-v1/project/am-hifi.css`. Fiches et écran de révélation appliqué : page « Direction artistique » du canvas.
 
 Règles communes aux deux :
 - **Une seule couleur vive, réservée à l'angle mort.** Elle n'est jamais décorative et jamais utilisée pour un bouton. Isoler l'information clé par une couleur unique attire l'œil sans effort (effet d'isolement, von Restorff).

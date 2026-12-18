@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Salle séance en cours</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="am-hifi.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#4A4844}
+.fd{position:absolute;width:64px;height:64px;box-sizing:border-box;border:10px solid #121212;background:#FFFFFF;display:flex;align-items:center;justify-content:center}
+.fd div{width:22px;height:22px;background:#121212}
+.sq{width:34px;height:34px;border:2px solid #121212;box-sizing:border-box}
+</style>
+</helmet>
+<div class="am graph" style="width: 1280px; height: 720px; box-sizing: border-box; padding: 36px 56px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #121212; padding-bottom: 14px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="26" height="26" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="44" fill="none" stroke="#121212" stroke-width="10"></circle><circle cx="66" cy="66" r="12" fill="#121212"></circle><path d="M66 0v38M66 94v38M0 66h38M94 66h38" stroke="#121212" stroke-width="10"></path></svg>
+<strong class="disp" style="font-size: 20px; font-weight: 700">Angle mort</strong>
+<span class="muted" style="font-size: 18px">· Tarifs v1 — page produit</span>
+</div>
+<span class="mono" style="font-size: 18px; font-weight: 700"><span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #121212; margin-right: 8px" aria-hidden="true"></span>EN DIRECT · 02:41</span>
+</div>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; align-items: center">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px">
+<div role="img" aria-label="QR code de la séance" style="position: relative; width: 300px; height: 300px; box-sizing: border-box; border: 2px solid #121212; background: repeating-conic-gradient(#121212 0 25%, #FFFFFF 0 50%) 0 0 / 20px 20px; outline: 16px solid #FFFFFF">
+<div class="fd" style="left: 0; top: 0"><div></div></div>
+<div class="fd" style="right: 0; top: 0"><div></div></div>
+<div class="fd" style="left: 0; bottom: 0"><div></div></div>
+</div>
+<div style="display: flex; align-items: baseline; gap: 14px; margin-top: 10px">
+<span class="mono muted" style="font-size: 22px">anglemort.app/</span>
+<span class="mono" style="font-size: 72px; font-weight: 700; letter-spacing: .08em; line-height: 1">GVA</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 26px">
+<div>
+<span class="lab" style="font-size: 14px">La mission</span>
+<p class="disp" style="margin: 8px 0 0; font-size: 30px; font-weight: 700; line-height: 1.2">Tu veux lancer un test avec 50 participants ce mois-ci. Combien vas-tu payer, tout compris ?</p>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 16px">
+<span class="mono" style="font-size: 128px; font-weight: 700; line-height: .85; letter-spacing: -.05em">4<span class="muted" style="font-weight: 400">/5</span></span>
+<span class="disp" style="font-size: 26px; font-weight: 700; padding-bottom: 4px">ont répondu</span>
+</div>
+<div style="display: flex; gap: 10px" aria-hidden="true"><div class="sq" style="background: #121212"></div><div class="sq" style="background: #121212"></div><div class="sq" style="background: #121212"></div><div class="sq" style="background: #121212"></div><div class="sq" style="border-style: dashed"></div></div>
+<p style="margin: 0; font-size: 19px">Les clics restent secrets jusqu'à la révélation. Pas de copiage.</p>
+</div>
+</div>
+<div style="display: flex; justify-content: flex-end; align-items: center; gap: 14px">
+<span class="lab">Présentateur</span>
+<a href="H-R0.dc.html" class="btn" style="font-size: 17px; padding: 15px 22px">Clore et révéler →</a>
+<span class="mono" style="font-size: 12px; border: 1px solid #121212; border-radius: 2px; padding: 4px 8px">ESPACE</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

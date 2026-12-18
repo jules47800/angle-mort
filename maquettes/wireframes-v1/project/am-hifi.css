@@ -1,0 +1,28 @@
+/* Angle mort, haute fidélité v1 : direction A « Instrument » + mise en scène de B. */
+.am{font-family:Inter,system-ui,sans-serif;color:#121212;background:#F4F2ED;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.disp{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.lab{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4844}
+.muted{color:#4A4844}
+.card{background:#FFFFFF;border:1px solid #121212;border-radius:4px}
+.soft{background:#FFFFFF;border:1px solid #D9D6CF;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif;padding:13px 18px;border-radius:4px;border:2px solid #121212;background:#121212;color:#F4F2ED;cursor:pointer;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.btn2{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 15px/1 Inter,system-ui,sans-serif;padding:13px 18px;border-radius:4px;border:2px solid #121212;background:transparent;color:#121212;cursor:pointer;text-decoration:none;white-space:nowrap;box-sizing:border-box}
+.sm{padding:9px 12px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;padding:5px 9px;border-radius:2px;border:1px solid #121212;background:#FFFFFF;color:#121212;white-space:nowrap}
+.dash{border-style:dashed}
+.ink{background:#121212;color:#F4F2ED}
+.field{font:15px/1.4 Inter,system-ui,sans-serif;padding:11px 12px;border:1px solid #121212;border-radius:4px;background:#FFFFFF;color:#121212;width:100%;box-sizing:border-box}
+.stamp{display:inline-block;font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:700;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#121212;border:2px solid #121212;border-radius:4px;padding:6px 10px;transform:rotate(-4deg)}
+.stamp-sig{color:#B23C00;border-color:#B23C00}
+.graph{background-image:linear-gradient(rgba(18,18,18,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(18,18,18,.05) 1px,transparent 1px);background-size:24px 24px}
+.top{display:flex;align-items:center;gap:16px;padding:14px 32px;border-bottom:1px solid #121212;flex-wrap:wrap}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;color:#4A4844}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:2px;border:1px solid #121212;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:700;color:#121212}
+.on{background:#121212;color:#F4F2ED}
+.slot{display:flex;align-items:center;justify-content:center;text-align:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#4A4844;border:1px dashed #121212;background-color:#ECE9E2}
+.blob{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(circle,rgba(255,233,69,.95) 0%,rgba(188,175,111,.85) 28%,rgba(65,77,107,.55) 55%,rgba(0,32,76,0) 72%)}
+.ia{position:absolute;border-radius:50%;border:2px dashed #121212;transform:translate(-50%,-50%);pointer-events:none}
+.mk{position:absolute;left:0;top:0;width:300px;height:600px;transform-origin:top left;background:#F4F2ED;font-family:Inter,system-ui,sans-serif;color:#121212;overflow:hidden}
+.mk .m-lab{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#4A4844}
+@media (prefers-reduced-motion: reduce){.anim{animation:none !important}}

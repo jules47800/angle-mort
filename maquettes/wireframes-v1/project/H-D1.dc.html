@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tableau de bord</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="am-hifi.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#4A4844}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #121212;border-radius:4px;background:#FFFFFF}
+.t th,.t td{padding:14px 16px;text-align:left;border-bottom:1px solid #D9D6CF;font-size:14px;vertical-align:middle}
+.t thead th{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#4A4844;background:#F4F2ED;border-bottom:1px solid #121212}
+.t tbody tr:last-child th,.t tbody tr:last-child td{border-bottom:0}
+</style>
+</helmet>
+<div class="am" style="width: 100%; min-height: 940px; box-sizing: border-box">
+<header class="top">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="24" height="24" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="44" fill="none" stroke="#121212" stroke-width="10"></circle><circle cx="66" cy="66" r="12" fill="#121212"></circle><path d="M66 0v38M66 94v38M0 66h38M94 66h38" stroke="#121212" stroke-width="10"></path></svg>
+<strong class="disp" style="font-size: 18px; font-weight: 700">Angle mort</strong>
+</div>
+<nav aria-label="Navigation principale" style="display: flex; gap: 24px; font-size: 14px; font-weight: 600; flex: 1; margin-left: 24px">
+<a href="#tests" style="text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px">Tests</a>
+<a href="#personas" style="text-decoration: none">Personas</a>
+</nav>
+<button class="btn2 sm" aria-label="Mon compte" style="width: 38px; height: 38px; padding: 0">JB</button>
+</header>
+<main style="max-width: 1180px; margin: 0 auto; padding: 36px 32px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span class="lab">Tableau de bord</span>
+<h1 class="disp" style="margin: 0; font-size: 44px; line-height: 1; font-weight: 800">Tes tests</h1>
+<span class="muted">5 tests · 1 séance en direct</span>
+</div>
+<a class="btn" href="H-D2.dc.html">+ Nouveau test</a>
+</div>
+<section class="card graph" style="padding: 24px 28px; display: flex; gap: 40px; align-items: center; flex-wrap: wrap">
+<div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+<span class="lab">Ta lucidité</span>
+<div class="mono" style="font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -.04em">−23 pts</div>
+<p class="muted" style="margin: 4px 0 0; font-size: 15px; max-width: 360px">Tu surestimes tes interfaces de 23 points en moyenne. Comme presque tout le monde : c'est pour ça qu'on teste.</p>
+</div>
+<figure style="margin: 0; flex: 2 1 440px; display: flex; flex-direction: column; gap: 10px">
+<figcaption class="lab" style="font-size: 11px">Écart pari / réel · 5 derniers tests révélés</figcaption>
+<div style="display: flex; gap: 18px; align-items: flex-start; height: 116px; border-top: 2px solid #121212; padding-top: 2px">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 100%; height: 60px; background: #121212; opacity: .35"></div><span class="mono" style="font-size: 12px">−30</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 100%; height: 44px; background: #121212; opacity: .35"></div><span class="mono" style="font-size: 12px">−22</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 100%; height: 24px; background: #121212; opacity: .35"></div><span class="mono" style="font-size: 12px">−12</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 100%; height: 16px; background: #121212; opacity: .35"></div><span class="mono" style="font-size: 12px">−8</span></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px"><div style="width: 100%; height: 86px; background: #121212"></div><span class="mono" style="font-size: 12px; font-weight: 700">−43 · tarifs v1</span></div>
+</div>
+</figure>
+</section>
+<section id="tests" style="display: flex; flex-direction: column; gap: 12px">
+<h2 class="disp" style="margin: 0; font-size: 20px; font-weight: 700">Récents</h2>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead>
+<tr>
+<th scope="col" style="width: 38%">Test</th>
+<th scope="col" style="width: 16%">État</th>
+<th scope="col" style="width: 14%">Participants</th>
+<th scope="col" style="width: 10%">Pari</th>
+<th scope="col" style="width: 10%">Réel</th>
+<th scope="col" style="width: 12%">Écart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="font-weight: 500"><div style="display: flex; align-items: center; gap: 12px"><div class="soft" style="width: 40px; height: 40px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 7px; box-sizing: border-box" aria-hidden="true"><div style="height: 4px; background: #121212; width: 60%"></div><div style="height: 4px; background: #D9D6CF"></div><div style="height: 4px; background: #D9D6CF; width: 70%"></div></div><div><div style="font-weight: 600">Tarifs v1 — page produit</div><div class="muted" style="font-size: 13px">Mobile · révélé le 16 déc.</div></div></div></th>
+<td><span class="chip ink">Révélé</span></td>
+<td class="mono">34</td>
+<td class="mono">75 %</td>
+<td class="mono">32 %</td>
+<td class="mono" style="font-weight: 700">−43 pts</td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500"><div style="display: flex; align-items: center; gap: 12px"><div class="soft" style="width: 40px; height: 40px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 7px; box-sizing: border-box" aria-hidden="true"><div style="height: 4px; background: #121212; width: 60%"></div><div style="height: 4px; background: #D9D6CF"></div><div style="height: 4px; background: #D9D6CF; width: 70%"></div></div><div><div style="font-weight: 600">Onboarding appli bancaire</div><div class="muted" style="font-size: 13px">Mobile · lien partagé</div></div></div></th>
+<td><span class="chip"><span style="width: 8px; height: 8px; border-radius: 50%; background: #121212" aria-hidden="true"></span>En direct</span></td>
+<td class="mono">12 en cours</td>
+<td class="mono">60 %</td>
+<td class="muted">—</td>
+<td class="muted">—</td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500"><div style="display: flex; align-items: center; gap: 12px"><div class="soft" style="width: 40px; height: 40px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 7px; box-sizing: border-box" aria-hidden="true"><div style="height: 4px; background: #121212; width: 60%"></div><div style="height: 4px; background: #D9D6CF"></div><div style="height: 4px; background: #D9D6CF; width: 70%"></div></div><div><div style="font-weight: 600">Tarifs v2 — coût total affiché</div><div class="muted" style="font-size: 13px">Mobile · panel IA prêt</div></div></div></th>
+<td><span class="chip"><svg width="10" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" fill="none" stroke="#121212" stroke-width="1.5"></rect><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#121212" stroke-width="1.5"></path></svg>Scellé</span></td>
+<td class="muted">—</td>
+<td class="mono">70 %</td>
+<td class="muted">—</td>
+<td class="muted">—</td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500"><div style="display: flex; align-items: center; gap: 12px"><div class="soft" style="width: 40px; height: 40px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 7px; box-sizing: border-box" aria-hidden="true"><div style="height: 4px; background: #121212; width: 60%"></div><div style="height: 4px; background: #D9D6CF"></div><div style="height: 4px; background: #D9D6CF; width: 70%"></div></div><div><div style="font-weight: 600">Formulaire de contact</div><div class="muted" style="font-size: 13px">Ordinateur · révélé le 2 déc.</div></div></div></th>
+<td><span class="chip ink">Révélé</span></td>
+<td class="mono">28</td>
+<td class="mono">80 %</td>
+<td class="mono">72 %</td>
+<td class="mono" style="font-weight: 700">−8 pts</td>
+</tr>
+<tr>
+<th scope="row" style="font-weight: 500"><div style="display: flex; align-items: center; gap: 12px"><div class="soft" style="width: 40px; height: 40px; flex: none; display: flex; flex-direction: column; gap: 4px; padding: 7px; box-sizing: border-box" aria-hidden="true"><div style="height: 4px; background: #121212; width: 60%"></div><div style="height: 4px; background: #D9D6CF"></div><div style="height: 4px; background: #D9D6CF; width: 70%"></div></div><div><div style="font-weight: 600">Panier mobile</div><div class="muted" style="font-size: 13px">Mobile · modifié hier</div></div></div></th>
+<td><span class="chip dash">Brouillon</span></td>
+<td class="muted">—</td>
+<td class="muted">—</td>
+<td class="muted">—</td>
+<td class="muted">—</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":940}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -28,7 +28,9 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-21 | Résultat personnel du participant seulement s'il le demande | Validé |
 | DEC-22 | Deux modes : séance live et lien à partager | Validé |
 | DEC-23 | Démo : le jury teste notre propre page produit, version piégée puis corrigée | Validé |
-| DEC-24 | Direction artistique : A « Instrument » ou B « Scène » (voir `docs/direction-artistique.md`) | À choisir |
+| DEC-24 | Direction artistique : A « Instrument », avec la mise en scène de B pour la révélation | Validé |
+| DEC-25 | Donner de l'âme sans toucher aux données : tampons, microcopie, visuels générés plus tard | Validé |
+| DEC-26 | La haute fidélité raconte le scénario de la démo (nos tarifs piégés) | Validé |
 
 ---
 
@@ -202,6 +204,31 @@ Le jury teste sur son téléphone la page tarifs d'Angle mort (W2). Mission : «
 
 ---
 
+## DEC-24 — Direction artistique
+
+Choix de Jules : **A « Instrument »** (papier, encre, un seul orange réservé à l'angle mort, typo suisse, chiffres en mono), avec la **mise en scène de B** pour la seule révélation : décompte 3-2-1 (écran R0) et projecteur qui assombrit tout sauf l'angle mort pendant 2 secondes (R3). Pas de thème sombre. Détails et contrastes : `docs/direction-artistique.md`.
+
+## DEC-25 — Donner de l'âme
+
+Jules trouve A un peu froid. On ne met pas le fun dans les données, parce que leur sérieux fait la crédibilité de la mesure. On le met dans trois leviers :
+- **les tampons** de rapport de labo : « SCELLÉ » à l'encre sur le pari, « ANGLE MORT » en orange à la révélation (la seule touche penchée de l'interface), « À VÉRIFIER » sur les hypothèses de l'IA ;
+- **une microcopie qui tutoie et sourit** sans culpabiliser (« Comme presque tout le monde », « C'est le designer qui va transpirer ») ;
+- **des visuels à générer plus tard** avec les skills d'images, réservés en pointillés dans les maquettes (accueil et fin du participant, page produit, avis).
+
+Pendant le test (P3, P4), l'habillage reste **neutre** : la marque ne doit pas influencer le clic mesuré.
+
+## DEC-26 — La haute fidélité raconte la démo
+
+Les wireframes gardaient l'exemple Rail Léman. La haute fidélité suit le scénario de la soutenance (DEC-23) : la mission « Combien vas-tu payer, tout compris ? » sur nos tarifs v1, le diagnostic qui propose d'afficher le coût total, et la page W1 qui l'applique.
+
+---
+
+## Idées pour après la v1
+
+| Code | Idée | Pourquoi c'est intéressant |
+|---|---|---|
+| IDEE-01 | **Serveur MCP d'Angle mort** (proposé par Jules) | Claude ou n'importe quel agent pourrait créer un test, lancer le panel IA et lire la révélation depuis l'éditeur ou Figma. Colle au thème du salon de l'IA et à la compatibilité agents (DEC-19). Une version en lecture seule (lister les tests, lire les résultats) suffirait pour une démo. |
+
 ## Questions ouvertes
 
 | Code | Question | Pourquoi ça compte |
@@ -216,3 +243,4 @@ Le jury teste sur son téléphone la page tarifs d'Angle mort (W2). Mission : «
 | Q-08 | Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ? | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
 | Q-09 | Lien à partager : quel consentement et quelles données recueillir (RGPD) ? | Des inconnus testent depuis un lien public |
 | Q-10 | Confier son dépôt GitHub : quelles permissions demander et comment rassurer ? | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |
+| Q-11 | Les prix : Pro 19 €/mois, Étudiant 5 €, Équipe 49 €, crédits IA environ 3 € par test ? | Fictifs pour l'instant ; il faut qu'ils soient cohérents entre W1, W2 et le diagnostic |

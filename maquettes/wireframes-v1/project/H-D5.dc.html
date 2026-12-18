@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Rapport et diagnostic IA</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="am-hifi.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#4A4844}
+.tab{font:600 14px/1 Inter,system-ui,sans-serif;padding:14px 2px;border:0;border-bottom:2px solid transparent;background:none;color:#4A4844;cursor:pointer}
+.tab[aria-selected="true"]{color:#121212;border-bottom-color:#121212}
+.ev{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:baseline;font-size:14px;padding:8px 0;border-bottom:1px solid #D9D6CF}
+.mini{position:relative;width:184px;height:368px;overflow:hidden;border-radius:16px;box-shadow:0 0 0 2px #121212;background:#F4F2ED;flex:none}
+</style>
+</helmet>
+<div class="am" style="width: 100%; min-height: 1000px; box-sizing: border-box">
+<header class="top">
+<a href="H-D1.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Tarifs v1 — page produit</strong>
+<span class="chip ink">Révélé</span>
+<span style="flex: 1"></span>
+<button class="btn2 sm">Exporter en PDF</button>
+</header>
+<div role="tablist" aria-label="Sections du rapport" style="display: flex; gap: 28px; flex-wrap: wrap; padding: 0 32px; border-bottom: 1px solid #D9D6CF">
+<button class="tab" role="tab" aria-selected="false">Résumé</button>
+<button class="tab" role="tab" aria-selected="false">Carte</button>
+<button class="tab" role="tab" aria-selected="false">Angle mort</button>
+<button class="tab" role="tab" aria-selected="true">Diagnostic IA</button>
+<button class="tab" role="tab" aria-selected="false">Participants</button>
+</div>
+<main style="display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Hypothèses" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div>
+<span class="lab">Diagnostic IA · 2 hypothèses</span>
+<h1 class="disp" style="margin: 6px 0 0; font-size: 32px; line-height: 1.08; font-weight: 800">Pourquoi 14 personnes se sont trompées</h1>
+<p class="muted" style="margin: 6px 0 0; font-size: 15px">Des hypothèses, pas des verdicts. L'IA aussi peut se tromper, et on mesure ça aussi.</p>
+</div>
+<article class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px; border-width: 2px; position: relative">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span class="lab"><span style="display: inline-block; width: 10px; height: 10px; background: #E8500F; margin-right: 8px; vertical-align: -1px" aria-hidden="true"></span>Hypothèse 1 · angle mort</span>
+<span class="chip">Confiance de l'IA : moyenne</span>
+</div>
+<h2 class="disp" style="margin: 0; font-size: 24px; line-height: 1.2; font-weight: 800; max-width: 520px">Le prix « 19 € » est lu comme le coût total.</h2>
+<span class="stamp" style="position: absolute; right: 22px; top: 58px">À vérifier</span>
+<div>
+<div class="ev"><strong class="mono">18</strong><span>ont touché le prix, dont 12 « J'en suis sûr »</span></div>
+<div class="ev"><strong class="mono">R1</strong><span>tu l'avais pressenti dans ton pari</span></div>
+<div class="ev" style="border-bottom: 0"><strong class="mono">2 / 6</strong><span>personas ont fait pareil : Pressé, Habitué ailleurs</span></div>
+</div>
+<div style="background: #F4F2ED; border-left: 3px solid #121212; padding: 12px 14px; font-size: 14px"><strong>Correctif proposé :</strong> afficher le coût total à côté du prix, crédits IA compris. Baymard : 67 % des grands sites ne le font pas.</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<a class="btn" href="H-W1.dc.html">Tester ce correctif (v2)</a>
+<span style="flex: 1"></span>
+<button class="btn2 sm">Utile</button>
+<button class="btn2 sm">Pas convaincu</button>
+</div>
+</article>
+<article class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span class="lab">Hypothèse 2</span>
+<span class="chip">Confiance de l'IA : élevée</span>
+</div>
+<h2 class="disp" style="margin: 0; font-size: 20px; line-height: 1.2; font-weight: 800; max-width: 520px">La note sur les crédits IA est trop petite pour être lue.</h2>
+<div>
+<div class="ev"><strong class="mono">11</strong><span>personnes seulement l'ont trouvée</span></div>
+<div class="ev" style="border-bottom: 0"><strong class="mono">10,5 px</strong><span>le plus petit texte de la page</span></div>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button class="btn2">Tester ce correctif (v2)</button>
+<span style="flex: 1"></span>
+<button class="btn2 sm">Utile</button>
+<button class="btn2 sm">Pas convaincu</button>
+</div>
+</article>
+</section>
+<aside aria-label="Correctif proposé pour l'hypothèse 1" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 12px">
+<span class="lab">Correctif proposé · hypothèse 1</span>
+<div class="card graph" style="padding: 18px; display: flex; gap: 18px; justify-content: center; background-color: #ECE9E2; flex-wrap: wrap">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div class="mini">
+<div class="mk" style="transform: scale(.6133)">
+<div class="disp" style="position: absolute; left: 16px; top: 64px; font-size: 28px; font-weight: 800; line-height: 1">Tarifs</div>
+<div style="position: absolute; left: 16px; top: 130px; width: 268px; height: 246px; background: #FFFFFF; border: 1px solid #121212; border-radius: 4px"><div class="m-lab" style="position: absolute; left: 14px; top: 14px">Pro</div><div style="position: absolute; left: 14px; top: 34px; display: flex; align-items: baseline; gap: 4px"><span class="disp" style="font-size: 46px; font-weight: 800; line-height: 1">19 €</span><span style="font-size: 13px; color: #4A4844">/ mois</span></div><div style="position: absolute; left: 14px; top: 96px; display: flex; flex-direction: column; gap: 6px; font-size: 13px"><span>✓ Participants illimités*</span><span>✓ Panel IA</span><span>✓ Diagnostic IA</span></div><div style="position: absolute; left: 14px; right: 14px; top: 186px; height: 44px; background: #121212; color: #F4F2ED; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">Choisir Pro</div></div>
+<div style="position: absolute; left: 16px; top: 390px; font-size: 10.5px; color: #4A4844; text-decoration: underline">* Crédits IA en plus selon l'usage · détail</div>
+</div>
+</div>
+<figcaption class="lab" style="font-size: 11px">Avant</figcaption>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div class="mini">
+<div class="mk" style="transform: scale(.6133)">
+<div class="disp" style="position: absolute; left: 16px; top: 64px; font-size: 28px; font-weight: 800; line-height: 1">Tarifs</div>
+<div style="position: absolute; left: 16px; top: 130px; width: 268px; height: 300px; background: #FFFFFF; border: 1px solid #121212; border-radius: 4px"><div class="m-lab" style="position: absolute; left: 14px; top: 14px">Pro</div><div style="position: absolute; left: 14px; top: 34px; font-size: 15px; color: #4A4844">19 € / mois + crédits IA</div><div style="position: absolute; left: 10px; right: 10px; top: 62px; padding: 10px 12px; border: 2px dashed #121212; border-radius: 4px"><div class="m-lab">Ton coût total ce mois-ci</div><div class="disp" style="font-size: 40px; font-weight: 800; line-height: 1.05">22 €</div><div style="font-size: 12px; color: #4A4844">1 test, 50 participants, tout compris</div></div><div style="position: absolute; left: 14px; top: 172px; display: flex; flex-direction: column; gap: 6px; font-size: 13px"><span>✓ Participants illimités</span><span>✓ Panel IA et diagnostic</span></div><div style="position: absolute; left: 14px; right: 14px; top: 240px; height: 44px; background: #121212; color: #F4F2ED; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600">Choisir Pro</div></div>
+</div>
+</div>
+<figcaption class="lab" style="font-size: 11px; color: #121212">Après · proposé</figcaption>
+</figure>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Pointillés : ce que l'IA propose de changer, dessiné sur ta maquette.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

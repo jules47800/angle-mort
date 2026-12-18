@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Panel IA</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="am-hifi.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#4A4844}
+.tr{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:8px;font-size:12px;color:#4A4844}
+.bar{height:6px;background:#E6E3DC}
+.fill{height:100%;background:#121212}
+.pc{display:flex;flex-direction:column;gap:10px;padding:14px}
+.av{width:34px;height:34px;flex:none;border:1px solid #121212;border-radius:2px;display:flex;align-items:center;justify-content:center;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;font-weight:700;background:#F4F2ED}
+</style>
+</helmet>
+<div class="am" style="width: 100%; min-height: 900px; box-sizing: border-box">
+<header class="top">
+<a href="H-D1.dc.html" style="font-size: 14px; font-weight: 600; text-decoration: none">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Tarifs v1 — page produit</strong>
+<span class="chip"><svg width="10" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" fill="none" stroke="#121212" stroke-width="1.5"></rect><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#121212" stroke-width="1.5"></path></svg>Scellé</span>
+</header>
+<nav aria-label="Étapes de création" style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 14px 32px; border-bottom: 1px solid #D9D6CF">
+<div class="step"><span class="num">✓</span>Maquette &amp; mission</div>
+<span class="mono muted" aria-hidden="true">——</span>
+<div class="step"><span class="num">✓</span>Ton pari</div>
+<span class="mono muted" aria-hidden="true">——</span>
+<div class="step" style="color: #121212; font-weight: 700"><span class="num on">3</span>Panel IA</div>
+<span class="mono muted" aria-hidden="true">——</span>
+<div class="step"><span class="num">4</span>Diffusion</div>
+</nav>
+<main style="display: flex; flex-wrap: wrap; gap: 28px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Personas du panel" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; align-items: center; gap: 18px; border: 1px solid #121212; background: #FFFFFF; padding: 12px 16px; border-radius: 4px">
+<span class="stamp">Scellé</span>
+<span style="font-size: 14px">Ton pari : <strong class="mono">75 %</strong> de réussite, <strong>2 zones à risque</strong>. Il ne bougera plus.</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div>
+<span class="lab">Étape 3 · Panel IA</span>
+<h1 class="disp" style="margin: 6px 0 0; font-size: 32px; line-height: 1.08; font-weight: 800">6 personas vont passer ton test</h1>
+<p class="muted" style="margin: 6px 0 0; font-size: 14px; max-width: 560px">Des utilisateurs simulés, définis par leur façon de faire, pas par leur âge. Ils passent avant les humains.</p>
+</div>
+<button class="btn2 sm dash" style="border-width: 1px">+ Créer un persona</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">PR</div><strong>Pressé</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 80%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 95%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">iPhone</span><span class="chip">FR natif</span></div></article>
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">MÉ</div><strong>Méthodique</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 60%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 20%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 85%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Android</span><span class="chip">FR natif</span></div></article>
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">PA</div><strong>Peu à l'aise</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 20%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 35%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Android</span><span class="chip">FR natif</span></div></article>
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">BV</div><strong>Basse vision</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 65%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 40%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 25%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">iPhone · zoom 200 %</span></div></article>
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">HA</div><strong>Habitué ailleurs</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 75%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Réflexes d'une autre appli</span></div></article>
+<article class="card pc"><div style="display: flex; align-items: center; gap: 10px"><div class="av">LS</div><strong>Français 2e langue</strong></div><div class="tr"><span>Aisance numérique</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div><div class="tr"><span>Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 50%"></div></div></div><div class="tr"><span>Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div><div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Lit lentement</span></div></article>
+</div>
+</section>
+<aside aria-label="Lancement du panel" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 16px; padding-top: 70px">
+<div class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="passages" class="lab">Passages par persona</label>
+<div style="display: flex; align-items: center; gap: 8px">
+<button class="btn2" aria-label="Un passage de moins" style="width: 40px; height: 40px; padding: 0">−</button>
+<input id="passages" type="number" value="5" min="1" max="10" class="field mono" style="width: 56px; height: 40px; text-align: center; font-weight: 700; padding: 0">
+<button class="btn2" aria-label="Un passage de plus" style="width: 40px; height: 40px; padding: 0">+</button>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Une IA ne répond pas toujours pareil : plusieurs passages donnent une tendance, pas un coup de chance.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="modele" class="lab">Modèle (OpenRouter)</label>
+<select id="modele" class="field" style="height: 44px; padding: 0 10px">
+<option>Un seul modèle pour tout le panel</option>
+<option>Varier les modèles</option>
+</select>
+</div>
+<div style="border-top: 1px solid #D9D6CF; padding-top: 14px; display: flex; flex-direction: column; gap: 6px">
+<span class="lab">Avant de lancer</span>
+<div style="font-size: 14px">6 personas × 5 passages = <strong class="mono">30 réponses</strong></div>
+<div style="font-size: 14px">Coût estimé : <strong class="mono">≈ 0,60 €</strong> · environ 1 minute</div>
+</div>
+<a href="H-S1.dc.html" class="btn">Lancer le panel</a>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px; border-left: 3px solid #121212; padding-left: 12px">Les réponses du panel restent scellées jusqu'à la révélation, comme ton pari.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

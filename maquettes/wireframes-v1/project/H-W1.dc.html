@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Angle mort page produit</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="am-hifi.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#121212}a:hover{color:#4A4844}
+.sec{max-width:1180px;margin:0 auto;padding:80px 32px;box-sizing:border-box}
+.h2{margin:0;font-family:"Inter Tight",Inter,system-ui,sans-serif;font-size:44px;line-height:1.02;font-weight:800;letter-spacing:-.025em}
+.seg{flex:1;font:600 15px/1 Inter,system-ui,sans-serif;padding:15px 12px;border-radius:4px;border:1px solid #121212;background:#FFFFFF;color:#121212;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
+.seg[aria-pressed="true"]{background:#121212;color:#F4F2ED}
+.row{display:flex;justify-content:space-between;gap:16px;font-size:15px;padding:10px 0;border-bottom:1px solid #D9D6CF}
+.q{background:#FFFFFF;border:1px solid #121212;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.qn{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:34px;font-weight:700;line-height:1}
+.ql{font-size:12px;font-weight:600}
+</style>
+</helmet>
+<div class="am" style="width: 100%; min-height: 3400px; box-sizing: border-box">
+<header class="top" style="gap: 28px">
+<div style="display: flex; align-items: center; gap: 10px"><svg width="24" height="24" viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="44" fill="none" stroke="#121212" stroke-width="10"></circle><circle cx="66" cy="66" r="12" fill="#121212"></circle><path d="M66 0v38M66 94v38M0 66h38M94 66h38" stroke="#121212" stroke-width="10"></path></svg><strong class="disp" style="font-size: 18px; font-weight: 700">Angle mort</strong></div>
+<nav aria-label="Navigation" style="display: flex; gap: 24px; font-size: 15px; font-weight: 600; flex: 1; flex-wrap: wrap">
+<a href="#comment" style="text-decoration: none">Comment ça marche</a>
+<a href="#tarifs" style="text-decoration: none">Tarifs</a>
+<a href="#rapport" style="text-decoration: none">Un vrai rapport</a>
+</nav>
+<a href="#connexion" style="font-size: 15px; font-weight: 600; text-decoration: none">Connexion</a>
+<a class="btn" href="#essai">Essayer sans compte</a>
+</header>
+<section class="sec graph" style="display: flex; flex-wrap: wrap; gap: 56px; align-items: center; max-width: none; padding-left: max(32px, calc((100% - 1116px) / 2)); padding-right: max(32px, calc((100% - 1116px) / 2))">
+<div style="flex: 1 1 460px; display: flex; flex-direction: column; gap: 24px">
+<span class="lab">Test du premier clic · pari · panel IA</span>
+<h1 class="disp" style="margin: 0; font-size: 64px; line-height: .98; font-weight: 800; letter-spacing: -.035em">Tu penses que ton interface est intuitive ? On va vérifier.</h1>
+<p class="muted" style="margin: 0; font-size: 19px; max-width: 520px">Parie sur tes utilisateurs, fais tester ta maquette, ton site ou ton dépôt GitHub, et découvre qui se trompe en étant sûr de lui.</p>
+<div style="display: flex; gap: 12px; flex-wrap: wrap">
+<a class="btn" href="#essai" style="padding: 16px 22px">Créer un test sans compte</a>
+<a class="btn2" href="#rapport" style="padding: 16px 22px">Voir un vrai rapport</a>
+</div>
+</div>
+<figure id="rapport" style="margin: 0; flex: 1 1 500px; display: flex; flex-direction: column; gap: 10px">
+<div class="card" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center"><span class="lab">Révélation 3 / 3 · N = 34</span><span class="lab">Capture réelle</span></div>
+<strong class="disp" style="font-size: 24px; font-weight: 800">Se tromper en étant sûr de soi.</strong>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 110px 110px">
+<div class="q" style="background: #E8500F; border-width: 2px"><span class="ql">Sûrs, mais ratés</span><span class="qn" style="font-size: 44px">14</span></div>
+<div class="q" style="border-left: 0"><span class="ql">Sûrs et réussis</span><span class="qn">7</span></div>
+<div class="q" style="border-top: 0"><span class="ql">Hésitants et ratés</span><span class="qn">9</span></div>
+<div class="q" style="border-top: 0; border-left: 0"><span class="ql">Hésitants mais réussis</span><span class="qn">4</span></div>
+</div>
+<div class="mono" style="display: flex; justify-content: space-between; font-size: 13px; border-top: 1px solid #121212; padding-top: 10px"><span>PARI 75 %</span><span>PANEL IA 58 %</span><strong>HUMAINS 32 %</strong></div>
+</div>
+<figcaption class="muted" style="font-size: 14px">Un vrai rapport, pas une illustration : ce sont les chiffres d'un test réel.</figcaption>
+</figure>
+</section>
+<section style="background: #121212; color: #F4F2ED">
+<div class="sec" style="padding: 26px 32px; display: flex; gap: 32px; flex-wrap: wrap; align-items: center; justify-content: space-between">
+<span class="lab" style="color: #D9D6CF">Teste ce que tu veux</span>
+<div class="mono" style="display: flex; gap: 36px; flex-wrap: wrap; font-size: 15px; font-weight: 500"><span>UNE MAQUETTE</span><span>UNE URL</span><span>UN DÉPÔT GITHUB</span></div>
+</div>
+</section>
+<section id="comment" class="sec" style="display: flex; flex-direction: column; gap: 36px">
+<h2 class="h2">Comment ça marche</h2>
+<ol style="margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid #121212">
+<li style="padding: 22px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><span class="mono" style="font-size: 14px; font-weight: 700">01</span><strong class="disp" style="font-size: 22px">Parie</strong><span class="muted" style="font-size: 15px">Combien vont réussir ? Où vont-ils se tromper ? Ton pari est scellé.</span></li>
+<li style="padding: 22px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><span class="mono" style="font-size: 14px; font-weight: 700">02</span><strong class="disp" style="font-size: 22px">Fais tester</strong><span class="muted" style="font-size: 15px">En salle avec un QR code, ou par un lien envoyé à tes utilisateurs.</span></li>
+<li style="padding: 22px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><span class="mono" style="font-size: 14px; font-weight: 700">03</span><strong class="disp" style="font-size: 22px">Révèle</strong><span class="muted" style="font-size: 15px">Ton pari, le panel IA et les humains, côte à côte.</span></li>
+<li style="padding: 22px 20px 0 0; display: flex; flex-direction: column; gap: 8px"><span class="mono" style="font-size: 14px; font-weight: 700">04</span><strong class="disp" style="font-size: 22px">Corrige</strong><span class="muted" style="font-size: 15px">Des hypothèses de l'IA, à revérifier par un nouveau test.</span></li>
+</ol>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 10px">
+<div data-picture-slot class="slot" style="width: 100%; aspect-ratio: 16 / 7">Visuel à générer · une séance en salle, le QR code au vidéoprojecteur</div>
+<figcaption class="muted" style="font-size: 14px">En situation : la salle sur ses téléphones, la révélation au mur.</figcaption>
+</figure>
+</section>
+<section id="tarifs" style="background: #FFFFFF; border-top: 1px solid #121212; border-bottom: 1px solid #121212">
+<div class="sec" style="display: flex; flex-wrap: wrap; gap: 48px">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lab">Tarifs</span>
+<h2 class="h2">Combien ça coûte, vraiment</h2>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lab">Ton forfait</span>
+<div role="group" aria-label="Forfait" style="display: flex; gap: 10px">
+<button class="seg" aria-pressed="false">Étudiant<span class="mono" style="font-size: 13px; font-weight: 500">5 € / mois</span></button>
+<button class="seg" aria-pressed="true">Pro<span class="mono" style="font-size: 13px; font-weight: 500">19 € / mois</span></button>
+<button class="seg" aria-pressed="false">Équipe<span class="mono" style="font-size: 13px; font-weight: 500">49 € / mois</span></button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lab">Participants par test</span>
+<div role="group" aria-label="Participants par test" style="display: flex; gap: 10px">
+<button class="seg" aria-pressed="true">50</button>
+<button class="seg" aria-pressed="false">200</button>
+<button class="seg" aria-pressed="false">1 000</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span class="lab">Options IA</span>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #121212">Panel IA (6 personas × 5 passages)</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #121212">Diagnostic IA après la révélation</label>
+</div>
+</div>
+<aside aria-label="Coût total" style="flex: 1 1 420px">
+<div class="card graph" style="padding: 26px; border-width: 2px; display: flex; flex-direction: column; gap: 6px; background-color: #F4F2ED">
+<span class="lab">Ton coût total, tout compris</span>
+<div class="row mono"><span>FORFAIT PRO</span><strong>19 € / mois</strong></div>
+<div class="row mono"><span>PANEL IA + DIAGNOSTIC</span><strong>3 € / test</strong></div>
+<div class="row mono"><span>50 PARTICIPANTS</span><strong>inclus</strong></div>
+<div style="padding-top: 14px; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px">1 test avec 50 participants, ce mois-ci :</span>
+<span class="mono" style="font-size: 72px; font-weight: 700; line-height: 1; letter-spacing: -.05em">22 €</span>
+<span class="mono muted" style="font-size: 14px">TTC · SOIT 0,44 € PAR PARTICIPANT</span>
+</div>
+<a class="btn" href="#essai" style="margin-top: 14px; padding: 16px 22px">Commencer avec Pro</a>
+<p style="margin: 8px 0 0; font-size: 14px">Sans engagement · résiliable en 2 clics · données supprimées sous 30 jours · <a href="#resiliation">Conditions de résiliation et de remboursement</a></p>
+</div>
+</aside>
+</div>
+</section>
+<section class="sec" style="display: flex; flex-direction: column; gap: 28px">
+<h2 class="h2">Ce qu'en disent les designers</h2>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<article class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><div data-picture-slot class="slot" style="width: 100%; aspect-ratio: 4 / 3">Capture partagée</div><p style="margin: 0; font-size: 15px">[Avis recueilli pendant nos tests]</p><span class="lab" style="font-size: 11px">[Prénom · métier]</span></article>
+<article class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><div data-picture-slot class="slot" style="width: 100%; aspect-ratio: 4 / 3">Capture partagée</div><p style="margin: 0; font-size: 15px">[Avis recueilli pendant nos tests]</p><span class="lab" style="font-size: 11px">[Prénom · métier]</span></article>
+<article class="card" style="padding: 18px; display: flex; flex-direction: column; gap: 12px"><div data-picture-slot class="slot" style="width: 100%; aspect-ratio: 4 / 3">Capture partagée</div><p style="margin: 0; font-size: 15px">[Avis recueilli pendant nos tests]</p><span class="lab" style="font-size: 11px">[Prénom · métier]</span></article>
+</div>
+<div style="display: flex; justify-content: center; gap: 10px">
+<button class="btn2" aria-label="Avis précédents" style="width: 44px; height: 44px; padding: 0">‹</button>
+<button class="btn2" aria-label="Avis suivants" style="width: 44px; height: 44px; padding: 0">›</button>
+</div>
+<article class="card" style="padding: 24px; display: flex; flex-direction: column; gap: 14px">
+<span class="lab">★★☆☆☆ · Un avis critique</span>
+<p class="disp" style="margin: 0; font-size: 24px; font-weight: 700">« Le panel IA ne trouve pas les mêmes erreurs que les humains. »</p>
+<div style="background: #F4F2ED; border-left: 3px solid #121212; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px">
+<span class="lab" style="color: #121212">Réponse de l'équipe Angle mort</span>
+<span style="font-size: 15px">C'est voulu. Le panel IA est une hypothèse, et Angle mort te montre l'écart avec les vrais utilisateurs à chaque test.</span>
+</div>
+</article>
+</section>
+<footer style="background: #121212; color: #F4F2ED">
+<div class="sec" style="padding: 44px 32px; display: flex; gap: 32px; flex-wrap: wrap; align-items: center">
+<strong class="disp" style="font-size: 20px; flex: 1">Angle mort</strong>
+<nav aria-label="Pied de page" style="display: flex; gap: 24px; flex-wrap: wrap; font-size: 15px">
+<a href="#tarifs" style="color: #F4F2ED">Tarifs</a>
+<a href="#resiliation" style="color: #F4F2ED">Résiliation et remboursement</a>
+<a href="#donnees" style="color: #F4F2ED">Données et confidentialité</a>
+<a href="#accessibilite" style="color: #F4F2ED">Accessibilité</a>
+</nav>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":3400}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
