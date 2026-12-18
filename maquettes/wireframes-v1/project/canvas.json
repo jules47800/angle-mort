@@ -1,0 +1,49 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-18T09:45:00Z" },
+  "title": "Angle mort — wireframes v1",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": { "x": 0, "y": 0, "w": 1280, "h": 900, "title": "D1 · Tableau de bord", "expand": "fill" },
+    "D2-Mission.dc.html": { "x": 1840, "y": 0, "w": 1280, "h": 960, "title": "D2 · Maquette & mission", "expand": "fill" },
+    "D3-Pari.dc.html": { "x": 3680, "y": 0, "w": 1280, "h": 1000, "title": "D3 · Ton pari", "expand": "fill" },
+    "D4-Panel.dc.html": { "x": 5520, "y": 0, "w": 1280, "h": 900, "title": "D4 · Panel IA", "expand": "fill" },
+    "S1-Salle.dc.html": { "x": 0, "y": 1420, "w": 1280, "h": 720, "title": "S1 · Salle — séance en cours" },
+    "P-Participant.dc.html": { "x": 1840, "y": 1420, "w": 2056, "h": 940, "title": "P1 → P5 · Parcours participant (téléphone)" },
+    "R1-Chiffres.dc.html": { "x": 0, "y": 2780, "w": 1280, "h": 720, "title": "R1 · Révélation — les chiffres" },
+    "R2-Carte.dc.html": { "x": 1840, "y": 2780, "w": 1280, "h": 720, "title": "R2 · Révélation — la carte" },
+    "R3-Angle-mort.dc.html": { "x": 3680, "y": 2780, "w": 1280, "h": 720, "title": "R3 · Révélation — l'angle mort" },
+    "D5-Rapport.dc.html": { "x": 0, "y": 3920, "w": 1280, "h": 1000, "title": "D5 · Rapport & diagnostic IA", "expand": "fill" }
+  },
+  "order": [
+    "Main.dc.html",
+    "D2-Mission.dc.html",
+    "D3-Pari.dc.html",
+    "D4-Panel.dc.html",
+    "S1-Salle.dc.html",
+    "P-Participant.dc.html",
+    "R1-Chiffres.dc.html",
+    "R2-Carte.dc.html",
+    "R3-Angle-mort.dc.html",
+    "D5-Rapport.dc.html"
+  ],
+  "notes": {
+    "legende": { "x": -520, "y": 0, "w": 440, "color": "gray", "text": "Wireframes v1 — basse fidélité\n\nTout est gris exprès : on juge la structure et les parcours, pas les couleurs (DEC-10).\n\nLes pastilles bleues 1, 2, 3… renvoient à la note bleue à droite de chaque écran.\nLes codes DEC-xx et Q-xx renvoient à docs/journal-decisions.md.\n\nLes chiffres affichés sont des exemples pour juger la mise en page, pas des résultats." },
+    "titreA": { "x": 0, "y": -280, "kind": "title1", "maxW": 7240, "text": "1 · Designer — préparer le test" },
+    "titreB": { "x": 0, "y": 1140, "kind": "title1", "maxW": 4336, "text": "2 · Séance — la salle et les participants" },
+    "titreC": { "x": 0, "y": 2500, "kind": "title1", "maxW": 5400, "text": "3 · Révélation au vidéoprojecteur" },
+    "titreD": { "x": 0, "y": 3640, "kind": "title1", "maxW": 1720, "text": "4 · Après — rapport et diagnostic IA" },
+    "nD1": { "x": 1320, "y": 0, "w": 400, "color": "blue", "text": "D1 · Tableau de bord\n\n1. L'état de chaque test est toujours visible, et chaque état a sa propre forme (pointillés, cadenas, point plein) : visibilité de l'état du système, heuristique n°1 de Nielsen.\n\n2. Score de lucidité : l'écart moyen entre tes paris et la réalité. Le vrai produit, c'est une intuition de designer qui s'améliore (DEC-17, proposé ; Q-05).\n\n3. Une seule action principale : « Nouveau test ».\n\n4. La colonne « Écart » met en avant ce qui distingue Angle mort de Maze ou Lyssna (DEC-01)." },
+    "nD2": { "x": 3160, "y": 0, "w": 400, "color": "blue", "text": "D2 · Maquette & mission\n\n1. Étapes visibles et ordre imposé : le pari vient AVANT le panel IA, pour éviter le biais d'ancrage (DEC-03).\n\n2. Le format (mobile ou ordinateur) décide de l'affichage chez le participant (Q-02).\n\n3. Conseil d'écriture affiché au bon moment : décris un objectif, pas un bouton. Une mission qui reprend le libellé du bouton souffle la réponse (NN/g).\n\n4. La bonne réponse peut avoir plusieurs zones : deux chemins peuvent être justes." },
+    "nD3": { "x": 5000, "y": 0, "w": 400, "color": "blue", "text": "D3 · Ton pari\n\n1. Un taux plutôt qu'une zone : une prédiction qu'on peut contredire (DEC-02).\n\n2. Une raison obligatoire par zone à risque : le designer écrit son modèle mental, le diagnostic s'y comparera.\n\n3. Curseur + champ chiffré : précis au clavier, accessible.\n\n4. Sceller est irréversible et c'est expliqué au moment du geste. Coût assumé : on peut toujours dupliquer le test (DEC-03)." },
+    "nD4": { "x": 6840, "y": 0, "w": 400, "color": "blue", "text": "D4 · Panel IA\n\n1. Des traits de comportement, pas un âge : évite le « senior qui se trompe forcément » (DEC-07).\n\n2. Plusieurs passages par persona : une IA ne répond pas toujours pareil, on montre une distribution.\n\n3. Nombre d'appels et coût affichés avant de lancer : pas de surprise sur la facture OpenRouter (DEC-08).\n\n4. Résultats cachés jusqu'à la révélation, comme le pari.\n\n? Le choix du modèle par persona attend la réponse à Q-01." },
+    "nS1": { "x": 1320, "y": 1420, "w": 400, "color": "blue", "text": "S1 · Salle, séance en cours\n\n1. Aucun clic visible pendant le test : sinon les derniers copient les premiers (preuve sociale, Asch ; DEC-04).\n\n2. Le compteur suffit à montrer que la séance avance.\n\n3. Un code court lisible du fond de la salle, en plus du QR code.\n\n4. « Clore et révéler » est manuel : on n'attend pas le retardataire." },
+    "nP": { "x": 3936, "y": 1420, "w": 400, "color": "blue", "text": "P1 → P5 · Participant\n\n1. Pas de compte, anonyme (DEC-11). « On teste l'interface, pas toi » (Krug ; DEC-12).\n\n2. La mission est lue AVANT de voir l'écran : le chrono démarre à l'affichage, on ne mesure pas le temps de lecture.\n\n3. Plein écran, un seul tap enregistré, pas de retour : on mesure le premier clic (DEC-14).\n\n4. La confiance est demandée APRÈS le clic, en 3 gros boutons dans la zone du pouce (DEC-05).\n\n5. Résultat personnel : à décider (Q-03)." },
+    "nR1": { "x": 1320, "y": 2780, "w": 400, "color": "blue", "text": "R1 · Les chiffres\n\n1. Ordre du dévoilement : ton pari, puis le panel IA, puis les humains. La réalité arrive en dernier.\n\n2. Une idée par écran : on projette, la salle lit de loin.\n\n3. Toujours l'effectif à côté du pourcentage (11 sur 34) : un pourcentage sans effectif trompe par omission." },
+    "nR2": { "x": 3160, "y": 2780, "w": 400, "color": "blue", "text": "R2 · La carte\n\n1. Couches activables, une à la fois au départ (divulgation progressive).\n\n2. Humains en remplissage, panel IA en contours : le simulé ne doit pas avoir l'air aussi vrai que le réel (DEC-16).\n\n3. Palette séquentielle type viridis, jamais d'arc-en-ciel (DEC-15).\n\n4. Le jury en points, par-dessus les étudiants pré-collectés (Q-07)." },
+    "nR3": { "x": 5000, "y": 2780, "w": 400, "color": "blue", "text": "R3 · L'angle mort\n\n1. Matrice 2×2 : on la comprend en 3 secondes, et le quadrant clé porte le nom du produit.\n\n2. Le quadrant est mis en avant par la forme (trait épais, hachures), pas seulement par la couleur (WCAG 1.4.1).\n\n3. C'est l'erreur la plus grave : on se trompe sans le savoir, donc on ne demande pas d'aide." },
+    "nD5": { "x": 1320, "y": 3920, "w": 400, "color": "blue", "text": "D5 · Rapport & diagnostic IA\n\n1. Des hypothèses, pas des verdicts (DEC-09).\n\n2. Chaque hypothèse montre ses preuves : clics, confiance, personas qui ont fait pareil.\n\n3. « Tester ce correctif (v2) » referme la boucle : on revérifie au lieu de croire l'IA.\n\n4. « Utile / Pas convaincu » mesure la qualité du diagnostic." }
+  },
+  "designSystems": []
+}

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>D3 Ton pari</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#F4F4F1;font-size:15px;line-height:1.45}
+.box{background:#FFFFFF;border:1.5px solid #9A9A93;border-radius:10px}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.ln{height:9px;border-radius:5px;background:#D6D6D0}
+.btn{font:600 14px/1 Inter,system-ui,sans-serif;padding:12px 18px;border-radius:8px;border:1.5px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;cursor:pointer}
+.btn-p{background:#1F1F1C;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid #6E6E68;color:#3A3A36;background:#FFFFFF;white-space:nowrap}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2457D6;color:#FFFFFF;font:700 13px/1 Inter,system-ui,sans-serif;flex:none}
+.muted{color:#5E5E58}
+.lbl{font-size:15px;font-weight:600}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;color:#5E5E58}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9A9A93;font-size:12px;font-weight:700}
+.risk{position:absolute;border:2.5px dashed #1F1F1C;border-radius:10px;background-image:repeating-linear-gradient(45deg,rgba(31,31,28,.14) 0 4px,transparent 4px 9px)}
+.rtag{position:absolute;background:#1F1F1C;color:#FFFFFF;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px}
+.field{font:15px/1.4 Inter,system-ui,sans-serif;padding:10px 12px;border:1.5px solid #9A9A93;border-radius:8px;background:#FFFFFF;color:#1F1F1C;width:100%;box-sizing:border-box}
+</style>
+</helmet>
+<div class="wf" style="width: 100%; min-height: 1000px; box-sizing: border-box">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 32px; background: #FFFFFF; border-bottom: 1.5px solid #9A9A93">
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Modifier un billet — Rail Léman</strong>
+<span class="chip" style="border-style: dashed">Brouillon</span>
+</header>
+<nav aria-label="Étapes de création" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 16px 32px; border-bottom: 1px solid #D6D6D0">
+<div class="step"><span class="num">✓</span>Maquette &amp; mission</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step" style="color: #1F1F1C; font-weight: 700"><span class="num" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">2</span>Ton pari</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">3</span>Panel IA</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">4</span>Séance</div>
+</nav>
+<main style="display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Maquette avec tes zones à risque" style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div class="box" style="display: flex; justify-content: center; padding: 28px; background: #ECECE7">
+<div style="position: relative; width: 300px; height: 600px; border: 2px solid #1F1F1C; border-radius: 32px; background: #FFFFFF; box-sizing: border-box; padding: 22px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-weight: 700">‹</span><strong>Mes voyages</strong></div>
+<div style="border: 1.5px solid #9A9A93; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<div style="font-size: 13px"><strong>Paris → Genève</strong><div class="muted">Jeu. 12 mars · 08:14</div><div class="muted">2e classe · 1 passager</div></div>
+<div style="position: relative; align-self: flex-start; background: #1F1F1C; color: #FFFFFF; font-weight: 700; padding: 8px 10px; border-radius: 8px; font-size: 15px">49 €
+<div class="risk" style="inset: -8px"></div><div class="rtag" style="top: -30px; right: -6px">R1</div>
+</div>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<div style="position: relative; flex: 1; border: 1.5px solid #1F1F1C; border-radius: 8px; padding: 8px; text-align: center; font-size: 13px; font-weight: 600">Voir le billet
+<div class="risk" style="inset: -7px"></div><div class="rtag" style="bottom: -30px; left: -4px">R2</div>
+</div>
+<div style="position: relative; width: 36px; height: 34px; border: 1.5px solid #9A9A93; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700">⋯
+<div style="position: absolute; inset: -6px; border: 1.5px dashed #9A9A93; border-radius: 10px"></div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600; margin-top: 12px">Services</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: space-around; border-top: 1.5px solid #D6D6D0; padding-top: 12px">
+<div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div>
+</div>
+</div>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Hachures = tes zones à risque. Pointillés fins = la bonne réponse, rappelée en discret.</p>
+</section>
+<section aria-label="Ton pari" style="flex: 1 1 400px; display: flex; flex-direction: column; gap: 24px">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2">Avant de voir qui que ce soit cliquer, parie.</h1>
+<p class="muted" style="margin: 8px 0 0; font-size: 14px">Ton pari sera comparé au panel IA et aux vrais participants.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="taux" class="lbl">Combien vont réussir du premier coup ?</label><span class="pin">1</span></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<input id="taux" type="range" min="0" max="100" value="75" style="flex: 1; accent-color: #1F1F1C">
+<div style="display: flex; align-items: center; gap: 6px"><input type="number" aria-label="Taux de réussite parié, en pour cent" value="75" min="0" max="100" class="field" style="width: 72px; text-align: right"><span style="font-weight: 600">%</span><span class="pin">3</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="lbl">Où crains-tu des erreurs ?</span><span class="pin">2</span></div>
+<p class="muted" style="margin: 0; font-size: 13px">Jusqu'à 3 zones. Dis pourquoi en une ligne : c'est ton hypothèse.</p>
+<div class="box" style="padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="chip" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">R1</span><strong style="font-size: 14px">Le prix « 49 € »</strong></div>
+<label class="muted" for="r1" style="font-size: 12px">Pourquoi ?</label>
+<input id="r1" class="field" value="Dans un bloc foncé, il ressemble à un bouton.">
+</div>
+<div class="box" style="padding: 12px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="chip" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">R2</span><strong style="font-size: 14px">« Voir le billet »</strong></div>
+<label class="muted" for="r2" style="font-size: 12px">Pourquoi ?</label>
+<input id="r2" class="field" value="On peut croire qu'on modifie depuis le billet.">
+</div>
+<button class="btn" style="border-style: dashed; border-color: #9A9A93; align-self: flex-start">+ Ajouter une zone (1 restante)</button>
+</div>
+<div class="box" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; border-width: 2px; border-color: #1F1F1C">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="18" height="20" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="none" stroke="#1F1F1C" stroke-width="1.3"></rect><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#1F1F1C" stroke-width="1.3"></path></svg>
+<strong>Sceller ton pari</strong>
+<span class="pin">4</span>
+</div>
+<p style="margin: 0; font-size: 14px">Une fois scellé, il ne pourra plus changer, et tu ne verras les réponses du panel IA qu'à la révélation. C'est ce qui rend la comparaison honnête.</p>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<a href="D2-Mission.dc.html" class="btn" style="text-decoration: none; border-color: #9A9A93">← Retour</a>
+<a href="D4-Panel.dc.html" class="btn btn-p" style="text-decoration: none">Sceller mon pari</a>
+</div>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

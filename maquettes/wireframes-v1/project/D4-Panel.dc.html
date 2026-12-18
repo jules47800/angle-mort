@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>D4 Panel IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#F4F4F1;font-size:15px;line-height:1.45}
+.box{background:#FFFFFF;border:1.5px solid #9A9A93;border-radius:10px}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.btn{font:600 14px/1 Inter,system-ui,sans-serif;padding:12px 18px;border-radius:8px;border:1.5px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;cursor:pointer}
+.btn-p{background:#1F1F1C;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;border:1.5px solid #6E6E68;color:#3A3A36;background:#FFFFFF;white-space:nowrap}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2457D6;color:#FFFFFF;font:700 13px/1 Inter,system-ui,sans-serif;flex:none}
+.muted{color:#5E5E58}
+.lbl{font-size:14px;font-weight:600}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;color:#5E5E58}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9A9A93;font-size:12px;font-weight:700}
+.trait{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
+.bar{height:8px;border-radius:4px;background:#E3E3DE;overflow:hidden}
+.fill{height:100%;background:#1F1F1C}
+.card{display:flex;flex-direction:column;gap:10px;padding:14px}
+</style>
+</helmet>
+<div class="wf" style="width: 100%; min-height: 900px; box-sizing: border-box">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 32px; background: #FFFFFF; border-bottom: 1.5px solid #9A9A93">
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Modifier un billet — Rail Léman</strong>
+<span class="chip"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><rect x="1" y="5" width="9" height="6.5" rx="1.5" fill="none" stroke="#3A3A36" stroke-width="1.5"></rect><path d="M3 5V3.5a2.5 2.5 0 0 1 5 0V5" fill="none" stroke="#3A3A36" stroke-width="1.5"></path></svg>Pari scellé</span>
+</header>
+<nav aria-label="Étapes de création" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 16px 32px; border-bottom: 1px solid #D6D6D0">
+<div class="step"><span class="num">✓</span>Maquette &amp; mission</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">✓</span>Ton pari</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step" style="color: #1F1F1C; font-weight: 700"><span class="num" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">3</span>Panel IA</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">4</span>Séance</div>
+</nav>
+<main style="display: flex; flex-wrap: wrap; gap: 28px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Personas du panel" style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap">
+<div>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2">Panel IA · 6 personas</h1>
+<p class="muted" style="margin: 6px 0 0; font-size: 14px; max-width: 560px">Des utilisateurs simulés passent ton test avant les humains. Chacun est défini par sa façon de faire, pas par son âge.</p>
+</div>
+<button class="btn" style="border-style: dashed">+ Créer un persona</button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong style="flex: 1">Pressé</strong><span class="pin">1</span></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 80%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 95%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">iPhone</span><span class="chip">FR natif</span></div>
+</article>
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong>Méthodique</strong></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 60%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 20%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 85%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Android</span><span class="chip">FR natif</span></div>
+</article>
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong>Peu à l'aise</strong></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 20%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 35%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Android</span><span class="chip">FR natif</span></div>
+</article>
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong>Basse vision</strong></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 65%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 40%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 25%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">iPhone · zoom 200 %</span></div>
+</article>
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong>Habitué d'une autre appli</strong></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 75%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Réflexes : appli concurrente</span></div>
+</article>
+<article class="box card">
+<div style="display: flex; align-items: center; gap: 10px"><div class="ph" style="width: 34px; height: 34px; border-radius: 50%" aria-hidden="true"></div><strong>Français langue seconde</strong></div>
+<div class="trait"><span class="muted">Aisance numérique</span><div class="bar"><div class="fill" style="width: 70%"></div></div></div>
+<div class="trait"><span class="muted">Rythme (pressé)</span><div class="bar"><div class="fill" style="width: 50%"></div></div></div>
+<div class="trait"><span class="muted">Vue</span><div class="bar"><div class="fill" style="width: 90%"></div></div></div>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><span class="chip">Lit le français lentement</span></div>
+</article>
+</div>
+</section>
+<aside aria-label="Lancement du panel" style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 18px">
+<div class="box" style="padding: 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="passages" class="lbl">Passages par persona</label><span class="pin">2</span></div>
+<div style="display: flex; align-items: center; gap: 8px">
+<button class="btn" aria-label="Un passage de moins" style="width: 40px; height: 40px; padding: 0">−</button>
+<input id="passages" type="number" value="5" min="1" max="10" style="width: 56px; height: 40px; box-sizing: border-box; text-align: center; font: 600 15px Inter, system-ui, sans-serif; border: 1.5px solid #9A9A93; border-radius: 8px">
+<button class="btn" aria-label="Un passage de plus" style="width: 40px; height: 40px; padding: 0">+</button>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Une IA ne répond pas toujours pareil : plusieurs passages donnent une tendance, pas un hasard.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><label for="modele" class="lbl">Modèle</label><span class="chip" style="border-style: dashed">? Q-01</span></div>
+<select id="modele" style="height: 42px; font: 15px Inter, system-ui, sans-serif; border: 1.5px solid #9A9A93; border-radius: 8px; padding: 0 10px; background: #FFFFFF; color: #1F1F1C">
+<option>Un seul modèle pour tout le panel</option>
+<option>Varier les modèles (OpenRouter)</option>
+</select>
+</div>
+<div style="border-top: 1px solid #D6D6D0; padding-top: 14px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="lbl">Avant de lancer</span><span class="pin">3</span></div>
+<div style="font-size: 14px">6 personas × 5 passages = <strong>30 réponses simulées</strong></div>
+<div style="font-size: 14px">Coût estimé : <strong>[COÛT À CALCULER]</strong> via OpenRouter</div>
+<div class="muted" style="font-size: 13px">Durée : environ 1 minute</div>
+</div>
+<a href="S1-Salle.dc.html" class="btn btn-p" style="text-decoration: none; text-align: center">Lancer le panel</a>
+</div>
+<div style="display: flex; gap: 12px; align-items: flex-start; border: 1.5px dashed #9A9A93; border-radius: 10px; padding: 14px; background: #FFFFFF">
+<span class="pin">4</span>
+<p style="margin: 0; font-size: 14px">Les réponses du panel restent <strong>scellées</strong> jusqu'à la révélation, comme ton pari.</p>
+</div>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

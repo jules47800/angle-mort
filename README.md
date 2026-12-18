@@ -1,0 +1,16 @@
+# Angle mort
+
+> « Tu penses que ton interface est intuitive ? On va vérifier. »
+
+SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer importe une maquette, donne une mission, **parie** sur le taux de réussite et sur les zones où les gens vont se tromper. Un **panel IA** de personas simulés passe le test, puis les vrais participants le passent depuis leur téléphone (QR code). À la **révélation**, on compare trois couches (Designer, Panel IA, Humains), et on isole l'**angle mort** : les participants qui se trompent en étant sûrs d'eux. Un **diagnostic IA** propose ensuite des hypothèses et un correctif à tester.
+
+## Où en est le projet
+
+- [x] Concept et décisions de départ : [`docs/journal-decisions.md`](docs/journal-decisions.md)
+- [x] Parcours et liste des écrans : [`docs/parcours-ecrans.md`](docs/parcours-ecrans.md)
+- [x] Wireframes basse fidélité v1 : [`maquettes/wireframes-v1/`](maquettes/wireframes-v1/), canvas en ligne : https://claude.ai/artifact/WpMbKfBVmteFxfTwHswR5s (privé, à partager depuis le menu Share)
+- [ ] Réponses aux questions ouvertes (Q-01 à Q-07)
+- [ ] Direction artistique
+- [ ] Prototype codé (pile pressentie : Next.js, Supabase Realtime, OpenRouter, Vercel)
+- [ ] Données pré-collectées auprès d'étudiants
+- [ ] Tests utilisateurs, itération v2

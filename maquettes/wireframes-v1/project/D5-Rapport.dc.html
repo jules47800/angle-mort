@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>D5 Rapport et diagnostic IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#F4F4F1;font-size:15px;line-height:1.45}
+.box{background:#FFFFFF;border:1.5px solid #9A9A93;border-radius:10px}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.ln{height:7px;border-radius:4px;background:#D6D6D0}
+.btn{font:600 14px/1 Inter,system-ui,sans-serif;padding:11px 16px;border-radius:8px;border:1.5px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;cursor:pointer}
+.btn-p{background:#1F1F1C;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid #6E6E68;color:#3A3A36;background:#FFFFFF;white-space:nowrap}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2457D6;color:#FFFFFF;font:700 13px/1 Inter,system-ui,sans-serif;flex:none}
+.muted{color:#5E5E58}
+.tab{font:600 14px/1 Inter,system-ui,sans-serif;padding:14px 4px;border:0;border-bottom:3px solid transparent;background:none;color:#5E5E58;cursor:pointer}
+.tab[aria-selected="true"]{color:#1F1F1C;border-bottom-color:#1F1F1C}
+.ev{display:flex;gap:10px;align-items:baseline;font-size:14px}
+.mini{position:relative;width:184px;height:400px;border:2px solid #1F1F1C;border-radius:26px;background:#FFFFFF;box-sizing:border-box;padding:16px 12px;display:flex;flex-direction:column;gap:10px}
+</style>
+</helmet>
+<div class="wf" style="width: 100%; min-height: 1000px; box-sizing: border-box">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 32px; background: #FFFFFF; border-bottom: 1.5px solid #9A9A93">
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Modifier un billet — Rail Léman</strong>
+<span class="chip" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">Révélé</span>
+<span style="flex: 1"></span>
+<button class="btn" style="border-color: #9A9A93">Exporter en PDF</button>
+</header>
+<div role="tablist" aria-label="Sections du rapport" style="display: flex; gap: 28px; flex-wrap: wrap; padding: 0 32px; background: #FFFFFF; border-bottom: 1px solid #D6D6D0">
+<button class="tab" role="tab" aria-selected="false">Résumé</button>
+<button class="tab" role="tab" aria-selected="false">Carte</button>
+<button class="tab" role="tab" aria-selected="false">Angle mort</button>
+<button class="tab" role="tab" aria-selected="true">Diagnostic IA</button>
+<button class="tab" role="tab" aria-selected="false">Participants</button>
+</div>
+<main style="display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Hypothèses" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; gap: 12px; align-items: center; border: 1.5px dashed #9A9A93; border-radius: 10px; padding: 12px 16px; background: #FFFFFF">
+<span class="pin">1</span>
+<p style="margin: 0; font-size: 14px">Ce sont des <strong>hypothèses</strong>, pas des verdicts. L'IA peut se tromper : vérifie-les avec un nouveau test.</p>
+</div>
+<article class="box" style="padding: 20px; display: flex; flex-direction: column; gap: 14px; border-width: 2px; border-color: #1F1F1C">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span class="muted" style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase">Hypothèse 1 · angle mort</span>
+<span class="chip">Confiance de l'IA : moyenne</span>
+</div>
+<h2 style="margin: 0; font-size: 22px; line-height: 1.25">Le prix « 49 € » a l'air d'un bouton.</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Preuves <span class="pin">2</span></div>
+<div class="ev"><strong style="min-width: 44px">18</strong><span>personnes ont touché le prix, dont 12 « J'en suis sûr »</span></div>
+<div class="ev"><strong style="min-width: 44px">R1</strong><span>tu l'avais pressenti dans ton pari</span></div>
+<div class="ev"><strong style="min-width: 44px">2 / 6</strong><span>personas du panel ont fait pareil (Pressé, Habitué d'une autre appli)</span></div>
+</div>
+<div style="background: #F4F4F1; border-radius: 8px; padding: 12px 14px; font-size: 14px"><strong>Correctif proposé :</strong> afficher le prix en texte simple et sortir « Modifier » du menu ⋯ en bouton visible.</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<button class="btn btn-p">Tester ce correctif (v2)</button>
+<span class="pin">3</span>
+<span style="flex: 1"></span>
+<span class="pin">4</span>
+<button class="btn" style="border-color: #9A9A93">Utile</button>
+<button class="btn" style="border-color: #9A9A93">Pas convaincu</button>
+</div>
+</article>
+<article class="box" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span class="muted" style="font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase">Hypothèse 2</span>
+<span class="chip">Confiance de l'IA : élevée</span>
+</div>
+<h2 style="margin: 0; font-size: 20px; line-height: 1.25">« Modifier » est caché dans un menu que peu de gens ouvrent.</h2>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div class="ev"><strong style="min-width: 44px">11</strong><span>personnes seulement ont ouvert le menu ⋯</span></div>
+<div class="ev"><strong style="min-width: 44px">9</strong><span>hésitants ont touché ailleurs, sans conviction</span></div>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap">
+<button class="btn">Tester ce correctif (v2)</button>
+<span style="flex: 1"></span>
+<button class="btn" style="border-color: #9A9A93">Utile</button>
+<button class="btn" style="border-color: #9A9A93">Pas convaincu</button>
+</div>
+</article>
+</section>
+<aside aria-label="Correctif proposé pour l'hypothèse 1" style="flex: 1 1 440px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 16px">Correctif proposé · hypothèse 1</h2>
+<div class="box" style="padding: 16px; display: flex; gap: 16px; justify-content: center; background: #ECECE7; flex-wrap: wrap">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div class="mini">
+<strong style="font-size: 12px">Mes voyages</strong>
+<div style="border: 1.5px solid #9A9A93; border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 6px"><div style="font-size: 10px"><strong>Paris → Genève</strong><div class="muted">12 mars · 08:14</div></div><div style="align-self: flex-start; background: #1F1F1C; color: #FFFFFF; font-weight: 700; padding: 5px 7px; border-radius: 6px; font-size: 11px">49 €</div></div>
+<div style="display: flex; gap: 6px"><div style="flex: 1; border: 1.5px solid #1F1F1C; border-radius: 6px; padding: 5px; text-align: center; font-size: 10px; font-weight: 600">Voir le billet</div><div style="width: 26px; border: 1.5px solid #9A9A93; border-radius: 6px; text-align: center; font-size: 11px; font-weight: 700">⋯</div></div>
+</div>
+<div class="ln"></div><div class="ln" style="width: 70%"></div>
+</div>
+<figcaption class="muted" style="font-size: 13px; font-weight: 600">Avant</figcaption>
+</figure>
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 8px; align-items: center">
+<div class="mini">
+<strong style="font-size: 12px">Mes voyages</strong>
+<div style="border: 1.5px solid #9A9A93; border-radius: 9px; padding: 9px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 6px"><div style="font-size: 10px"><strong>Paris → Genève</strong><div class="muted">12 mars · 08:14</div></div><div style="font-weight: 700; font-size: 12px; outline: 2.5px dashed #1F1F1C; outline-offset: 3px; border-radius: 2px">49 €</div></div>
+<div style="display: flex; gap: 6px"><div style="flex: 1; border: 1.5px solid #1F1F1C; border-radius: 6px; padding: 5px; text-align: center; font-size: 10px; font-weight: 600">Voir le billet</div><div style="flex: 1; background: #1F1F1C; color: #FFFFFF; border-radius: 6px; padding: 5px; text-align: center; font-size: 10px; font-weight: 600; outline: 2.5px dashed #1F1F1C; outline-offset: 3px">Modifier</div></div>
+</div>
+<div class="ln"></div><div class="ln" style="width: 70%"></div>
+</div>
+<figcaption style="font-size: 13px; font-weight: 700">Après (proposé)</figcaption>
+</figure>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Pointillés = ce que l'IA propose de changer. Le correctif est dessiné sur ta maquette, pas dans un style générique.</p>
+</aside>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

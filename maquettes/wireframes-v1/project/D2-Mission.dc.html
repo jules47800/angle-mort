@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>D2 Maquette et mission</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#F4F4F1;font-size:15px;line-height:1.45}
+.box{background:#FFFFFF;border:1.5px solid #9A9A93;border-radius:10px}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.ln{height:9px;border-radius:5px;background:#D6D6D0}
+.btn{font:600 14px/1 Inter,system-ui,sans-serif;padding:12px 18px;border-radius:8px;border:1.5px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;cursor:pointer}
+.btn-p{background:#1F1F1C;color:#FFFFFF}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;border:1.5px solid #6E6E68;color:#3A3A36;background:#FFFFFF;white-space:nowrap}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#2457D6;color:#FFFFFF;font:700 13px/1 Inter,system-ui,sans-serif;flex:none}
+.muted{color:#5E5E58}
+.lbl{font-size:14px;font-weight:600}
+.step{display:flex;align-items:center;gap:8px;font-size:14px;color:#5E5E58}
+.num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:1.5px solid #9A9A93;font-size:12px;font-weight:700}
+</style>
+</helmet>
+<div class="wf" style="width: 100%; min-height: 960px; box-sizing: border-box">
+<header style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 14px 32px; background: #FFFFFF; border-bottom: 1.5px solid #9A9A93">
+<a href="Main.dc.html" style="font-size: 14px; font-weight: 600">← Tes tests</a>
+<span class="muted" aria-hidden="true">/</span>
+<strong style="font-size: 15px">Modifier un billet — Rail Léman</strong>
+<span class="chip" style="border-style: dashed">Brouillon</span>
+</header>
+<nav aria-label="Étapes de création" style="display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 16px 32px; border-bottom: 1px solid #D6D6D0">
+<span class="pin">1</span>
+<div class="step" style="color: #1F1F1C; font-weight: 700"><span class="num" style="background: #1F1F1C; color: #FFFFFF; border-color: #1F1F1C">1</span>Maquette &amp; mission</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">2</span>Ton pari</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">3</span>Panel IA</div>
+<span class="muted" aria-hidden="true">—</span>
+<div class="step"><span class="num">4</span>Séance</div>
+</nav>
+<main style="display: flex; flex-wrap: wrap; gap: 32px; padding: 28px 32px; max-width: 1280px; margin: 0 auto; box-sizing: border-box">
+<section aria-label="Maquette" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px; flex-wrap: wrap">
+<button class="btn" style="border-width: 2px">▭ Dessiner la bonne réponse</button>
+<button class="btn" style="border-color: #9A9A93">Zoom 100 %</button>
+</div>
+<div class="box" style="display: flex; justify-content: center; padding: 28px; background: #ECECE7">
+<div style="position: relative; width: 300px; height: 600px; border: 2px solid #1F1F1C; border-radius: 32px; background: #FFFFFF; box-sizing: border-box; padding: 22px 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 10px"><span style="font-weight: 700">‹</span><strong>Mes voyages</strong></div>
+<div style="border: 1.5px solid #9A9A93; border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; gap: 8px">
+<div style="font-size: 13px"><strong>Paris → Genève</strong><div class="muted">Jeu. 12 mars · 08:14</div><div class="muted">2e classe · 1 passager</div></div>
+<div style="align-self: flex-start; background: #1F1F1C; color: #FFFFFF; font-weight: 700; padding: 8px 10px; border-radius: 8px; font-size: 15px">49 €</div>
+</div>
+<div style="display: flex; gap: 8px; align-items: center">
+<div style="flex: 1; border: 1.5px solid #1F1F1C; border-radius: 8px; padding: 8px; text-align: center; font-size: 13px; font-weight: 600">Voir le billet</div>
+<div style="position: relative; width: 36px; height: 34px; border: 1.5px solid #9A9A93; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700">⋯
+<div style="position: absolute; inset: -8px; border: 2.5px dashed #2457D6; border-radius: 10px"></div>
+<div style="position: absolute; top: -34px; right: -14px; background: #2457D6; color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; white-space: nowrap">Bonne réponse</div>
+</div>
+</div>
+</div>
+<div style="font-size: 13px; font-weight: 600; margin-top: 6px">Services</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 10px; align-items: center"><div class="ph" style="width: 32px; height: 32px; border-radius: 6px"></div><div class="ln" style="flex: 1"></div></div>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: space-around; border-top: 1.5px solid #D6D6D0; padding-top: 12px">
+<div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div><div class="ph" style="width: 24px; height: 24px; border-radius: 6px"></div>
+</div>
+</div>
+</div>
+<p class="muted" style="margin: 0; font-size: 13px">Maquette fictive « Rail Léman » (DEC-13). La zone en pointillés est la bonne réponse : le menu « ⋯ » contient « Modifier le voyage ».</p>
+</section>
+<section aria-label="Réglages du test" style="flex: 1 1 380px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span class="lbl">Maquette</span>
+<div class="box" style="display: flex; align-items: center; gap: 12px; padding: 12px">
+<div class="ph" style="width: 44px; height: 44px; border-radius: 6px; flex: none"></div>
+<div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 600">rail-leman-mes-voyages.png</div><div class="muted" style="font-size: 13px">1170 × 2532 px</div></div>
+<button class="btn" style="padding: 8px 12px; font-size: 13px">Remplacer</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="lbl">Format</span><span class="pin">2</span></div>
+<div role="group" aria-label="Format de la maquette" style="display: flex; border: 1.5px solid #1F1F1C; border-radius: 8px; overflow: hidden; width: fit-content">
+<button class="btn" aria-pressed="true" style="border: 0; border-radius: 0; background: #1F1F1C; color: #FFFFFF">Mobile</button>
+<button class="btn" aria-pressed="false" style="border: 0; border-radius: 0">Ordinateur</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="mission" class="lbl">Mission donnée aux participants</label>
+<textarea id="mission" rows="4" style="font: 15px/1.45 Inter, system-ui, sans-serif; padding: 12px; border: 1.5px solid #9A9A93; border-radius: 8px; resize: vertical; background: #FFFFFF; color: #1F1F1C">Tu as réservé un Paris → Genève pour le 12 mars. Finalement, tu ne peux partir que le 13. Fais le nécessaire.</textarea>
+<div class="muted" style="font-size: 12px; text-align: right">108 / 200</div>
+<div style="display: flex; gap: 12px; align-items: flex-start; background: #FFFFFF; border: 1.5px dashed #9A9A93; border-radius: 8px; padding: 12px">
+<span class="pin">3</span>
+<p style="margin: 0; font-size: 13px">Décris un <strong>objectif</strong>, pas un bouton. Évite les mots écrits sur la maquette (« Modifier », « Changer la date ») : ils souffleraient la réponse.</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 8px"><span class="lbl">Bonne réponse</span><span class="pin">4</span></div>
+<div class="box" style="padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<span style="font-size: 14px">1 zone dessinée · menu « ⋯ »</span>
+<button class="btn" style="padding: 8px 12px; font-size: 13px; border-color: #9A9A93">+ Autre chemin juste</button>
+</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 4px; flex-wrap: wrap">
+<span class="muted" style="font-size: 13px">Enregistré automatiquement</span>
+<a href="D3-Pari.dc.html" class="btn btn-p" style="text-decoration: none">Suivant : ton pari →</a>
+</div>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

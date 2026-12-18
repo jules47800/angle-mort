@@ -1,0 +1,47 @@
+# Parcours et écrans — Angle mort
+
+## Les acteurs
+
+| Acteur | Appareil | Objectif |
+|---|---|---|
+| **Designer** | Ordinateur | Savoir si son interface est comprise, et si son intuition est juste |
+| **Participant** | Téléphone (via QR code) | Faire la mission en 30 secondes, sans compte |
+| **Salle** (vidéoprojecteur) | Écran partagé | Suivre la séance, puis vivre la révélation |
+| **Panel IA** | — | Personas simulés qui passent le test avant les humains |
+
+## Parcours du designer
+
+```
+Tableau de bord
+  └─ Nouveau test
+       1. Maquette & mission   (import, format, mission, bonne réponse)
+       2. Ton pari             (taux de réussite + zones à risque) → SCELLÉ  [DEC-03]
+       3. Panel IA             (personas, lancement) → résultats CACHÉS
+       4. Séance               (QR code, compteur, clore)                    [DEC-04]
+       5. Révélation           (chiffres → carte → angle mort)
+       6. Rapport              (diagnostic IA, correctif, test v2)            [DEC-09]
+```
+
+## Parcours du participant
+
+```
+Scan QR → Accueil (« on teste l'interface, pas toi ») → Mission → Maquette (1 tap)
+        → Confiance (3 boutons) → Merci, regarde l'écran
+```
+
+## Liste des écrans (wireframes v1)
+
+| Écran | Fichier du canvas | Format |
+|---|---|---|
+| D1 Tableau de bord | `Main.dc.html` | Ordinateur |
+| D2 Maquette & mission | `D2-Mission.dc.html` | Ordinateur |
+| D3 Ton pari | `D3-Pari.dc.html` | Ordinateur |
+| D4 Panel IA | `D4-Panel.dc.html` | Ordinateur |
+| S1 Salle — séance en cours | `S1-Salle.dc.html` | Vidéoprojecteur 16:9 |
+| P1→P5 Participant | `P-Participant.dc.html` | 5 téléphones |
+| R1 Révélation — chiffres | `R1-Chiffres.dc.html` | Vidéoprojecteur |
+| R2 Révélation — carte | `R2-Carte.dc.html` | Vidéoprojecteur |
+| R3 Révélation — angle mort | `R3-Angle-mort.dc.html` | Vidéoprojecteur |
+| D5 Rapport & diagnostic IA | `D5-Rapport.dc.html` | Ordinateur |
+
+Les données affichées dans les wireframes (34 participants, 32 %, etc.) sont des **exemples** pour juger la mise en page, pas des résultats.

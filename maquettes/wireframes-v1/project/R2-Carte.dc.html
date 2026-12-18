@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>R2 Révélation la carte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#3A3A36}a:hover{color:#1F1F1C}
+.wf{font-family:Inter,system-ui,sans-serif;color:#1F1F1C;background:#F4F4F1;line-height:1.35}
+.ph{background-color:#E9E9E4;background-image:linear-gradient(to top right,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px)),linear-gradient(to top left,transparent calc(50% - 1px),#BDBDB6 50%,transparent calc(50% + 1px));border:1.5px solid #9A9A93}
+.ln{height:8px;border-radius:4px;background:#D6D6D0}
+.btn{font:700 18px/1 Inter,system-ui,sans-serif;padding:16px 24px;border-radius:10px;border:2px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;cursor:pointer}
+.btn-p{background:#1F1F1C;color:#FFFFFF}
+.tg{font:600 16px/1 Inter,system-ui,sans-serif;padding:10px 14px;border-radius:999px;border:2px solid #1F1F1C;background:#FFFFFF;color:#1F1F1C;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tg[aria-pressed="true"]{background:#1F1F1C;color:#FFFFFF}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#2457D6;color:#FFFFFF;font:700 14px/1 Inter,system-ui,sans-serif;flex:none}
+.muted{color:#5E5E58}
+.blob{position:absolute;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.ia{position:absolute;border-radius:50%;border:3px dashed #1F1F1C;transform:translate(-50%,-50%);pointer-events:none}
+.jury{position:absolute;width:12px;height:12px;border-radius:50%;background:#1F1F1C;border:2.5px solid #FFFFFF;transform:translate(-50%,-50%)}
+</style>
+</helmet>
+<div class="wf" style="width: 1280px; height: 720px; box-sizing: border-box; padding: 36px 56px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 12px"><div class="ph" style="width: 30px; height: 30px; border-radius: 6px" aria-hidden="true"></div><strong style="font-size: 20px">Angle mort</strong></div>
+<div class="muted" style="font-size: 18px; font-weight: 600">Révélation 2 / 3</div>
+</div>
+<h1 style="margin: 0; font-size: 40px; line-height: 1.1">Où les gens ont-ils touché en premier ?</h1>
+<div style="flex: 1; display: flex; gap: 48px; min-height: 0">
+<div style="position: relative; width: 260px; height: 520px; flex: none; border: 2px solid #1F1F1C; border-radius: 30px; background: #FFFFFF; box-sizing: border-box; padding: 20px 14px; display: flex; flex-direction: column; gap: 12px; align-self: flex-start">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="font-weight: 700">‹</span><strong>Mes voyages</strong></div>
+<div style="border: 1.5px solid #9A9A93; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 6px">
+<div style="font-size: 11px"><strong>Paris → Genève</strong><div class="muted">Jeu. 12 mars · 08:14</div><div class="muted">2e classe</div></div>
+<div style="align-self: flex-start; background: #1F1F1C; color: #FFFFFF; font-weight: 700; padding: 6px 8px; border-radius: 7px; font-size: 13px">49 €</div>
+</div>
+<div style="display: flex; gap: 6px; align-items: center">
+<div style="flex: 1; border: 1.5px solid #1F1F1C; border-radius: 7px; padding: 6px; text-align: center; font-size: 11px; font-weight: 600">Voir le billet</div>
+<div style="width: 30px; height: 28px; border: 1.5px solid #9A9A93; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px">⋯</div>
+</div>
+</div>
+<div style="font-size: 11px; font-weight: 600; margin-top: 4px">Services</div>
+<div style="display: flex; gap: 8px; align-items: center"><div class="ph" style="width: 26px; height: 26px; border-radius: 5px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 8px; align-items: center"><div class="ph" style="width: 26px; height: 26px; border-radius: 5px"></div><div class="ln" style="flex: 1"></div></div>
+<div style="display: flex; gap: 8px; align-items: center"><div class="ph" style="width: 26px; height: 26px; border-radius: 5px"></div><div class="ln" style="flex: 1"></div></div>
+<div class="blob" style="left: 207px; top: 76px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(31,31,28,.72) 0%, rgba(31,31,28,.35) 45%, rgba(31,31,28,0) 70%)"></div>
+<div class="blob" style="left: 110px; top: 128px; width: 76px; height: 76px; background: radial-gradient(circle, rgba(31,31,28,.45) 0%, rgba(31,31,28,.18) 45%, rgba(31,31,28,0) 70%)"></div>
+<div class="blob" style="left: 215px; top: 130px; width: 80px; height: 80px; background: radial-gradient(circle, rgba(31,31,28,.55) 0%, rgba(31,31,28,.22) 45%, rgba(31,31,28,0) 70%)"></div>
+<div class="ia" style="left: 215px; top: 128px; width: 60px; height: 60px"></div>
+<div class="ia" style="left: 110px; top: 128px; width: 50px; height: 50px"></div>
+<div class="jury" style="left: 199px; top: 72px"></div>
+<div class="jury" style="left: 215px; top: 80px"></div>
+<div class="jury" style="left: 207px; top: 64px"></div>
+<div class="jury" style="left: 219px; top: 131px"></div>
+<div class="jury" style="left: 112px; top: 125px"></div>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 20px; min-width: 0">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700">Couches <span class="pin">1</span></div>
+<div role="group" aria-label="Couches affichées" style="display: flex; gap: 10px; flex-wrap: wrap">
+<button class="tg" aria-pressed="true"><span style="width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #FFFFFF 0%, #9A9A93 100%)" aria-hidden="true"></span>Étudiants (34)</button>
+<button class="tg" aria-pressed="true"><span style="width: 12px; height: 12px; border-radius: 50%; background: #FFFFFF; border: 2px solid #1F1F1C" aria-hidden="true"></span>Jury (5)<span class="pin" style="width: 24px; height: 24px; font-size: 12px">4</span></button>
+<button class="tg" aria-pressed="true"><span style="width: 14px; height: 14px; border-radius: 50%; border: 2.5px dashed currentColor" aria-hidden="true"></span>Panel IA<span class="pin" style="width: 24px; height: 24px; font-size: 12px">2</span></button>
+<button class="tg" aria-pressed="false"><span style="width: 14px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(45deg, #1F1F1C 0 2px, transparent 2px 5px); border: 1.5px solid #1F1F1C" aria-hidden="true"></span>Ton pari</button>
+</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px">
+<div style="border: 2px solid #1F1F1C; border-radius: 14px; padding: 16px; background: #FFFFFF"><div style="font-size: 44px; font-weight: 800; line-height: 1">18</div><div style="font-size: 16px; margin-top: 6px">ont touché <strong>le prix</strong></div><div class="muted" style="font-size: 14px; margin-top: 4px">ta zone R1 · bien vue</div></div>
+<div style="border: 2px solid #1F1F1C; border-radius: 14px; padding: 16px; background: #FFFFFF"><div style="font-size: 44px; font-weight: 800; line-height: 1">11</div><div style="font-size: 16px; margin-top: 6px">ont trouvé <strong>le menu ⋯</strong></div><div class="muted" style="font-size: 14px; margin-top: 4px">la bonne réponse</div></div>
+<div style="border: 2px solid #1F1F1C; border-radius: 14px; padding: 16px; background: #FFFFFF"><div style="font-size: 44px; font-weight: 800; line-height: 1">5</div><div style="font-size: 16px; margin-top: 6px">ont choisi <strong>Voir le billet</strong></div><div class="muted" style="font-size: 14px; margin-top: 4px">ta zone R2</div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700">Intensité des clics <span class="pin">3</span></div>
+<div style="height: 16px; border-radius: 8px; border: 1.5px solid #9A9A93; background: linear-gradient(90deg, #F4F4F1, #1F1F1C)" aria-hidden="true"></div>
+<div class="muted" style="display: flex; justify-content: space-between; font-size: 14px"><span>peu</span><span>beaucoup</span></div>
+</div>
+<div style="margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 16px">
+<div style="font-size: 20px; font-weight: 700">Le panel IA a surtout visé le menu : il n'a pas vu le piège du prix.</div>
+<a href="R3-Angle-mort.dc.html" class="btn btn-p" style="text-decoration: none; white-space: nowrap">Suivant : l'angle mort →</a>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
