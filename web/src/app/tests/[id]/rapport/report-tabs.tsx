@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { BlindSpotSummary, gapSentence, MapView, mapSentence, Matrix, Numbers } from "@/components/reveal-parts";
 import { Shot, ZoneBox } from "@/components/shot";
 import type { ClientReport } from "@/lib/load";
-import { personaById } from "@/lib/personas";
 import { inRect } from "@/lib/results";
 import { CONFIDENCE_LABELS, type Hypothesis } from "@/lib/types";
 import { usePoll, type TestStatus } from "@/lib/use-poll";
@@ -539,7 +538,7 @@ function Participants({ report }: { report: ClientReport }) {
               <tbody>
                 {panel.map((p, i) => (
                   <tr key={i}>
-                    <td>{personaById(p.persona)?.name ?? p.persona}</td>
+                    <td>{p.personaName}</td>
                     <td>{p.element}</td>
                     <td>{CONFIDENCE_LABELS[p.confidence]}</td>
                     <td>{p.success ? "Réussi" : "Raté"}</td>

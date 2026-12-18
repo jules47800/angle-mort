@@ -119,6 +119,18 @@ CREATE TABLE IF NOT EXISTS agent_runs (
 
 CREATE INDEX IF NOT EXISTS idx_agent_runs_test ON agent_runs(test_id);
 -- v3 : colonnes source_url, page_elements, audit (migration ci-dessous)
+
+CREATE TABLE IF NOT EXISTS personas (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  initials TEXT NOT NULL,
+  aisance INTEGER NOT NULL,
+  rythme INTEGER NOT NULL,
+  vue INTEGER NOT NULL,
+  tags TEXT NOT NULL DEFAULT '[]',
+  behavior TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_participants_test ON participants(test_id);
 CREATE INDEX IF NOT EXISTS idx_panel_answers_test ON panel_answers(test_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_test ON sessions(test_id);

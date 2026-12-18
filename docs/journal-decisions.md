@@ -51,6 +51,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-44 | Lien à partager : information avant le test et droit de retrait, sans mur de consentement | Proposé (répond à Q-09) |
 | DEC-45 | Source URL : capture par robot, éléments cliquables, audit WCAG, agents qui lisent l'accessibilité | Validé (DEC-19, étape 2) |
 | DEC-46 | Source GitHub : écrans repérés, audit du code, propositions de l'IA validées par le designer | Validé (DEC-19, étape 3) |
+| DEC-47 | Page Personas : créer ses personas par curseurs de comportement, texte modèle retouchable | Validé (maquette D4) |
 
 ---
 
@@ -367,6 +368,12 @@ Troisième source (DEC-19). Plutôt que de recompiler l'app, ce qui est fragile 
 Confiance (Q-10) : dépôts publics seulement, lecture seule par l'API publique de GitHub, **aucun jeton demandé, aucune copie gardée** ; la page le dit avant l'analyse, en une phrase. Demander un accès en écriture, ou même en lecture à des dépôts privés, aurait été disproportionné pour un test du premier clic.
 
 Essai réel sur `shadcn-ui/taxonomy` : 14 écrans, 4 propositions (tarifs, facturation, inscription, tableau de bord), un contour de focus supprimé relevé. Disponible aussi dans le MCP (`analyze_repo`, et `create_test` avec `page_url`).
+
+## DEC-47 — Créer ses personas
+
+La page « Personas » (lien dans l'en-tête, et « + Créer un persona » depuis le panel) montre les six personas de base et ceux du designer. Créer un persona, c'est régler **trois curseurs de comportement** (aisance numérique, rythme, vue) et noter des habitudes. Le texte envoyé au modèle est **rédigé à partir des curseurs**, visible avant d'enregistrer, et retouchable. Le rappel sous le champ demande de garder des comportements, pas des clichés d'âge ou de genre (DEC-07) : un test unitaire vérifie que le texte généré ne parle jamais d'âge.
+
+Six personas personnels au plus : chaque persona passe chaque test, et le coût du panel suit. Les personas de base ne se retirent pas, pour garder des panels comparables d'un test à l'autre.
 
 ---
 

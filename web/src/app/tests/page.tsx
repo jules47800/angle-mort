@@ -18,6 +18,9 @@ export default function Page() {
           <Link href="/tests" aria-current="page" style={{ textDecoration: "underline", textUnderlineOffset: 6, textDecorationThickness: 2 }}>
             Tests
           </Link>
+          <Link href="/personas" style={{ textDecoration: "none" }}>
+            Personas
+          </Link>
         </nav>
       </BrandHeader>
       <Suspense fallback={<PageFallback />}>

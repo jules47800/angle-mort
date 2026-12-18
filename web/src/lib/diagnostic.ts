@@ -1,7 +1,7 @@
 import "server-only";
 import { loadReport } from "./load";
 import { completeJson, DIAGNOSTIC_MODEL, imageDataUrl } from "./openrouter";
-import { personaById } from "./personas";
+import { personaName } from "./persona-store";
 import { cleanHypotheses, type Raw } from "./diagnostic-quality";
 import { createDiagnostic, finishDiagnostic } from "./repo";
 import type { Diagnostic, Rect } from "./types";
@@ -119,7 +119,7 @@ function brief(r: Report, zoneNames: string[]): string {
           tombees_dans_le_piege_de_l_angle_mort: results.panel.trapped,
           dont_sures_d_elles: results.panel.sureTrapped,
           par_persona: [...perPersona.entries()].map(([pid, e]) => ({
-            persona: personaById(pid)?.name ?? pid,
+            persona: personaName(pid),
             reussite: `${e.ok} sur ${e.n}`,
             elements_touches: [...new Set(e.elements)].slice(0, 3),
           })),

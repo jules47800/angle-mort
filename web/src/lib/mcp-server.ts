@@ -14,7 +14,7 @@ import { reviewMission } from "./mission-review";
 import { writeUpload } from "./media";
 import { joinBase } from "./network";
 import { estimatePanel, startPanel } from "./panel";
-import { personaById } from "./personas";
+import { personaName } from "./persona-store";
 import {
   createTest,
   getTest,
@@ -240,7 +240,7 @@ export function buildMcpServer(request?: Request): McpServer {
     "run_panel",
     {
       title: "Lancer le panel IA",
-      description: "Six personas comportementaux passent le test plusieurs fois. Les réponses restent scellées jusqu'à la révélation.",
+      description: "Les personas comportementaux (six de base, plus ceux du designer) passent le test plusieurs fois. Les réponses restent scellées jusqu'à la révélation.",
       inputSchema: z.object({ id: testId, passages: z.number().int().min(1).max(10).default(5).describe("Passages par persona") }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
@@ -364,7 +364,7 @@ export function buildMcpServer(request?: Request): McpServer {
           .map((a) => ({ modele: a.model, reussi: a.success, confiance: a.confidence, element: a.element, aurait_repondu: a.answer })),
         personas: [...new Set(r.panelAnswers.map((p) => p.persona))].map((pid) => {
           const own = r.panelAnswers.filter((p) => p.persona === pid);
-          return { persona: personaById(pid)?.name ?? pid, reussite: `${own.filter((p) => p.success).length} / ${own.length}` };
+          return { persona: personaName(pid), reussite: `${own.filter((p) => p.success).length} / ${own.length}` };
         }),
         rapport: link(`/tests/${id}/rapport`),
       });

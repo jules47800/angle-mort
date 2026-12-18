@@ -1,5 +1,6 @@
 import "server-only";
-import { PERSONAS, type Persona } from "./personas";
+import { allPersonas } from "./persona-store";
+import type { Persona } from "./personas";
 import { completeJson, imageDataUrl, PANEL_MODEL } from "./openrouter";
 import { addPanelAnswer, bumpRun, createRun, finishRun, listPanelAnswers } from "./repo";
 import { isSuccess } from "./results";
@@ -52,8 +53,8 @@ async function pool<T>(items: T[], size: number, worker: (item: T) => Promise<vo
   );
 }
 
-export function estimatePanel(passes: number) {
-  const total = PERSONAS.length * passes;
+export function estimatePanel(passes: number, personas = 6) {
+  const total = personas * passes;
   // ≈ 2 100 jetons en entrée (image comprise) et 400 en sortie (réflexion courte comprise), aux tarifs du modèle par défaut.
   const dollars = total * (2100 * 0.83e-6 + 400 * 4.13e-6);
   return { total, euros: Math.max(0.01, dollars * 0.92), seconds: Math.ceil(total / 5) * 4 };
@@ -61,15 +62,16 @@ export function estimatePanel(passes: number) {
 
 /** Lance le panel sans attendre la fin : l'interface suit la progression par sondage. */
 export function startPanel(test: Test, passes: number): PanelRun {
-  const run = createRun(test.id, PANEL_MODEL, passes, PERSONAS.length * passes);
-  void execute(test, run).catch((e: unknown) => finishRun(run.id, "error", e instanceof Error ? e.message : String(e)));
+  const personas = allPersonas();
+  const run = createRun(test.id, PANEL_MODEL, passes, personas.length * passes);
+  void execute(test, run, personas).catch((e: unknown) => finishRun(run.id, "error", e instanceof Error ? e.message : String(e)));
   return run;
 }
 
-async function execute(test: Test, run: PanelRun): Promise<void> {
+async function execute(test: Test, run: PanelRun, personas: Persona[]): Promise<void> {
   if (!test.image) throw new Error("Aucune maquette à tester");
   const imageUrl = await imageDataUrl(test.image);
-  const jobs = PERSONAS.flatMap((persona) => Array.from({ length: run.passes }, (_, i) => ({ persona, pass: i + 1 })));
+  const jobs = personas.flatMap((persona) => Array.from({ length: run.passes }, (_, i) => ({ persona, pass: i + 1 })));
   let lastError: string | null = null;
 
   await pool(jobs, 5, async ({ persona, pass }) => {

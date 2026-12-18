@@ -6,6 +6,7 @@ import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
 import { imageInfo } from "../src/lib/image-size.ts";
 import { quote } from "../src/lib/pricing.ts";
 import { auditSource, detectRoutes, parseRepo } from "../src/lib/github-parse.ts";
+import { describePersona, initialsOf } from "../src/lib/persona-text.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -161,5 +162,20 @@ describe("github > parseRepo", () => {
   it("reads owner and name from a GitHub address", () => {
     assert.deepEqual(parseRepo("https://github.com/jules47800/angle-mort.git"), { owner: "jules47800", name: "angle-mort" });
     assert.equal(parseRepo("https://gitlab.com/a/b"), null);
+  });
+});
+
+describe("personas > describePersona", () => {
+  it("writes behaviour from the sliders, not from age", () => {
+    const text = describePersona({ aisance: 20, rythme: 90, vue: 30 }, ["Android"]);
+    assert.match(text, /peu à l'aise/);
+    assert.match(text, /pressé/);
+    assert.match(text, /petits textes/);
+    assert.match(text, /Android/);
+    assert.doesNotMatch(text, /ans\b|âgé|senior/);
+  });
+  it("makes two-letter initials", () => {
+    assert.equal(initialsOf("Comparateur de prix"), "CD");
+    assert.equal(initialsOf("pressé"), "PR");
   });
 });

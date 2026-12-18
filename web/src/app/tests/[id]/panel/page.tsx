@@ -4,7 +4,8 @@ import { io } from "next/cache";
 import { PageFallback, Steps, TestHeader } from "@/components/chrome";
 import { AGENT_MODELS, PANEL_MODEL, hasKey } from "@/lib/openrouter";
 import { estimatePanel } from "@/lib/panel";
-import { PERSONAS } from "@/lib/personas";
+import Link from "next/link";
+import { allPersonas } from "@/lib/persona-store";
 import { getTest, latestAgentRuns, latestRun, listSessions, testState } from "@/lib/repo";
 import { AgentControl } from "./agent-control";
 import { PanelControl } from "./panel-control";
@@ -38,6 +39,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!test.sealedAt) redirect(`/tests/${id}/pari`);
   const sessions = listSessions(id);
   const run = latestRun(id);
+  const personas = allPersonas();
   const agents = latestAgentRuns(id);
   // Lu après io() : c'est l'heure de la requête, pas celle du build.
   // eslint-disable-next-line react-hooks/purity
@@ -63,14 +65,17 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
           <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-end", gap: 16 }}>
             <div className="stack" style={{ gap: 6 }}>
               <span className="lab">Étape 3 · Panel IA</span>
-              <h1 className="h1">{PERSONAS.length} personas vont passer ton test</h1>
+              <h1 className="h1">{personas.length} personas vont passer ton test</h1>
               <p className="muted" style={{ fontSize: 14, maxWidth: 560 }}>
                 Des utilisateurs simulés, définis par leur façon de faire, pas par leur âge. Ils passent avant les humains.
               </p>
             </div>
+            <Link href="/personas" className="btn2 sm thin dash">
+              + Créer un persona
+            </Link>
           </div>
           <div className="personas">
-            {PERSONAS.map((p) => (
+            {personas.map((p) => (
               <article key={p.id} className="card pc">
                 <div className="row" style={{ gap: 10 }}>
                   <div className="av" aria-hidden="true">
@@ -98,7 +103,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
             model={run?.model ?? PANEL_MODEL}
             hasKey={hasKey()}
             initial={run && { status: run.status, done: run.done, failed: run.failed, total: run.total, error: run.error }}
-            estimates={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => estimatePanel(n))}
+            estimates={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => estimatePanel(n, personas.length))}
+            personaCount={personas.length}
           />
           <p className="muted note" style={{ fontSize: 13 }}>
             Les réponses du panel restent scellées jusqu&apos;à la révélation, comme ton pari.

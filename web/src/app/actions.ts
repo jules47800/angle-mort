@@ -12,6 +12,8 @@ import { openTestSession, revealTest, sealBet } from "@/lib/commands";
 import { startDiagnostic } from "@/lib/diagnostic";
 import { generateFixV2 } from "@/lib/fix-v2";
 import { reviewMission } from "@/lib/mission-review";
+import { createPersona, customPersonas, deletePersona } from "@/lib/persona-store";
+import { initialsOf } from "@/lib/persona-text";
 import { startPanel } from "@/lib/panel";
 import {
   closeAllSessions,
@@ -214,4 +216,29 @@ export async function createFromProposalAction(input: {
   } catch (e) {
     return { ok: true, id: t.id, warning: `Capture impossible (${message(e)}) : importe l'écran à la main.` };
   }
+}
+
+/** Personas du designer (DEC-47) : des curseurs de comportement et un texte pour le modèle. */
+export async function createPersonaAction(input: { name: string; aisance: number; rythme: number; vue: number; tags: string[]; behavior: string }): Promise<{ ok: boolean; error?: string }> {
+  const name = input.name.trim().slice(0, 30);
+  const behavior = input.behavior.trim().slice(0, 600);
+  if (!name) return { ok: false, error: "Donne un nom à ton persona." };
+  if (behavior.length < 20) return { ok: false, error: "Décris son comportement en une ou deux phrases." };
+  if (customPersonas().length >= 6) return { ok: false, error: "Six personas à toi au plus : le panel coûterait trop cher." };
+  const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(Number(n) || 0)));
+  createPersona({
+    name,
+    initials: initialsOf(name),
+    traits: { aisance: clamp(input.aisance), rythme: clamp(input.rythme), vue: clamp(input.vue) },
+    tags: input.tags.map((t) => t.trim().slice(0, 30)).filter(Boolean).slice(0, 4),
+    behavior,
+  });
+  refresh();
+  return { ok: true };
+}
+
+export async function deletePersonaAction(id: string) {
+  // Les personas de base ne sont pas en base : seuls ceux du designer peuvent être retirés.
+  if (id.startsWith("perso-")) deletePersona(id);
+  refresh();
 }

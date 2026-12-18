@@ -9,6 +9,7 @@ import {
   listSessions,
   testState,
 } from "./repo";
+import { personaName } from "./persona-store";
 import { computeResults } from "./results";
 
 /** Tout ce qu'il faut pour afficher la révélation ou le rapport d'un test. */
@@ -66,6 +67,7 @@ export function clientReport(r: Report) {
       confidence: p.confidence,
       success: p.success,
       persona: p.persona,
+      personaName: personaName(p.persona),
       element: p.element,
       thought: p.thought,
     })),

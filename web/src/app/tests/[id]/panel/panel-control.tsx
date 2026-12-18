@@ -15,12 +15,14 @@ export function PanelControl({
   hasKey,
   initial,
   estimates,
+  personaCount,
 }: {
   testId: string;
   model: string;
   hasKey: boolean;
   initial: RunState | null;
   estimates: { total: number; euros: number; seconds: number }[];
+  personaCount: number;
 }) {
   const [passes, setPasses] = useState(5);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +113,7 @@ export function PanelControl({
       <div className="stack" style={{ borderTop: "1px solid #D9D6CF", paddingTop: 14, gap: 6 }}>
         <span className="lab">Avant de lancer</span>
         <div style={{ fontSize: 14 }}>
-          6 personas × {passes} passage{passes > 1 ? "s" : ""} = <strong className="mono">{est.total} réponses</strong>
+          {personaCount} personas × {passes} passage{passes > 1 ? "s" : ""} = <strong className="mono">{est.total} réponses</strong>
         </div>
         <div style={{ fontSize: 14 }}>
           Coût estimé : <strong className="mono">≈ {euros(est.euros)}</strong> · environ {est.seconds < 60 ? `${est.seconds} s` : `${Math.round(est.seconds / 60)} min`}
