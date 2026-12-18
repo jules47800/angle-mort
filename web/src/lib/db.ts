@@ -118,6 +118,7 @@ CREATE TABLE IF NOT EXISTS agent_runs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_agent_runs_test ON agent_runs(test_id);
+-- v3 : colonnes source_url, page_elements, audit (migration ci-dessous)
 CREATE INDEX IF NOT EXISTS idx_participants_test ON participants(test_id);
 CREATE INDEX IF NOT EXISTS idx_panel_answers_test ON panel_answers(test_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_test ON sessions(test_id);
@@ -128,6 +129,9 @@ function migrate(conn: DatabaseSync): void {
   conn.exec(SCHEMA);
   const cols = (conn.prepare("PRAGMA table_info(tests)").all() as { name: string }[]).map((c) => c.name);
   if (!cols.includes("image_source")) conn.exec("ALTER TABLE tests ADD COLUMN image_source TEXT NOT NULL DEFAULT 'import'");
+  if (!cols.includes("source_url")) conn.exec("ALTER TABLE tests ADD COLUMN source_url TEXT");
+  if (!cols.includes("page_elements")) conn.exec("ALTER TABLE tests ADD COLUMN page_elements TEXT NOT NULL DEFAULT '[]'");
+  if (!cols.includes("audit")) conn.exec("ALTER TABLE tests ADD COLUMN audit TEXT NOT NULL DEFAULT '[]'");
 }
 
 function open(): DatabaseSync {

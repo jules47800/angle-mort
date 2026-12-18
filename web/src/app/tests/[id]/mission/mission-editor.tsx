@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DrawableShot } from "@/components/drawable-shot";
 import { ZoneBox } from "@/components/shot";
-import type { CorrectZone, Format, MissionReview, Test } from "@/lib/types";
+import Link from "next/link";
+import type { AuditIssue, CorrectZone, Format, MissionReview, PageElement, Test } from "@/lib/types";
 import { deleteTestAction, reviewMissionAction, saveMissionAction } from "../../../actions";
 
 const time = (iso: string) => new Date(iso).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
@@ -20,7 +21,7 @@ const PROBLEM_LABELS: Record<MissionReview["problemes"][number]["type"], string>
 
 export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean }) {
   const router = useRouter();
-  const [image, setImage] = useState({ file: test.image, w: test.imageW ?? 0, h: test.imageH ?? 0, name: !test.image ? "" : test.imageSource === "ia" ? "Retouchée par l'IA, à vérifier" : test.imageSource === "demo" ? "Maquette de démo" : "Maquette importée" });
+  const [image, setImage] = useState({ file: test.image, w: test.imageW ?? 0, h: test.imageH ?? 0, name: !test.image ? "" : test.imageSource === "ia" ? "Retouchée par l'IA, à vérifier" : test.imageSource === "demo" ? "Maquette de démo" : test.imageSource === "url" ? "Capture du robot" : "Maquette importée" });
   const [title, setTitle] = useState(test.title);
   const [format, setFormat] = useState<Format>(test.format);
   const [mission, setMission] = useState(test.mission);
@@ -35,6 +36,36 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
   const [review, setReview] = useState<MissionReview | null>(null);
   const [reviewError, setReviewError] = useState<string | null>(null);
   const [reviewing, startReview] = useTransition();
+  // Source URL (DEC-45) : le robot capture la page, relève ses éléments cliquables et audite son code.
+  const [source, setSource] = useState<"maquette" | "url" | "github">(test.imageSource === "url" ? "url" : "maquette");
+  const [pageUrl, setPageUrl] = useState(test.sourceUrl ?? "");
+  const [elements, setElements] = useState<PageElement[]>(test.pageElements);
+  const [audit, setAudit] = useState<AuditIssue[]>(test.audit);
+  const [capturing, setCapturing] = useState(false);
+
+  async function capture() {
+    setError(null);
+    setCapturing(true);
+    try {
+      const res = await fetch(`/api/tests/${test.id}/capture`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: pageUrl, format }),
+      });
+      const json = (await res.json()) as { image?: string; w?: number; h?: number; title?: string; url?: string; elements?: PageElement[]; audit?: AuditIssue[]; error?: string };
+      if (!res.ok || !json.image) throw new Error(json.error ?? "Capture impossible");
+      setImage({ file: json.image, w: json.w!, h: json.h!, name: "Capture du robot" });
+      setElements(json.elements ?? []);
+      setAudit(json.audit ?? []);
+      if (json.title && title === "Nouveau test") setTitle(json.title.slice(0, 80));
+      setZones([]);
+      setDrawing(true);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Capture impossible");
+    } finally {
+      setCapturing(false);
+    }
+  }
   const fileInput = useRef<HTMLInputElement>(null);
   const first = useRef(true);
 
@@ -100,7 +131,9 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
               </button>
               {drawing && (
                 <span className="muted" style={{ fontSize: 13 }}>
-                  Glisse pour tracer un cadre, ou clique sur l&apos;élément.
+                  {source === "url" && elements.length
+                    ? "Clique sur un élément en pointillés : la zone l'épouse. Ou glisse pour tracer un cadre."
+                    : "Glisse pour tracer un cadre, ou clique sur l'élément."}
                 </span>
               )}
             </div>
@@ -112,6 +145,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
                 format={format}
                 width={shotWidth}
                 drawing={drawing}
+                snapRects={source === "url" ? elements : []}
                 label="Maquette : dessine la zone de la bonne réponse"
                 onDraw={(r) => {
                   setZones((z) => [...z, { ...r, label: z.length ? `chemin ${z.length + 1}` : "la bonne réponse" }].slice(0, 4));
@@ -127,6 +161,10 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
               La zone en pointillés est la bonne réponse. Un clic dedans (à un doigt près) compte comme une réussite.
             </p>
           </>
+        ) : source === "url" ? (
+          <UrlForm url={pageUrl} setUrl={setPageUrl} format={format} capturing={capturing} onCapture={capture} />
+        ) : source === "github" ? (
+          <GithubCard />
         ) : (
           <label
             className={`dropzone${over ? " over" : ""}`}
@@ -166,12 +204,14 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
         <div className="stack">
           <span className="lab">Ce que tu testes</span>
           <div className="seg" role="group" aria-label="Source du test">
-            <button aria-pressed="true">Maquette</button>
-            <button disabled title="Bientôt : un robot capture les pages publiques (DEC-19)">
-              URL <span className="chip dash" style={{ fontSize: 9, padding: "2px 5px" }}>Bientôt</span>
+            <button aria-pressed={source === "maquette"} onClick={() => setSource("maquette")}>
+              Maquette
             </button>
-            <button disabled title="Bientôt : lecture du code et de la préproduction (DEC-19)">
-              GitHub <span className="chip dash" style={{ fontSize: 9, padding: "2px 5px" }}>Bientôt</span>
+            <button aria-pressed={source === "url"} onClick={() => setSource("url")}>
+              URL
+            </button>
+            <button aria-pressed={source === "github"} onClick={() => setSource("github")}>
+              GitHub
             </button>
           </div>
           {image.file && (
@@ -183,9 +223,15 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
                   {image.w} × {image.h} px
                 </div>
               </div>
-              <button className="btn2 sm" onClick={() => fileInput.current?.click()} disabled={uploading}>
-                {uploading ? "Import…" : "Remplacer"}
-              </button>
+              {source === "url" ? (
+                <button className="btn2 sm" onClick={() => void capture()} disabled={capturing || !pageUrl}>
+                  {capturing ? "Capture…" : "Recapturer"}
+                </button>
+              ) : (
+                <button className="btn2 sm" onClick={() => fileInput.current?.click()} disabled={uploading}>
+                  {uploading ? "Import…" : "Remplacer"}
+                </button>
+              )}
               <input
                 ref={fileInput}
                 type="file"
@@ -199,6 +245,36 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
             </div>
           )}
         </div>
+
+        {source === "url" && image.file && (
+          <div className="stack">
+            <label htmlFor="page-url" className="lab">
+              Page capturée
+            </label>
+            <input id="page-url" className="field mono" style={{ fontSize: 13 }} value={pageUrl} onChange={(e) => setPageUrl(e.target.value)} />
+            {audit.length > 0 ? (
+              <div className="card stack" style={{ padding: 14, gap: 10 }}>
+                <span className="lab">Ce que le robot a lu dans le code</span>
+                {audit.map((a) => (
+                  <details key={a.code}>
+                    <summary style={{ fontSize: 14, cursor: "pointer" }}>
+                      <strong className="mono">{a.count}</strong> {a.label} <span className="muted mono">· WCAG {a.wcag}</span>
+                    </summary>
+                    <ul className="muted" style={{ fontSize: 13, margin: "6px 0 0", paddingLeft: 18 }}>
+                      {a.examples.map((x, i) => (
+                        <li key={i}>{x}</li>
+                      ))}
+                    </ul>
+                  </details>
+                ))}
+              </div>
+            ) : (
+              <p className="muted" style={{ fontSize: 13 }}>
+                Le robot n&apos;a rien relevé dans le code de cet écran. {elements.length} élément{elements.length > 1 ? "s" : ""} cliquable{elements.length > 1 ? "s" : ""}.
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="stack">
           <span className="lab">Format</span>
@@ -380,5 +456,52 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
         </form>
       </section>
     </main>
+  );
+}
+
+function UrlForm({ url, setUrl, format, capturing, onCapture }: { url: string; setUrl: (u: string) => void; format: Format; capturing: boolean; onCapture: () => void }) {
+  return (
+    <form
+      className="dropzone"
+      style={{ cursor: "default", alignItems: "stretch", textAlign: "left" }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onCapture();
+      }}
+    >
+      <span className="lab">Une page en ligne</span>
+      <strong className="disp" style={{ fontSize: 24 }}>
+        {capturing ? "Le robot ouvre la page…" : "Colle l'adresse de la page à tester"}
+      </strong>
+      <label htmlFor="url-a-capturer" className="sr-only">
+        Adresse de la page
+      </label>
+      <input id="url-a-capturer" className="field mono" type="url" inputMode="url" placeholder="https://" value={url} onChange={(e) => setUrl(e.target.value)} required />
+      <span className="muted" style={{ fontSize: 14 }}>
+        Un robot l&apos;ouvre comme {format === "mobile" ? "un téléphone (390 × 844)" : "un ordinateur (1440 × 900)"} et capture l&apos;écran tel qu&apos;il s&apos;affiche
+        à l&apos;ouverture : c&apos;est ce que voit un participant avant son premier geste. Il relève aussi les éléments cliquables et audite le code. Pages
+        publiques seulement.
+      </span>
+      <button className="btn" style={{ alignSelf: "flex-start" }} disabled={capturing || !url}>
+        {capturing ? "Capture…" : "Capturer la page"}
+      </button>
+    </form>
+  );
+}
+
+function GithubCard() {
+  return (
+    <div className="dropzone" style={{ cursor: "default" }}>
+      <span className="lab">Un dépôt GitHub</span>
+      <strong className="disp" style={{ fontSize: 24 }}>
+        Laisse l&apos;IA proposer quoi tester
+      </strong>
+      <span className="muted" style={{ maxWidth: 480 }}>
+        Angle mort lit ton dépôt public (sans le copier), repère les écrans et propose les missions les plus utiles. Tu choisis, le robot capture la préproduction.
+      </span>
+      <Link className="btn" href="/tests/github">
+        Analyser un dépôt
+      </Link>
+    </div>
   );
 }

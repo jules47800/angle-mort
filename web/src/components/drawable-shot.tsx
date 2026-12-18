@@ -18,6 +18,7 @@ export function DrawableShot({
   onDraw,
   children,
   label,
+  snapRects = [],
 }: {
   image: string;
   imageW: number;
@@ -28,6 +29,8 @@ export function DrawableShot({
   onDraw: (r: Rect) => void;
   children?: ReactNode;
   label: string;
+  /** Éléments cliquables relevés sur une page capturée : un clic dessus en fait la zone exacte. */
+  snapRects?: Rect[];
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [start, setStart] = useState<{ x: number; y: number } | null>(null);
@@ -68,7 +71,13 @@ export function DrawableShot({
       onPointerUp={(e) => {
         if (!start) return;
         let r = rectOf(start, pos(e));
-        if (r.w < 0.02 || r.h < 0.01) {
+        const hit = snapRects
+          .filter((s) => start.x >= s.x && start.x <= s.x + s.w && start.y >= s.y && start.y <= s.y + s.h)
+          .sort((a, b) => a.w * a.h - b.w * b.h)[0];
+        if ((r.w < 0.02 || r.h < 0.01) && hit) {
+          // Clic sur un élément relevé par le robot : la zone épouse l'élément.
+          r = hit;
+        } else if (r.w < 0.02 || r.h < 0.01) {
           // Clic simple : zone par défaut, 40 % de la largeur, centrée sur le point.
           const h = Math.min(0.08, (0.1 * imageW) / imageH);
           r = { x: Math.max(0, start.x - 0.2), y: Math.max(0, start.y - h / 2), w: 0.4, h };
@@ -79,6 +88,7 @@ export function DrawableShot({
       }}
     >
       <Shot image={image} imageW={imageW} imageH={imageH} format={format} width="100%">
+        {drawing && snapRects.map((s, i) => <ZoneBox key={`s${i}`} rect={s} kind="snap" />)}
         {children}
         {draft && <ZoneBox rect={draft} kind="draft" />}
       </Shot>

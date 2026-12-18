@@ -52,6 +52,15 @@ export function startAgentCheck(test: Test, models: string[] = AGENT_MODELS): st
             text: [
               `Demande de ton utilisateur : « ${test.mission} »`,
               `Capture de l'écran ${test.format === "mobile" ? "d'un téléphone" : "d'un ordinateur"} (${test.imageW} × ${test.imageH} px), coordonnées de 0 à 1000 sur chaque axe.`,
+              ...(test.pageElements.length
+                ? [
+                    // Comme un agent de navigation, il lit aussi l'arbre d'accessibilité : un élément sans nom y est muet.
+                    "Éléments interactifs lus dans le code de la page (rôle · nom accessible · position en %) :",
+                    ...test.pageElements
+                      .slice(0, 60)
+                      .map((e) => `- ${e.role} · ${e.name || "(sans nom)"} · ${Math.round((e.x + e.w / 2) * 100)} %, ${Math.round((e.y + e.h / 2) * 100)} %`),
+                  ]
+                : []),
               "Quelle est ta première action ? Puis dis ce que tu répondrais à ton utilisateur à ce stade.",
             ].join("\n"),
             imageUrl,

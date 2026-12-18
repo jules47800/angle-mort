@@ -49,6 +49,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-42 | Page produit W1 codée : vrais chiffres ou exemple étiqueté, calculateur testé | Validé |
 | DEC-43 | Visuels générés (encre, papier, une touche d'orange sur l'angle mort), décoratifs | Validé (demande de Jules, DEC-25) |
 | DEC-44 | Lien à partager : information avant le test et droit de retrait, sans mur de consentement | Proposé (répond à Q-09) |
+| DEC-45 | Source URL : capture par robot, éléments cliquables, audit WCAG, agents qui lisent l'accessibilité | Validé (DEC-19, étape 2) |
 
 ---
 
@@ -343,6 +344,17 @@ Choix : pas de mur de consentement, qui casserait le test de 30 secondes (et fer
 - les réponses sont supprimées avec le test.
 
 À faire valider par l'enseignant ou un juriste : la base légale (intérêt légitime ou consentement) et la durée de conservation exacte pour un vrai déploiement.
+
+## DEC-45 — Source URL : le robot de capture
+
+Deuxième source de test (DEC-19). Le designer colle l'adresse d'une page publique ; un robot (Chrome sans interface, piloté par `puppeteer-core`) l'ouvre au format d'un téléphone (390 × 844) ou d'un ordinateur (1440 × 900) et capture **l'écran tel qu'il s'affiche à l'ouverture** : c'est exactement ce que voit un participant avant son premier geste, donc ce que mesure un test du premier clic.
+
+Le robot lit aussi le code :
+- **les éléments cliquables visibles**, avec leur nom accessible (celui qu'annonce un lecteur d'écran). Pendant le dessin de la bonne réponse, ils apparaissent en pointillés : un clic dessus donne une zone qui épouse l'élément, au lieu d'un cadre à main levée ;
+- **un audit rapide**, rattaché aux critères WCAG : éléments sans nom accessible (4.1.2), cibles de moins de 24 × 24 px (2.5.8), images sans `alt` (1.1.1), textes de moins de 12 px, page sans langue (3.1.1). Les éléments masqués visuellement (liens d'évitement) sont écartés ;
+- pour la **compatibilité agents**, les agents reçoivent la liste des éléments avec leur nom, comme un vrai agent de navigation qui lit l'arbre d'accessibilité : un bouton sans nom devient invisible pour eux. L'accessibilité et la compatibilité agents se rejoignent.
+
+Sécurité : seules les pages publiques sont visitées (adresse résolue et vérifiée, pas d'IP privée), et les requêtes de la page vers le réseau local sont bloquées pendant la capture, pour que l'app ne serve pas de relais vers le réseau de la salle.
 
 ---
 

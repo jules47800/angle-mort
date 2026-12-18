@@ -42,7 +42,7 @@ export const rectStyle = (r: Rect): CSSProperties => ({
   height: `${r.h * 100}%`,
 });
 
-export function ZoneBox({ rect, kind, tag, tagBelow }: { rect: Rect; kind: "correct" | "correct-faint" | "risk" | "fix" | "draft"; tag?: string; tagBelow?: boolean }) {
+export function ZoneBox({ rect, kind, tag, tagBelow }: { rect: Rect; kind: "correct" | "correct-faint" | "risk" | "fix" | "draft" | "snap"; tag?: string; tagBelow?: boolean }) {
   return (
     <>
       <div className={`zone ${kind}`} style={rectStyle(rect)} aria-hidden="true" />

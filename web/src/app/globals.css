@@ -156,6 +156,8 @@ a.step:hover { color: var(--encre); }
 .zone.risk { background-image: repeating-linear-gradient(45deg, rgba(18, 18, 18, 0.16) 0 3px, transparent 3px 8px); }
 .zone.fix { border-width: 2px; background: rgba(255, 255, 255, 0.35); }
 .zone.draft { border-style: solid; background: rgba(18, 18, 18, 0.08); }
+/* Éléments relevés par le robot, montrés pendant le dessin : on clique dessus pour en faire la zone. */
+.zone.snap { border: 1px dotted rgba(18, 18, 18, 0.55); border-radius: 2px; background: rgba(255, 255, 255, 0.12); }
 .ztag {
   position: absolute; font-family: var(--f-mono); font-size: 11px; font-weight: 700; letter-spacing: 0.06em;
   background: var(--encre); color: var(--papier); padding: 3px 7px; border-radius: 2px; white-space: nowrap; transform: translateY(-100%);

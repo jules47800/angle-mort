@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   allowedDevOrigins: [...lanIps, "192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local"],
   devIndicators: false,
+  // Le robot de capture pilote Chrome : on ne l'embarque pas dans le bundle serveur.
+  serverExternalPackages: ["puppeteer-core"],
 };
 
 export default nextConfig;

@@ -10,6 +10,12 @@ export type CorrectZone = Rect & { label: string };
 export type RiskZone = Rect & { label: string; reason: string };
 
 /** Les trois niveaux de confiance, demandés après le clic (DEC-05). */
+/** Élément cliquable relevé par le robot de capture, coordonnées normalisées. */
+export type PageElement = Rect & { name: string; role: string };
+
+/** Problème relevé dans le code d'une page capturée, avec le critère WCAG concerné. */
+export type AuditIssue = { code: string; wcag: string; label: string; count: number; examples: string[] };
+
 export type Confidence = "sur" | "pense" | "devine";
 
 export const CONFIDENCE_LABELS: Record<Confidence, string> = {
@@ -25,8 +31,14 @@ export type Test = {
   title: string;
   format: Format;
   image: string | null;
-  /** D'où vient la maquette : importée, retouchée par l'IA (à vérifier), ou de la démo. */
-  imageSource: "import" | "ia" | "demo";
+  /** D'où vient la maquette : importée, retouchée par l'IA (à vérifier), de la démo, ou capturée sur une URL. */
+  imageSource: "import" | "ia" | "demo" | "url";
+  /** Page capturée par le robot (source URL ou GitHub, DEC-45). */
+  sourceUrl: string | null;
+  /** Éléments cliquables relevés sur la page capturée, avec leur nom accessible. */
+  pageElements: PageElement[];
+  /** Audit rapide du code de la page capturée. */
+  audit: AuditIssue[];
   imageW: number | null;
   imageH: number | null;
   mission: string;

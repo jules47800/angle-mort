@@ -3,6 +3,8 @@ import { randomBytes, randomInt } from "node:crypto";
 import { db } from "./db";
 import type {
   AgentRun,
+  AuditIssue,
+  PageElement,
   Answer,
   Confidence,
   CorrectZone,
@@ -51,6 +53,9 @@ function toTest(r: Row): Test {
     format: (r.format as Format) ?? "mobile",
     image: str(r.image),
     imageSource: (r.image_source as Test["imageSource"]) ?? "import",
+    sourceUrl: str(r.source_url),
+    pageElements: json<PageElement[]>(r.page_elements, []),
+    audit: json<AuditIssue[]>(r.audit, []),
     imageW: num(r.image_w),
     imageH: num(r.image_h),
     mission: String(r.mission ?? ""),
@@ -91,6 +96,9 @@ type TestPatch = Partial<{
   format: Format;
   image: string | null;
   imageSource: Test["imageSource"];
+  sourceUrl: string | null;
+  pageElements: PageElement[];
+  audit: AuditIssue[];
   imageW: number | null;
   imageH: number | null;
   mission: string;
@@ -107,6 +115,9 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   format: "format",
   image: "image",
   imageSource: "image_source",
+  sourceUrl: "source_url",
+  pageElements: "page_elements",
+  audit: "audit",
   imageW: "image_w",
   imageH: "image_h",
   mission: "mission",
