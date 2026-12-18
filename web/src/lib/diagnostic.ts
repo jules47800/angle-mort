@@ -116,6 +116,13 @@ function brief(id: string): string | null {
     JSON.stringify(data, null, 2),
     "Propose 2 ou 3 hypothèses qui expliquent les échecs, la première sur l'angle mort (les participants sûrs d'eux mais qui ont raté).",
     "Pour chaque hypothèse : 2 ou 3 preuves tirées des données ci-dessus (cite les chiffres tels quels ; une preuve peut venir du pari, par exemple « R1 », ou du panel IA), un niveau de confiance, un correctif testable et la zone de la maquette à modifier.",
+    [
+      "Règles d'écriture, le texte est lu par le designer et projeté devant une salle :",
+      "- titre : une phrase de 14 mots maximum ;",
+      "- preuve : « valeur » est un chiffre court (« 18 », « 2 / 4 », « R1 ») et « texte » fait moins de 15 mots ;",
+      "- n'écris jamais de nom de champ technique (comme surs_mais_rates ou dont_surs) ni de coordonnées : désigne les éléments par ce qu'on voit sur la maquette ;",
+      "- correctif : deux phrases maximum.",
+    ].join("\n"),
   ].join("\n\n");
 }
 
@@ -134,8 +141,7 @@ export function startDiagnostic(testId: string): Diagnostic | null {
         imageUrl: await imageDataUrl(image),
         schemaName: "diagnostic",
         schema: SCHEMA,
-        temperature: 0.4,
-        maxTokens: 2000,
+        maxTokens: 4000,
       });
       const hypotheses: Hypothesis[] = data.hypotheses.slice(0, 3).map((h) => ({
         ...h,

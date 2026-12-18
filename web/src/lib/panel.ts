@@ -82,7 +82,6 @@ async function execute(test: Test, run: PanelRun): Promise<void> {
           imageUrl,
           schemaName: "premier_clic",
           schema: SCHEMA,
-          temperature: 1,
           maxTokens: 400,
         });
         const point = { x: clamp(data.x), y: clamp(data.y) };

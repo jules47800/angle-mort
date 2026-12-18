@@ -23,7 +23,33 @@ export async function imageDataUrl(file: string): Promise<string> {
   return `data:${mime};base64,${buf.toString("base64")}`;
 }
 
-/** Appel avec sortie structurée (JSON Schema strict). Renvoie l'objet et le coût en dollars. */
+type Payload = {
+  choices?: { message?: { content?: string }; finish_reason?: string }[];
+  usage?: { cost?: number };
+  error?: { message?: string };
+};
+
+/** Message lisible à partir d'une erreur OpenRouter (le corps JSON peut être long). */
+function explain(status: number, body: string, model: string): string {
+  let message = body.slice(0, 300);
+  try {
+    const parsed = JSON.parse(body) as { error?: { message?: string } };
+    message = parsed.error?.message ?? message;
+  } catch {
+    // corps non JSON : on garde le début du texte
+  }
+  if (status === 404 && /No endpoints found/i.test(message))
+    return `Aucun fournisseur de ${model} n'accepte ces réglages sur OpenRouter. Choisis un autre modèle dans web/.env.local. (${message})`;
+  if (status === 401) return "Clé OpenRouter refusée : vérifie OPENROUTER_API_KEY dans web/.env.local.";
+  if (status === 402) return "Crédit OpenRouter insuffisant pour cet appel.";
+  return `OpenRouter ${status} : ${message}`;
+}
+
+/**
+ * Appel avec sortie structurée (JSON Schema strict). Renvoie l'objet et le coût en dollars.
+ * Pas de `temperature` : plusieurs modèles récents la refusent, et la valeur par défaut (1)
+ * convient au panel, qui a besoin de réponses variées.
+ */
 export async function completeJson<T>(opts: {
   model: string;
   system: string;
@@ -31,7 +57,6 @@ export async function completeJson<T>(opts: {
   imageUrl?: string;
   schemaName: string;
   schema: JsonSchema;
-  temperature?: number;
   maxTokens?: number;
 }): Promise<{ data: T; cost: number }> {
   const key = process.env.OPENROUTER_API_KEY;
@@ -40,47 +65,62 @@ export async function completeJson<T>(opts: {
   const content: unknown[] = [{ type: "text", text: opts.text }];
   if (opts.imageUrl) content.push({ type: "image_url", image_url: { url: opts.imageUrl } });
 
-  const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/json",
-      "X-Title": "Angle mort",
-    },
-    body: JSON.stringify({
-      model: opts.model,
-      messages: [
-        { role: "system", content: opts.system },
-        { role: "user", content },
-      ],
-      temperature: opts.temperature ?? 0.7,
-      max_tokens: opts.maxTokens ?? 1200,
-      response_format: {
-        type: "json_schema",
-        json_schema: { name: opts.schemaName, strict: true, schema: opts.schema },
+  const call = (strictRouting: boolean) =>
+    fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+        "X-Title": "Angle mort",
       },
-      provider: { require_parameters: true },
-      usage: { include: true },
-    }),
-    signal: AbortSignal.timeout(90_000),
-  });
+      body: JSON.stringify({
+        model: opts.model,
+        messages: [
+          { role: "system", content: opts.system },
+          { role: "user", content },
+        ],
+        max_tokens: opts.maxTokens ?? 1200,
+        response_format: {
+          type: "json_schema",
+          json_schema: { name: opts.schemaName, strict: true, schema: opts.schema },
+        },
+        // D'abord, seulement les fournisseurs qui respectent le schéma JSON ;
+        // s'il n'y en a aucun, on réessaie sans ce filtre et on valide la réponse nous-mêmes.
+        provider: { require_parameters: strictRouting },
+        usage: { include: true },
+      }),
+      signal: AbortSignal.timeout(90_000),
+    });
 
-  if (!res.ok) {
+  let res = await call(true);
+  if (res.status === 404) {
     const body = await res.text().catch(() => "");
-    throw new OpenRouterError(`OpenRouter ${res.status} : ${body.slice(0, 300)}`);
+    if (!/No endpoints found/i.test(body)) throw new OpenRouterError(explain(404, body, opts.model));
+    res = await call(false);
   }
-  const payload = (await res.json()) as {
-    choices?: { message?: { content?: string } }[];
-    usage?: { cost?: number };
-    error?: { message?: string };
-  };
+  if (!res.ok) throw new OpenRouterError(explain(res.status, await res.text().catch(() => ""), opts.model));
+
+  const payload = (await res.json()) as Payload;
   if (payload.error) throw new OpenRouterError(payload.error.message ?? "Erreur OpenRouter");
-  const raw = payload.choices?.[0]?.message?.content ?? "";
-  // Certains modèles entourent malgré tout le JSON de balises de code.
+  const choice = payload.choices?.[0];
+  const raw = choice?.message?.content ?? "";
+  const cost = Number(payload.usage?.cost ?? 0);
+  if (choice?.finish_reason === "length")
+    throw new OpenRouterError("Réponse coupée : le modèle a atteint la limite de longueur. Relance, ou augmente maxTokens.");
+  const data = parseJson<T>(raw);
+  if (data === undefined) throw new OpenRouterError(`Réponse illisible du modèle : ${raw.slice(0, 200)}`);
+  return { data, cost };
+}
+
+/** Lit le JSON d'une réponse, même entouré de balises de code ou de texte. */
+function parseJson<T>(raw: string): T | undefined {
   const cleaned = raw.replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/, "").trim();
-  try {
-    return { data: JSON.parse(cleaned) as T, cost: Number(payload.usage?.cost ?? 0) };
-  } catch {
-    throw new OpenRouterError(`Réponse illisible du modèle : ${cleaned.slice(0, 200)}`);
+  for (const candidate of [cleaned, cleaned.slice(cleaned.indexOf("{"), cleaned.lastIndexOf("}") + 1)]) {
+    try {
+      return JSON.parse(candidate) as T;
+    } catch {
+      // on essaie la forme suivante
+    }
   }
+  return undefined;
 }

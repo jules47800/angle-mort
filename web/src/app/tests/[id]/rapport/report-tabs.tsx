@@ -183,10 +183,22 @@ function Diagnostic({ report, hasKey }: { report: ClientReport; hasKey: boolean 
         {hyps.map((h, i) => (
           <HypothesisCard key={i} h={h} index={i} diagnosticId={d.id} testId={report.test.id} main={h === main} />
         ))}
-        <p className="mono muted" style={{ fontSize: 12 }}>
-          Modèle : {d.model}
-          {d.cost ? ` · coût ${d.cost.toFixed(3)} $` : ""}
-        </p>
+        <div className="row" style={{ gap: 12 }}>
+          <p className="mono muted" style={{ fontSize: 12 }}>
+            Modèle : {d.model}
+            {d.cost ? ` · coût ${d.cost.toFixed(3)} $` : ""}
+          </p>
+          {hasKey && !report.test.demo && (
+            <button className="btn2 sm thin no-print" disabled={pending} onClick={launch}>
+              {pending ? "Lancement…" : "Relancer le diagnostic"}
+            </button>
+          )}
+          {error && (
+            <span role="alert" className="muted" style={{ fontSize: 13 }}>
+              {error}
+            </span>
+          )}
+        </div>
       </section>
       {main?.zone && report.test.image && (
         <aside aria-label="Correctif proposé" style={{ flex: "1 1 340px", display: "flex", flexDirection: "column", gap: 12 }}>
