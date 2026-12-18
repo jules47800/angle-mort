@@ -11,7 +11,9 @@ cp .env.example .env.local   # puis colle ta clé OpenRouter dedans
 npm run dev                  # http://localhost:3000
 ```
 
-Sans clé OpenRouter, tout fonctionne sauf le panel IA et le diagnostic (les écrans l'expliquent).
+Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'expliquent).
+
+**Espace designer** : si `ANGLE_MORT_DESIGNER_CODE` est défini dans `.env.local`, le tableau de bord demande ce code une fois par navigateur (DEC-41). Il protège tes tests des autres appareils du Wi-Fi ; les participants, eux, n'ont besoin que du code à 3 lettres.
 
 **Démo de soutenance** : sur le tableau de bord vide, « Préparer la démo » crée :
 - « Tarifs v1 — page produit », nos tarifs piégés (DEC-23), prêts pour le pari en direct ;

@@ -45,6 +45,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-38 | Correctif v2 généré par l'IA, livré en brouillon à vérifier | Proposé |
 | DEC-39 | Panel IA en réflexion courte : un premier clic est un réflexe | Proposé |
 | DEC-40 | Menu « … » sur les tests du tableau de bord, suppression confirmée | Validé (demandé par Jules) |
+| DEC-41 | Code d'accès pour l'espace designer, participants et page produit restent publics | Validé (sécurité de la séance live) |
 
 ---
 
@@ -307,6 +308,12 @@ Le modèle du panel « réfléchit » avant de répondre ; ses réponses étaien
 ## DEC-40 — Actions sur les tests
 
 Demande de Jules : un menu « … » par ligne du tableau de bord (renommer, dupliquer, rejouer la révélation, supprimer). Motif « menu button » de WAI-ARIA (flèches, Échap, clic à l'extérieur). La suppression ouvre une confirmation qui dit ce qui sera perdu (« les 34 réponses de participants »), avec le focus sur « Annuler » : la touche Entrée ne supprime jamais par erreur. « Dupliquer » est aussi l'issue de secours d'un pari scellé (DEC-03).
+
+## DEC-41 — Verrou de l'espace designer
+
+L'app écoute sur le réseau local pour que les téléphones de la salle la rejoignent. Sans verrou, n'importe quel appareil du même Wi-Fi pouvait ouvrir le tableau de bord, voir des résultats avant la révélation, ou supprimer un test : le jour de la soutenance, le jury est sur ce Wi-Fi.
+
+Choix : un code designer (`ANGLE_MORT_DESIGNER_CODE`), saisi une fois par navigateur et retenu 30 jours par un cookie qui ne contient qu'une empreinte du code. Le verrou couvre les pages designer, les actions serveur et l'API des tests ; restent publics la page produit, le parcours participant, les images et le MCP (qui a son propre jeton). L'écran d'accès renvoie le participant égaré vers son code à 3 lettres. On n'a pas filtré par adresse IP : l'en-tête qui la porte se falsifie facilement sur un réseau local.
 
 ---
 
