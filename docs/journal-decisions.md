@@ -52,6 +52,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-45 | Source URL : capture par robot, éléments cliquables, audit WCAG, agents qui lisent l'accessibilité | Validé (DEC-19, étape 2) |
 | DEC-46 | Source GitHub : écrans repérés, audit du code, propositions de l'IA validées par le designer | Validé (DEC-19, étape 3) |
 | DEC-47 | Page Personas : créer ses personas par curseurs de comportement, texte modèle retouchable | Validé (maquette D4) |
+| DEC-48 | Dessin des zones au clavier, libellé repris de l'élément détecté | Validé (accessibilité) |
 
 ---
 
@@ -374,6 +375,14 @@ Essai réel sur `shadcn-ui/taxonomy` : 14 écrans, 4 propositions (tarifs, factu
 La page « Personas » (lien dans l'en-tête, et « + Créer un persona » depuis le panel) montre les six personas de base et ceux du designer. Créer un persona, c'est régler **trois curseurs de comportement** (aisance numérique, rythme, vue) et noter des habitudes. Le texte envoyé au modèle est **rédigé à partir des curseurs**, visible avant d'enregistrer, et retouchable. Le rappel sous le champ demande de garder des comportements, pas des clichés d'âge ou de genre (DEC-07) : un test unitaire vérifie que le texte généré ne parle jamais d'âge.
 
 Six personas personnels au plus : chaque persona passe chaque test, et le coût du panel suit. Les personas de base ne se retirent pas, pour garder des panels comparables d'un test à l'autre.
+
+## DEC-48 — Dessiner une zone sans souris
+
+Dessiner la bonne réponse ou une zone à risque ne se faisait qu'à la souris ou au doigt : un designer qui navigue au clavier ou avec une aide technique était bloqué à la première étape. Ce serait gênant pour un outil qui audite l'accessibilité des autres.
+
+Choix : la maquette devient focusable en mode dessin. Au clavier, un cadre apparaît ; les **flèches** le déplacent, **Maj + flèches** le redimensionnent, **Alt** affine le pas, **Espace** passe d'un élément détecté au suivant (pages capturées), **Entrée** valide, **Échap** annule. Une zone d'annonce (`aria-live`) décrit la position du cadre en pourcentages pour les lecteurs d'écran.
+
+Au passage : quand la zone épouse un élément détecté, à la souris comme au clavier, son nom accessible devient le libellé de la zone (« « Choisir Pro » » au lieu de « la bonne réponse »). Ces libellés reviennent ensuite dans la révélation et le diagnostic (DEC-29). Les zones à risque du pari profitent aussi de l'accroche.
 
 ---
 

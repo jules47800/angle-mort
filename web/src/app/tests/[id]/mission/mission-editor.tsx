@@ -132,8 +132,8 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
               {drawing && (
                 <span className="muted" style={{ fontSize: 13 }}>
                   {source === "url" && elements.length
-                    ? "Clique sur un élément en pointillés : la zone l'épouse. Ou glisse pour tracer un cadre."
-                    : "Glisse pour tracer un cadre, ou clique sur l'élément."}
+                    ? "Clique sur un élément en pointillés : la zone l'épouse. Ou glisse pour tracer un cadre. Au clavier : Tab jusqu'à la maquette, puis Espace et Entrée."
+                    : "Glisse pour tracer un cadre, ou clique sur l'élément. Au clavier : Tab jusqu'à la maquette, flèches, puis Entrée."}
                 </span>
               )}
             </div>
@@ -147,8 +147,9 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
                 drawing={drawing}
                 snapRects={source === "url" ? elements : []}
                 label="Maquette : dessine la zone de la bonne réponse"
-                onDraw={(r) => {
-                  setZones((z) => [...z, { ...r, label: z.length ? `chemin ${z.length + 1}` : "la bonne réponse" }].slice(0, 4));
+                onDraw={(r, name) => {
+                  const label = name ? `« ${name.slice(0, 50)} »` : "";
+                  setZones((z) => [...z, { x: r.x, y: r.y, w: r.w, h: r.h, label: label || (z.length ? `chemin ${z.length + 1}` : "la bonne réponse") }].slice(0, 4));
                   setDrawing(false);
                 }}
               >

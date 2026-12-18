@@ -100,7 +100,7 @@ Les maquettes de démo (`public/demo/tarifs-v1.png`, `tarifs-v2.png`) se régén
 
 ## Limites connues
 
-- Le dessin des zones se fait à la souris ou au doigt ; pas encore d'alternative au clavier.
-- URL et GitHub comme sources de test : boutons présents mais désactivés (DEC-19).
+- L'audit du code GitHub se fait par motifs : il est approximatif (la source URL vérifie la page rendue).
+- Le robot de capture ne voit que l'écran à l'ouverture, sans connexion ni défilement : les écrans derrière un compte s'importent en capture.
 - Pas de comptes : l'app suppose un seul designer, sur son ordinateur.
 - Une maquette d'ordinateur testée sur téléphone réduit les cibles (Q-02).

@@ -35,9 +35,10 @@ export function BetEditor({ test }: { test: Test }) {
             format={test.format}
             width={test.format === "mobile" ? 320 : "100%"}
             drawing={drawing}
+            snapRects={test.pageElements}
             label="Maquette : dessine une zone où tu crains des erreurs"
-            onDraw={(r) => {
-              setRisks((all) => [...all, { ...r, label: "", reason: "" }].slice(0, 3));
+            onDraw={(r, name) => {
+              setRisks((all) => [...all, { x: r.x, y: r.y, w: r.w, h: r.h, label: name ? `« ${name.slice(0, 50)} »` : "", reason: "" }].slice(0, 3));
               setDrawing(false);
               setConfirming(false);
             }}
