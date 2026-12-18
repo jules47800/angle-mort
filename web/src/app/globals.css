@@ -197,7 +197,7 @@ a.step:hover { color: var(--encre); }
 .tabs { display: flex; gap: 28px; flex-wrap: wrap; padding: 0 32px; border-bottom: 1px solid var(--trait); }
 .tab { font: 600 14px/1 var(--f-text); padding: 14px 2px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--encre2); cursor: pointer; }
 .tab[aria-selected="true"] { color: var(--encre); border-bottom-color: var(--encre); }
-.ev { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--trait); }
+.ev { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--trait); }
 .ev:last-child { border-bottom: 0; }
 
 /* ---------- Salle et révélation : écran 16:9 du vidéoprojecteur ---------- */

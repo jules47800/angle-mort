@@ -38,6 +38,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-31 | Le diagnostic IA part en coulisse dès « Clore et révéler » | Proposé |
 | DEC-32 | Les données de démo sont étiquetées « fictives » sur chaque écran | Validé |
 | DEC-33 | Règle « le panel a vu l'angle mort » : au moins la moitié de la proportion humaine | À tester |
+| DEC-34 | Le diagnostic désigne une zone par son nom, et ses réponses vides sont écartées | Validé (constaté en test réel) |
 
 ---
 
@@ -263,6 +264,14 @@ Le bouton « Préparer la démo » crée un exemple révélé avec 34 participan
 ## DEC-33 — « Le panel a vu l'angle mort » *(à tester)*
 
 Règle proposée : le panel a vu l'angle mort si sa part de réponses « sûres mais ratées » dans la zone de l'angle mort atteint au moins la moitié de la part humaine. Exemple de la démo : 3 sur 30 côté IA (10 %) contre 12 sur 34 côté humains (35 %), donc non. À la révélation, la carte nuance : « Il est tombé dans le piège, mais sans en être sûr ». Seuil arbitraire, à discuter avec l'équipe.
+
+## DEC-34 — Fiabiliser le diagnostic IA
+
+Constaté pendant les premiers essais avec un vrai modèle (Claude Sonnet 5.5, 18 déc.) :
+- **Le modèle pointe mal.** Une hypothèse sur le prix encadrait le bouton « Choisir Pro ». Il ne donne plus de coordonnées : il choisit la zone à corriger dans une liste fermée (bonnes réponses, zones à risque du pari, groupes de clics), qu'on dessine ensuite nous-mêmes. Les données qu'il reçoit ne contiennent plus de coordonnées non plus, seulement des positions lisibles (« en haut, à gauche »).
+- **Un format valide n'est pas un contenu valide.** Une réponse est arrivée avec « x » comme preuve et comme correctif. Chaque hypothèse est maintenant contrôlée (titre, au moins une vraie preuve, un correctif d'au moins une phrase) ; si rien ne passe, on relance une fois, puis on affiche une erreur claire plutôt qu'un diagnostic creux.
+- **Le texte laissait passer des noms de champs internes** (« surs_mais_rates = 2 »). Le prompt fixe des règles d'écriture : titres courts, preuves en une phrase, rien de technique.
+- **Petit échantillon.** Sous 10 participants, le rapport prévient que les hypothèses sont fragiles, et le modèle doit garder une confiance faible ou moyenne. C'est la même honnêteté que pour les cartes de chaleur à 5 points (DEC-22).
 
 ---
 

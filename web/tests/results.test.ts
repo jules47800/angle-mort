@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { clusterClicks, computeResults, inRect, inSentence, isSuccess, matrixOf, signed, type Click } from "../src/lib/results.ts";
 import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
+import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -70,5 +71,25 @@ describe("results > wording", () => {
   it("lowercases a label inside a sentence but keeps acronyms", () => {
     assert.equal(inSentence("Le prix"), "le prix");
     assert.equal(inSentence("IA générative"), "IA générative");
+  });
+});
+
+describe("diagnostic > cleanHypotheses", () => {
+  const zones = new Map([["Le prix « 19 € »", PRICE]]);
+  const good = {
+    titre: "Le gros prix est lu comme le coût total.",
+    angle_mort: true,
+    confiance: "moyenne" as const,
+    preuves: [{ valeur: "12", texte: "personnes sûres d'elles ont touché le prix" }],
+    correctif: "Afficher le coût total à côté du prix, crédits compris.",
+    zone: "Le prix « 19 € »",
+  };
+  it("keeps a complete hypothesis and maps its zone by name", () => {
+    const [h] = cleanHypotheses({ hypotheses: [good] }, zones);
+    assert.equal(h.zone, PRICE);
+  });
+  it("drops a hypothesis whose proof and fix are placeholders", () => {
+    const lazy = { ...good, preuves: [{ valeur: "2 / 4", texte: "x" }], correctif: "x" };
+    assert.deepEqual(cleanHypotheses({ hypotheses: [lazy] }, zones), []);
   });
 });

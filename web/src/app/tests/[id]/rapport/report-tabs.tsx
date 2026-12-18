@@ -179,6 +179,11 @@ function Diagnostic({ report, hasKey }: { report: ClientReport; hasKey: boolean 
           <p className="muted" style={{ marginTop: 6 }}>
             Des hypothèses, pas des verdicts. L&apos;IA aussi peut se tromper, et on mesure ça aussi.
           </p>
+          {report.results.n < 10 && (
+            <p className="note" style={{ marginTop: 12 }}>
+              Avec {report.results.n} réponse{report.results.n > 1 ? "s" : ""}, ces hypothèses restent fragiles : relance le diagnostic quand tu auras au moins 10 participants.
+            </p>
+          )}
         </div>
         {hyps.map((h, i) => (
           <HypothesisCard key={i} h={h} index={i} diagnosticId={d.id} testId={report.test.id} main={h === main} />
