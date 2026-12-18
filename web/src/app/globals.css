@@ -304,6 +304,12 @@ a.step:hover { color: var(--encre); }
 .nb:active { background: #e2e2e2; }
 .nb:disabled { opacity: 0.5; }
 
+/* Information RGPD du participant (DEC-44). */
+.privacy { font-size: 14px; border-top: 1px solid var(--trait); padding-top: 10px; }
+.privacy summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.privacy ul { margin: 4px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--encre2); }
+.privacy p { color: var(--encre2); }
+
 @media (max-width: 720px) {
   .top, .steps, .tabs { padding-left: 16px; padding-right: 16px; }
   /* Page produit : sur téléphone, le logo et l'action principale suffisent ; les ancres restent dans le pied de page. */

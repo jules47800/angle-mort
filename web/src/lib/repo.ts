@@ -228,6 +228,11 @@ export function getParticipant(token: string): Participant | null {
   return r ? toParticipant(r) : null;
 }
 
+/** Droit de retrait du participant (DEC-44) : sa ligne disparaît, le rapport se recalcule. */
+export function withdrawParticipant(token: string): boolean {
+  return Number(db.prepare("DELETE FROM participants WHERE token = ?").run(token).changes) > 0;
+}
+
 export function recordAnswer(
   token: string,
   a: { x: number; y: number; confidence: Confidence; success: boolean; timeMs: number },

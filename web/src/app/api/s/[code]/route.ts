@@ -1,4 +1,4 @@
-import { getParticipant, getSessionByCode, getTest, joinSession, listAnswers, recordAnswer } from "@/lib/repo";
+import { getParticipant, getSessionByCode, getTest, joinSession, listAnswers, recordAnswer, withdrawParticipant } from "@/lib/repo";
 import { isSuccess, matrixOf } from "@/lib/results";
 import type { Confidence } from "@/lib/types";
 
@@ -78,4 +78,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ code: s
   }
 
   return json({ error: "Action inconnue" }, 400);
+}
+
+/** Retirer sa réponse, à tout moment, avec le jeton gardé sur son téléphone (DEC-44). */
+export async function DELETE(req: Request, { params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  const session = getSessionByCode(code);
+  const body = (await req.json().catch(() => null)) as { token?: unknown } | null;
+  const me = typeof body?.token === "string" ? getParticipant(body.token) : null;
+  if (!session || !me || me.sessionId !== session.id) return json({ error: "Réponse introuvable" }, 404);
+  withdrawParticipant(me.token);
+  return json({ ok: true });
 }

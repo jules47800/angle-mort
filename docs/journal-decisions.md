@@ -48,6 +48,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-41 | Code d'accès pour l'espace designer, participants et page produit restent publics | Validé (sécurité de la séance live) |
 | DEC-42 | Page produit W1 codée : vrais chiffres ou exemple étiqueté, calculateur testé | Validé |
 | DEC-43 | Visuels générés (encre, papier, une touche d'orange sur l'angle mort), décoratifs | Validé (demande de Jules, DEC-25) |
+| DEC-44 | Lien à partager : information avant le test et droit de retrait, sans mur de consentement | Proposé (répond à Q-09) |
 
 ---
 
@@ -332,6 +333,17 @@ Trois visuels comblent les emplacements réservés en DEC-25 : la séance en sal
 
 Ils sont décoratifs : texte alternatif vide pour les lecteurs d'écran, et jamais pendant le test lui-même (P3, P4 restent neutres). Sans les fichiers, l'app retombe sur les emplacements en pointillés.
 
+## DEC-44 — Lien à partager : informer et permettre le retrait (répond à Q-09)
+
+Avec le lien à partager, des inconnus testent depuis une adresse publique. Ce qu'on recueille est anonyme : le point touché, le niveau de confiance, le temps. Le seul lien avec l'appareil est un code technique gardé sur le téléphone, qui sert à reprendre le test si la page se recharge.
+
+Choix : pas de mur de consentement, qui casserait le test de 30 secondes (et ferait fuir les participants qu'on veut justement mesurer), mais :
+- **une information claire avant de commencer**, repliée sous « Ce qu'on garde de ta réponse » sur l'écran d'accueil : ce qui est gardé, ce qui ne l'est pas (ni nom, ni e-mail, ni cookie publicitaire), qui voit les réponses, et combien de temps ;
+- **un droit de retrait en un clic** sur l'écran de fin (« Retirer ma réponse », avec confirmation) : la réponse est supprimée de la base et le code effacé du téléphone ;
+- les réponses sont supprimées avec le test.
+
+À faire valider par l'enseignant ou un juriste : la base légale (intérêt légitime ou consentement) et la durée de conservation exacte pour un vrai déploiement.
+
 ---
 
 ## Idées pour après la v1
@@ -353,6 +365,6 @@ Ils sont décoratifs : texte alternatif vide pour les lecteurs d'écran, et jama
 | Q-06 | Mode salle : fond sombre ou clair au vidéoprojecteur ? | Les projecteurs délavent les fonds sombres |
 | Q-07 | Combien d'étudiants pour les données pré-collectées, et quand ? | Une carte de chaleur à 5 points est vide |
 | Q-08 | Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ? | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
-| Q-09 | Lien à partager : quel consentement et quelles données recueillir (RGPD) ? | Des inconnus testent depuis un lien public |
+| Q-09 | ~~Lien à partager : quel consentement et quelles données recueillir (RGPD) ?~~ Proposition : DEC-44 | Des inconnus testent depuis un lien public |
 | Q-10 | Confier son dépôt GitHub : quelles permissions demander et comment rassurer ? | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |
 | Q-11 | Les prix : Pro 19 €/mois, Étudiant 5 €, Équipe 49 €, crédits IA environ 3 € par test ? | Fictifs pour l'instant ; il faut qu'ils soient cohérents entre W1, W2 et le diagnostic |

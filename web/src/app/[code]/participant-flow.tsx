@@ -66,6 +66,8 @@ export function ParticipantFlow(props: {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showMission, setShowMission] = useState(false);
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [withdrawn, setWithdrawn] = useState(false);
   const shownAt = useRef<number | null>(null);
   const api = `/api/s/${code}`;
 
@@ -143,6 +145,28 @@ export function ParticipantFlow(props: {
     }
   }
 
+  async function withdraw() {
+    setBusy(true);
+    try {
+      const res = await fetch(api, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token ?? store.get(key) }),
+      });
+      if (res.ok) {
+        setWithdrawn(true);
+        try {
+          localStorage.removeItem(key);
+        } catch {
+          // stockage indisponible : rien à effacer
+        }
+      }
+    } finally {
+      setBusy(false);
+      setConfirmWithdraw(false);
+    }
+  }
+
   async function showResult() {
     setBusy(true);
     try {
@@ -200,6 +224,17 @@ export function ParticipantFlow(props: {
         <p className="mono muted" style={{ fontSize: 12, letterSpacing: ".06em" }}>
           30 S · ANONYME · RIEN À INSTALLER
         </p>
+        {/* Information RGPD (DEC-44) : avant de commencer, sans mur de consentement. */}
+        <details className="privacy">
+          <summary>Ce qu&apos;on garde de ta réponse</summary>
+          <ul>
+            <li>L&apos;endroit que tu touches, ton niveau de confiance et le temps mis.</li>
+            <li>Ni nom, ni e-mail, ni compte, ni cookie publicitaire.</li>
+            <li>Un code technique sur ton téléphone, pour reprendre si la page se recharge et pour retirer ta réponse.</li>
+            <li>{mode === "link" ? "Seul le designer de ce test voit les réponses, regroupées." : "Les réponses ne s'affichent qu'à la révélation, regroupées, jamais nominatives."} Elles sont supprimées avec le test.</li>
+          </ul>
+          <p>Tu peux retirer ta réponse à tout moment depuis l&apos;écran de fin.</p>
+        </details>
         {error && <p role="alert">{error}</p>}
         <button className="big-btn ink" style={{ marginTop: "auto" }} onClick={join} disabled={busy}>
           {busy ? "Un instant…" : "C'est parti"}
@@ -313,12 +348,31 @@ export function ParticipantFlow(props: {
             {revealed ? "C'EST RÉVÉLÉ" : "APRÈS LA RÉVÉLATION"}
           </span>
           {/* Résultat personnel seulement à la demande (DEC-21). */}
-          <button className="big-btn" style={{ background: "transparent" }} disabled={!revealed || busy} onClick={showResult}>
+          <button className="big-btn" style={{ background: "transparent" }} disabled={!revealed || busy || withdrawn} onClick={showResult}>
             Voir mon résultat
           </button>
           <span className="muted" style={{ fontSize: 13, textAlign: "center" }}>
             Seulement si tu le demandes.
           </span>
+          {withdrawn ? (
+            <p role="status" className="muted" style={{ fontSize: 13, textAlign: "center" }}>
+              Ta réponse a été retirée. Merci quand même !
+            </p>
+          ) : confirmWithdraw ? (
+            <div className="row" style={{ justifyContent: "center", gap: 8 }} role="group" aria-label="Confirmer le retrait">
+              <span style={{ fontSize: 13 }}>Retirer ta réponse ?</span>
+              <button className="btn2 sm" onClick={() => setConfirmWithdraw(false)}>
+                Non
+              </button>
+              <button className="btn sm" onClick={withdraw} disabled={busy}>
+                Oui, la retirer
+              </button>
+            </div>
+          ) : (
+            <button className="linkish muted" style={{ fontSize: 13, alignSelf: "center", fontWeight: 500 }} onClick={() => setConfirmWithdraw(true)}>
+              Retirer ma réponse
+            </button>
+          )}
         </div>
       </main>
     );
