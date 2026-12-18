@@ -46,6 +46,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-39 | Panel IA en réflexion courte : un premier clic est un réflexe | Proposé |
 | DEC-40 | Menu « … » sur les tests du tableau de bord, suppression confirmée | Validé (demandé par Jules) |
 | DEC-41 | Code d'accès pour l'espace designer, participants et page produit restent publics | Validé (sécurité de la séance live) |
+| DEC-42 | Page produit W1 codée : vrais chiffres ou exemple étiqueté, calculateur testé | Validé |
 
 ---
 
@@ -314,6 +315,15 @@ Demande de Jules : un menu « … » par ligne du tableau de bord (renommer, dup
 L'app écoute sur le réseau local pour que les téléphones de la salle la rejoignent. Sans verrou, n'importe quel appareil du même Wi-Fi pouvait ouvrir le tableau de bord, voir des résultats avant la révélation, ou supprimer un test : le jour de la soutenance, le jury est sur ce Wi-Fi.
 
 Choix : un code designer (`ANGLE_MORT_DESIGNER_CODE`), saisi une fois par navigateur et retenu 30 jours par un cookie qui ne contient qu'une empreinte du code. Le verrou couvre les pages designer, les actions serveur et l'API des tests ; restent publics la page produit, le parcours participant, les images et le MCP (qui a son propre jeton). L'écran d'accès renvoie le participant égaré vers son code à 3 lettres. On n'a pas filtré par adresse IP : l'en-tête qui la porte se falsifie facilement sur un réseau local.
+
+## DEC-42 — Page produit codée, sans mentir
+
+La page W1 est maintenant la page d'accueil de l'app. Chaque bloc évite une erreur mesurée par Baymard (B1 à B10, voir DEC-18), avec trois règles d'honnêteté qui découlent du produit lui-même :
+- **Le rapport de la vitrine (B2)** affiche les chiffres du dernier vrai test révélé de plus de 10 participants. S'il n'y en a pas, il montre l'exemple, étiqueté « Exemple » et « données fictives ». Une page qui vante la mesure ne peut pas truquer ses propres chiffres.
+- **Les avis (B9, B10)** sont des exemples tant qu'on n'a pas recueilli les vrais (Q-07) : ils portent une étiquette qui le dit.
+- **Le calculateur (B6)** et les tarifs piégés reposent sur une seule fonction de tarification, testée : 1 test Pro de 50 participants = 22 €, soit 0,44 € par participant. Quand un forfait ne convient pas (Étudiant au-delà de 30 participants), on le dit avant le paiement, avec le forfait qui convient.
+
+Ajout par rapport à la maquette : une section « Compatibilité agents », qui montre le résultat réel de nos tarifs (les agents réussissent là où les humains pressés échouent) et mentionne le serveur MCP. Sur téléphone, l'en-tête ne garde que le logo et l'action principale.
 
 ---
 

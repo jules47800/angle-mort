@@ -4,6 +4,7 @@ import { clusterClicks, computeResults, inRect, inSentence, isSuccess, matrixOf,
 import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
 import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
 import { imageInfo } from "../src/lib/image-size.ts";
+import { quote } from "../src/lib/pricing.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -111,5 +112,19 @@ describe("image > imageInfo", () => {
   });
   it("rejects a file that is not an image", () => {
     assert.equal(imageInfo(new Uint8Array(Buffer.from("<svg></svg>"))), null);
+  });
+});
+
+describe("pricing > quote", () => {
+  it("gives the honest total of the demo: Pro, 50 participants, 1 test = 22 €", () => {
+    const q = quote({ plan: "pro", participants: 50, tests: 1, panel: true, diagnostic: true });
+    assert.equal(q.total, 22);
+    assert.equal(q.perParticipant, 0.44);
+  });
+  it("includes AI credits in the Team plan", () => {
+    assert.equal(quote({ plan: "equipe", participants: 200, tests: 3, panel: true, diagnostic: true }).total, 49);
+  });
+  it("warns when the student plan cannot hold the participants", () => {
+    assert.match(quote({ plan: "etudiant", participants: 50, tests: 1, panel: false, diagnostic: false }).warning ?? "", /30 participants/);
   });
 });
