@@ -107,7 +107,7 @@ export function PanelControl({
           {model}
         </span>
         <p className="muted" style={{ fontSize: 13 }}>
-          Un seul modèle pour tout le panel : varier les modèles ne simule pas des humains différents (Q-01). Ce sont les personas qui varient.
+          Un seul modèle pour tout le panel : varier les modèles ne simule pas des humains différents. Ce sont les personas qui varient.
         </p>
       </div>
       <div className="stack" style={{ borderTop: "1px solid #D9D6CF", paddingTop: 14, gap: 6 }}>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { TargetField } from "@/components/target-field";
 import { Suspense } from "react";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
@@ -42,7 +43,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           <span className="lab">Étape 4 · Diffusion</span>
           <h1 className="h1">Qui va passer ton test ?</h1>
           <p className="muted" style={{ maxWidth: 640 }}>
-            Une séance en direct pour le moment fort, ou un lien à envoyer pour un gros échantillon. Tu peux combiner les deux : chaque séance reste un calque distinct à la révélation (DEC-22).
+            Une séance en direct pour le moment fort, ou un lien à envoyer pour un gros échantillon. Tu peux combiner les deux : chaque séance reste un calque distinct à la révélation.
           </p>
         </div>
 
@@ -53,12 +54,12 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
               Séance en direct
             </h2>
             <p className="muted" style={{ fontSize: 14 }}>
-              QR code au vidéoprojecteur, compteur en direct, aucun clic visible avant la révélation (DEC-04).
+              QR code au vidéoprojecteur, compteur en direct, aucun clic visible avant la révélation.
             </p>
             {test.format === "desktop" && (
               <p className="note" role="note">
-                Ta maquette est un écran d&apos;ordinateur : en salle, les participants la verront réduite sur leur téléphone, avec des cibles trop petites
-                (Q-02). Pour mesurer juste, préfère le lien à partager, ouvert sur ordinateur.
+                Ta maquette est un écran d&apos;ordinateur : en salle, les participants la verront réduite sur leur téléphone, avec des cibles trop petites.
+                Pour mesurer juste, préfère le lien à partager, ouvert sur ordinateur.
               </p>
             )}
             {openLive ? (
@@ -86,7 +87,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                   <label htmlFor="live-target" className="lab">
                     Objectif de réponses (facultatif)
                   </label>
-                  <input id="live-target" name="target" type="number" min={1} max={10000} className="field mono" placeholder="30" style={{ width: 120 }} />
+                  <TargetField id="live-target" placeholder="30" width={120} />
                 </div>
                 <button className="btn">Ouvrir la salle</button>
               </form>
@@ -119,12 +120,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                   <label htmlFor="link-target" className="lab">
                     Clore à
                   </label>
-                  <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
-                    <input id="link-target" name="target" type="number" min={1} max={10000} defaultValue={50} className="field mono" style={{ width: 96 }} />
-                    <span className="muted" style={{ fontSize: 14 }}>
-                      réponses
-                    </span>
-                  </div>
+                  <TargetField id="link-target" defaultValue={50} />
                 </div>
                 <div className="stack">
                   <label htmlFor="link-date" className="lab">

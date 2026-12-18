@@ -95,7 +95,7 @@ export function GithubAnalyzer() {
               </h2>
               {analysis.proposals.length > 0 && (
                 <p className="muted" style={{ fontSize: 14 }}>
-                  L&apos;IA propose, tu choisis (DEC-20). Chaque mission décrit un objectif ; relis-la avant de parier.
+                  L&apos;IA propose, tu choisis. Chaque mission décrit un objectif ; relis-la avant de parier.
                 </p>
               )}
             </div>

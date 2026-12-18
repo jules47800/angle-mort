@@ -19,7 +19,7 @@ export type AuditIssue = { code: string; wcag: string; label: string; count: num
 export type Confidence = "sur" | "pense" | "devine";
 
 export const CONFIDENCE_LABELS: Record<Confidence, string> = {
-  sur: "J'en suis sûr",
+  sur: "Sans aucun doute",
   pense: "Je pense",
   devine: "J'ai deviné",
 };

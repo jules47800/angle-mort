@@ -10,10 +10,14 @@ import { inRect } from "@/lib/results";
 import { Heatmap } from "@/components/heatmap";
 import { confidenceLabel, type Hypothesis } from "@/lib/types";
 import { usePoll, type TestStatus } from "@/lib/use-poll";
+import { CompareView, VersionsNote } from "@/components/compare-view";
+import { CopySummary } from "@/components/copy-summary";
+import { VersionPicker, type VersionOption } from "@/components/version-picker";
 import { duplicateAsV2Action, feedbackAction, generateV2Action, startAgentsAction, startDiagnosticAction } from "../../../actions";
 
 const TABS = [
   { id: "resume", label: "Résumé" },
+  { id: "avant-apres", label: "Avant / après" },
   { id: "carte", label: "Carte" },
   { id: "angle-mort", label: "Angle mort" },
   { id: "diagnostic", label: "Diagnostic IA" },
@@ -23,12 +27,15 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-export function ReportTabs({ report, initialTab, hasKey }: { report: ClientReport; initialTab: string; hasKey: boolean }) {
-  const [tab, setTab] = useState<TabId>(TABS.some((t) => t.id === initialTab) ? (initialTab as TabId) : "resume");
+export function ReportTabs({ report, initialTab, hasKey, versions }: { report: ClientReport; initialTab: string; hasKey: boolean; versions: VersionOption[] }) {
+  // « Avant / après » n'existe que si une version précédente a été révélée (DEC-54).
+  const tabs = TABS.filter((t) => t.id !== "avant-apres" || report.versions.previous);
+  const [tab, setTab] = useState<TabId>(tabs.some((t) => t.id === initialTab) ? (initialTab as TabId) : "resume");
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Onglets au clavier : flèches gauche et droite, Début, Fin (motif WAI-ARIA).
   const onKey = (e: KeyboardEvent, i: number) => {
+    const TABS = tabs;
     const last = TABS.length - 1;
     const to = e.key === "ArrowRight" ? (i === last ? 0 : i + 1) : e.key === "ArrowLeft" ? (i === 0 ? last : i - 1) : e.key === "Home" ? 0 : e.key === "End" ? last : null;
     if (to == null) return;
@@ -40,7 +47,7 @@ export function ReportTabs({ report, initialTab, hasKey }: { report: ClientRepor
   return (
     <>
       <div className="tabs no-print" role="tablist" aria-label="Sections du rapport">
-        {TABS.map((t, i) => (
+        {tabs.map((t, i) => (
           <button
             key={t.id}
             ref={(el) => {
@@ -59,7 +66,8 @@ export function ReportTabs({ report, initialTab, hasKey }: { report: ClientRepor
           </button>
         ))}
         <span className="spacer" />
-        <button className="btn2 sm" style={{ alignSelf: "center" }} onClick={() => window.print()}>
+        <CopySummary report={report} />
+        <button className="btn2 sm" style={{ alignSelf: "center", marginLeft: 8 }} onClick={() => window.print()}>
           Exporter en PDF
         </button>
       </div>
@@ -70,8 +78,27 @@ export function ReportTabs({ report, initialTab, hasKey }: { report: ClientRepor
             <h1 className="h1">{gapSentence(report.results.gap)}</h1>
           </div>
           <Numbers report={report} />
+          <VersionsNote report={report} onCompare={() => setTab("avant-apres")} />
           <BlindSpotSummary report={report} />
+          {!report.versions.previous && versions.length > 0 && (
+            <details className="no-print card" style={{ padding: "12px 16px" }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600, minHeight: 24 }}>Comparer avec une version précédente</summary>
+              <div style={{ marginTop: 12, maxWidth: 480 }}>
+                <VersionPicker
+                  testId={report.test.id}
+                  value={report.test.parentId}
+                  options={versions}
+                  help="Choisis la version que celle-ci corrige : un onglet Avant / après apparaîtra, avec un verdict qui tient compte du hasard."
+                />
+              </div>
+            </details>
+          )}
         </Panel>
+        {report.versions.previous && (
+          <Panel id="avant-apres" tab={tab}>
+            <CompareView report={report} previous={report.versions.previous} />
+          </Panel>
+        )}
         <Panel id="carte" tab={tab}>
           <span className="lab">Où les gens ont touché en premier</span>
           <MapView report={report} shotWidth={report.test.format === "mobile" ? 320 : "min(640px, 100%)"} />
@@ -539,7 +566,7 @@ function Participants({ report }: { report: ClientReport }) {
           Humains · {humans.length}
         </h2>
         <p className="muted" style={{ fontSize: 14 }}>
-          Anonymes : ni nom, ni compte, ni cookie publicitaire (DEC-11).
+          Anonymes : ni nom, ni compte, ni cookie publicitaire.
         </p>
         <div style={{ overflowX: "auto" }}>
           <table className="t" style={{ minWidth: 640 }}>
@@ -581,7 +608,7 @@ function Participants({ report }: { report: ClientReport }) {
             Panel IA · {panel.length} réponses simulées
           </h2>
           <p className="muted" style={{ fontSize: 14 }}>
-            Ce que chaque persona s&apos;est dit. Utile pour comprendre, jamais pour remplacer les humains (DEC-06).
+            Ce que chaque persona s&apos;est dit. Utile pour comprendre, jamais pour remplacer les humains.
           </p>
           <div style={{ overflowX: "auto" }}>
             <table className="t" style={{ minWidth: 720 }}>

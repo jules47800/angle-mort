@@ -31,7 +31,7 @@ async function Content({ params }: { params: Promise<{ code: string }> }) {
       open={session.status === "open"}
       revealed={Boolean(test.revealedAt)}
       mission={test.mission}
-      missionShort={test.missionShort || "Ta mission"}
+      missionShort={test.missionShort || test.mission}
       image={test.image}
       imageW={test.imageW!}
       imageH={test.imageH!}

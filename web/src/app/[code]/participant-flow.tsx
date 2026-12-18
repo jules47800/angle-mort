@@ -407,9 +407,10 @@ export function ParticipantFlow(props: {
     return (
       <div className="neutre">
         <div className="neutre-bar">
-          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            Mission : {props.missionShort}
-            {tracking ? " · ● regard suivi" : ""}
+          <span style={{ display: "flex", gap: 10, minWidth: 0, alignItems: "center" }}>
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>Mission : {props.missionShort}</span>
+            {/* Toujours visible, jamais tronqué : le participant doit savoir que la caméra tourne. */}
+            {tracking && <span style={{ flex: "none", fontWeight: 500 }}>● regard suivi</span>}
           </span>
           <button aria-label="Relire la mission" aria-expanded={showMission} onClick={() => setShowMission((v) => !v)}>
             ⓘ
@@ -445,7 +446,7 @@ export function ParticipantFlow(props: {
             <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="conf-title">
               {/* Confiance demandée après le clic, jamais avant (DEC-05), dans la zone du pouce. */}
               <h2 id="conf-title" style={{ margin: "0 0 4px", fontSize: 22, lineHeight: 1.25 }}>
-                À quel point es-tu sûr ?
+                Quelle confiance as-tu dans ton choix ?
               </h2>
               {(["sur", "pense", "devine"] as const).map((c, i) => (
                 <button key={c} className="nb" autoFocus={i === 0} disabled={busy} onClick={() => answer(c)}>

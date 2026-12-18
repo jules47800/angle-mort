@@ -9,6 +9,7 @@ import {
   createDiagnostic,
   createRun,
   createTest,
+  getTest,
   finishDiagnostic,
   finishRun,
   listTests,
@@ -71,14 +72,26 @@ function pick(r: ReturnType<typeof rng>, s: Spot) {
 
 const LIVE_TITLE = "Tarifs v1 — page produit";
 const EXAMPLE_TITLE = "Exemple — tarifs v1";
+const EXAMPLE_V2_TITLE = "Exemple — tarifs v2";
 
 /** Prépare la démo sans rien dupliquer : ne crée que ce qui manque (démo rejouable). */
+/** La démo est-elle incomplète (test vierge, exemple v1 ou exemple v2 manquant) ? */
+export function demoMissing(tests: { title: string; demo: boolean; sealedAt: string | null }[]): boolean {
+  return (
+    !tests.some((t) => t.title === LIVE_TITLE && !t.sealedAt) ||
+    !tests.some((t) => t.demo && t.title === EXAMPLE_TITLE) ||
+    !tests.some((t) => t.demo && t.title === EXAMPLE_V2_TITLE)
+  );
+}
+
 export async function seedDemo(): Promise<void> {
   const existing = listTests();
   // 1. Le test de la soutenance, vierge et prêt pour le pari en direct.
   if (!existing.some((t) => t.title === LIVE_TITLE && !t.sealedAt)) await seedLive();
   // 2. L'exemple révélé, données fictives.
-  if (!existing.some((t) => t.demo && t.title === EXAMPLE_TITLE)) await seedExample();
+  const example = existing.find((t) => t.demo && t.title === EXAMPLE_TITLE)?.id ?? (await seedExample());
+  // 3. Sa v2 corrigée, révélée elle aussi (fictive) : montre la boucle complète et l'onglet Avant / après (DEC-54).
+  if (!existing.some((t) => t.demo && t.title === EXAMPLE_V2_TITLE)) await seedExampleV2(example);
 }
 
 async function seedLive(): Promise<void> {
@@ -93,7 +106,7 @@ async function seedLive(): Promise<void> {
   });
 }
 
-async function seedExample(): Promise<void> {
+async function seedExample(): Promise<string> {
   const ex = createTest({ title: EXAMPLE_TITLE, mission: MISSION, demo: true });
   updateTest(ex.id, {
     image: await copyMockup("v1", ex.id),
@@ -168,7 +181,7 @@ async function seedExample(): Promise<void> {
       angle_mort: true,
       confiance: "moyenne",
       preuves: [
-        { valeur: "18", texte: "ont touché le prix, dont 12 « J'en suis sûr »" },
+        { valeur: "18", texte: "ont touché le prix, dont 12 « Sans aucun doute »" },
         { valeur: "R1", texte: "tu l'avais pressenti dans ton pari" },
         { valeur: "2 / 6", texte: "personas ont fait pareil : Pressé, Habitué ailleurs" },
       ],
@@ -190,6 +203,40 @@ async function seedExample(): Promise<void> {
     },
   ];
   finishDiagnostic(diag.id, { status: "done", hypotheses });
+  return ex.id;
+}
+
+// Repères de la maquette v2 (coût total affiché dans la carte).
+const TOTAL_V2: Spot = { cx: 90 / 300, cy: 231 / 600, sx: 0.06, sy: 0.012 };
+const PRICE_V2: Spot = { cx: 100 / 300, cy: 175 / 600, sx: 0.05, sy: 0.005 };
+const PRO_V2: Spot = { cx: 150 / 300, cy: 392 / 600, sx: 0.12, sy: 0.008 };
+
+async function seedExampleV2(parentId: string): Promise<void> {
+  const v2 = createTest({ title: EXAMPLE_V2_TITLE, mission: MISSION, demo: true, parentId });
+  await applyDemoV2(v2.id);
+  updateTest(v2.id, { missionShort: "Coût total, 50 participants", betRate: 70, sealedAt: now() });
+  const r = rng(2027);
+  const session = openSession(v2.id, "link", "Étudiants (fictif)");
+  // 31 participants : 22 sur le coût total, 5 encore sur le prix, 4 sur « Choisir Pro » ; 3 « sûrs mais ratés ».
+  const plan: { spot: Spot; conf: Confidence[] }[] = [
+    { spot: TOTAL_V2, conf: [...Array(15).fill("sur"), ...Array(5).fill("pense"), "devine", "devine"] },
+    { spot: PRICE_V2, conf: ["sur", "sur", "pense", "pense", "devine"] },
+    { spot: PRO_V2, conf: ["sur", "pense", "pense", "devine"] },
+  ];
+  const correct = getTest(v2.id)!.correctZones;
+  const insert = db.prepare(
+    `INSERT INTO participants (id, token, session_id, test_id, joined_at, answered_at, x, y, confidence, success, time_ms)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  );
+  for (const { spot, conf } of plan) {
+    for (const c of conf) {
+      const p = pick(r, spot);
+      const t = now();
+      insert.run(newId(), randomBytes(18).toString("base64url"), session.id, v2.id, t, t, p.x, p.y, c, isSuccess(p, correct) ? 1 : 0, Math.round(3000 + r.next() * 6000));
+    }
+  }
+  closeAllSessions(v2.id);
+  updateTest(v2.id, { revealedAt: now() });
 }
 
 /** v2 corrigée : le coût total est affiché dans la carte (la bonne réponse change de place). */

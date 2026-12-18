@@ -101,7 +101,7 @@ export function clusterOf(p: Point, clusters: Cluster[], aspect: number, correct
 
 export type Matrix = { sureFail: number; sureOk: number; unsureFail: number; unsureOk: number };
 
-/** Sûr = « J'en suis sûr » ; hésitant = « Je pense » ou « J'ai deviné ». */
+/** Sûr = « Sans aucun doute » ; hésitant = « Je pense » ou « J'ai deviné ». */
 export function matrixOf(clicks: Click[]): Matrix {
   const m = { sureFail: 0, sureOk: 0, unsureFail: 0, unsureOk: 0 };
   for (const c of clicks) {
@@ -190,6 +190,8 @@ export function signed(n: number): string {
 
 /** Met en minuscule la première lettre d'un libellé repris au milieu d'une phrase (sauf sigle). */
 export function inSentence(label: string): string {
+  // Groupe sans nom (« zone A ») : il lui faut un article pour se lire dans une phrase.
+  if (/^zone [A-Z]$/.test(label)) return `la ${label}`;
   if (label.length > 1 && label[1] === label[1].toUpperCase() && /[A-Z]/.test(label[1])) return label;
   return label.charAt(0).toLowerCase() + label.slice(1);
 }

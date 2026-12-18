@@ -1,5 +1,6 @@
 "use client";
 
+import { wilsonPct } from "@/lib/stats";
 import { useMemo, useState } from "react";
 import type React from "react";
 import type { ClientReport } from "@/lib/load";
@@ -47,11 +48,32 @@ export function Numbers({ report }: { report: ClientReport }) {
           <span>
             {r.success} sur {r.n} participant{r.n > 1 ? "s" : ""}
           </span>
+          {r.n > 0 && (
+            // Marge à 95 % (DEC-55) : sur 20 ou 30 personnes, le taux réel peut s'écarter de plusieurs points.
+            <span className="mono" style={{ fontSize: 12, color: "#D9D6CF" }} title="Intervalle de Wilson à 95 %">
+              marge {wilsonPct(r.success, r.n).low} à {wilsonPct(r.success, r.n).high} %
+            </span>
+          )}
         </div>
       </div>
       <div className="stack" style={{ gap: 8, padding: "0 4px" }}>
-        <span className="lab">Échelle 0 → 100 %</span>
+        <span className="lab">Échelle 0 → 100 % · bande grise = marge des humains</span>
         <div className="scale" role="img" aria-label={`Humains ${r.rate} %, ${r.panel ? `panel IA ${r.panel.rate} %, ` : ""}pari ${r.bet} %`}>
+          {r.n > 0 && (
+            <div
+              aria-hidden="true"
+              title={`Marge à 95 % : ${wilsonPct(r.success, r.n).low} à ${wilsonPct(r.success, r.n).high} %`}
+              style={{
+                position: "absolute",
+                left: `${wilsonPct(r.success, r.n).low}%`,
+                width: `${wilsonPct(r.success, r.n).high - wilsonPct(r.success, r.n).low}%`,
+                top: -3,
+                height: 12,
+                background: "rgba(18, 18, 18, 0.35)",
+                borderRadius: 4,
+              }}
+            />
+          )}
           {marks.map((m) => (
             <div key={m.label}>
               <div className="tick" style={{ left: `${m.v}%`, background: m.strong ? "#121212" : "#4A4844" }} />
@@ -224,6 +246,14 @@ export function Matrix({ report, spotlight }: { report: ClientReport; spotlight:
   );
 }
 
+export function blindSpotSentence(report: ClientReport): string {
+  const r = report.results;
+  const b = r.blindSpot;
+  return r.matrix.sureFail === 0
+    ? "Personne ne s'est trompé en étant sûr de soi. Pas d'angle mort sur ce test."
+    : `${r.matrix.sureFail} personne${r.matrix.sureFail > 1 ? "s étaient sûres d'elles et se sont trompées" : " était sûre d'elle et s'est trompée"}.${b ? ` ${b.sureFail > 1 ? `${b.sureFail} d'entre elles ont touché` : "Elle a touché"} ${inSentence(b.label)}.` : ""}`;
+}
+
 export function BlindSpotSummary({ report }: { report: ClientReport }) {
   const r = report.results;
   const b = r.blindSpot;
@@ -232,9 +262,7 @@ export function BlindSpotSummary({ report }: { report: ClientReport }) {
   return (
     <div className="stack" style={{ gap: 22 }}>
       <p className="disp" style={{ fontSize: "clamp(20px, 2.2vw, 28px)", lineHeight: 1.2, fontWeight: 700 }}>
-        {r.matrix.sureFail === 0
-          ? "Personne ne s'est trompé en étant sûr de soi. Pas d'angle mort sur ce test."
-          : `${r.matrix.sureFail} personne${r.matrix.sureFail > 1 ? "s étaient sûres d'elles et se sont trompées" : " était sûre d'elle et s'est trompée"}.${b ? ` ${b.sureFail > 1 ? `${b.sureFail} d'entre elles ont touché` : "Elle a touché"} ${inSentence(b.label)}.` : ""}`}
+        {blindSpotSentence(report)}
       </p>
       <div style={{ borderTop: "1px solid #121212" }}>
         <div className="rw mono">

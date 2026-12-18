@@ -76,6 +76,7 @@ describe("results > wording", () => {
   it("lowercases a label inside a sentence but keeps acronyms", () => {
     assert.equal(inSentence("Le prix"), "le prix");
     assert.equal(inSentence("IA générative"), "IA générative");
+    assert.equal(inSentence("zone A"), "la zone A");
   });
 });
 

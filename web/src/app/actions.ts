@@ -20,6 +20,7 @@ import {
   createTest,
   deleteTest,
   getTest,
+  isDescendant,
   newId,
   setHypothesisFeedback,
   updateTest,
@@ -55,6 +56,23 @@ export async function saveMissionAction(
   return { ok: true, savedAt: new Date().toISOString() };
 }
 
+/**
+ * Version précédente (DEC-54) : simple lien de parenté, modifiable à tout moment, même après le scellé.
+ * Il ne touche ni la maquette, ni la mission, ni le pari : il sert seulement à comparer.
+ */
+export async function setPreviousVersionAction(id: string, parentId: string | null): Promise<{ ok: boolean; error?: string }> {
+  const t = getTest(id);
+  if (!t) return { ok: false, error: "Test introuvable" };
+  if (parentId) {
+    const p = getTest(parentId);
+    if (!p) return { ok: false, error: "Cette version n'existe plus." };
+    if (parentId === id || isDescendant(parentId, id)) return { ok: false, error: "Une version ne peut pas précéder sa propre suite." };
+  }
+  updateTest(id, { parentId });
+  refresh();
+  return { ok: true };
+}
+
 export async function seedDemoAction() {
   await seedDemo();
   redirect("/tests");
@@ -74,7 +92,7 @@ export async function renameTestAction(id: string, title: string) {
   refresh();
 }
 
-/** Dupliquer : l'issue de secours d'un pari scellé (DEC-03). Nouveau brouillon, même maquette et mission. */
+/** Dupliquer : l'issue de secours d'un pari scellé. Nouveau brouillon, même maquette et mission. */
 export async function duplicateTestAction(id: string) {
   const t = getTest(id);
   if (!t) redirect("/tests");
@@ -96,7 +114,7 @@ export async function sealBetAction(id: string, input: { rate: number; risks: Ri
 
 export async function startPanelAction(id: string, passes: number): Promise<{ ok: boolean; error?: string }> {
   const t = getTest(id);
-  if (!t?.sealedAt) return { ok: false, error: "Scelle d'abord ton pari (DEC-03)." };
+  if (!t?.sealedAt) return { ok: false, error: "Scelle d'abord ton pari." };
   if (!process.env.OPENROUTER_API_KEY) return { ok: false, error: "Clé OpenRouter absente : ajoute OPENROUTER_API_KEY dans web/.env.local, puis relance le serveur." };
   startPanel(t, Math.min(10, Math.max(1, Math.round(passes))));
   refresh();
@@ -164,7 +182,7 @@ export async function reviewMissionAction(id: string, mission: string): Promise<
 export async function startAgentsAction(id: string): Promise<{ ok: boolean; error?: string }> {
   if (!process.env.OPENROUTER_API_KEY) return { ok: false, error: NO_KEY };
   const t = getTest(id);
-  if (!t?.sealedAt) return { ok: false, error: "Scelle d'abord ton pari (DEC-03)." };
+  if (!t?.sealedAt) return { ok: false, error: "Scelle d'abord ton pari." };
   try {
     startAgentCheck(t);
   } catch (e) {

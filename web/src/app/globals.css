@@ -101,6 +101,15 @@ textarea.field { resize: vertical; }
 .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .spacer { flex: 1; }
 
+/* Curseur du pari dessiné à la main (DEC-57) : le style natif de Chrome remplissait la piste jusqu'à 50 %
+   même sans valeur, ce qui recréait l'ancre qu'on voulait éviter. Ici, piste uniforme tant que rien n'est choisi. */
+input[type="range"].bet { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; cursor: pointer; }
+input[type="range"].bet::-webkit-slider-runnable-track { height: 6px; border-radius: 4px; background: linear-gradient(to right, var(--encre) var(--v, 0%), var(--trait) var(--v, 0%)); }
+input[type="range"].bet::-moz-range-track { height: 6px; border-radius: 4px; background: linear-gradient(to right, var(--encre) var(--v, 0%), var(--trait) var(--v, 0%)); }
+input[type="range"].bet::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: var(--encre); border: 3px solid var(--papier); box-shadow: 0 0 0 1px var(--encre); }
+input[type="range"].bet::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--encre); border: 3px solid var(--papier); box-shadow: 0 0 0 1px var(--encre); }
+input[type="range"].bet:focus-visible { outline: 2px solid var(--encre); outline-offset: 4px; border-radius: 4px; }
+
 /* Curseur sans valeur tant que le designer n'a pas parié : pas d'ancre visuelle. */
 input[type="range"].unset::-webkit-slider-thumb { opacity: 0; }
 input[type="range"].unset::-moz-range-thumb { opacity: 0; }
@@ -309,6 +318,11 @@ a.step:hover { color: var(--encre); }
 /* Information RGPD du participant (DEC-44). */
 .privacy { font-size: 14px; border-top: 1px solid var(--trait); padding-top: 10px; }
 .privacy summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+/* Signifiant d'ouverture : le flex supprime le triangle natif, sans lui on ne devine pas que ça se déplie (DEC-57). */
+.privacy summary { list-style: none; gap: 12px; }
+.privacy summary::-webkit-details-marker { display: none; }
+.privacy summary::after { content: "+"; margin-left: auto; font-family: var(--f-mono); font-size: 20px; font-weight: 500; line-height: 1; }
+.privacy[open] summary::after { content: "−"; }
 .privacy ul { margin: 4px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--encre2); }
 .privacy p { color: var(--encre2); }
 
@@ -337,3 +351,7 @@ a.step:hover { color: var(--encre); }
   /* Le PDF reprend toutes les sections du rapport, pas seulement l'onglet ouvert. */
   [role="tabpanel"][hidden] { display: flex !important; break-before: page; }
 }
+
+/* Lien d'action dans une phrase (bouton qui ressemble à un lien) : cible d'au moins 24 px (WCAG 2.5.8). */
+.linklike { background: none; border: 0; padding: 0; font: inherit; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.linklike:focus-visible { outline: 2px solid var(--encre); outline-offset: 2px; }

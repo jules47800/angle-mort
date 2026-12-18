@@ -37,7 +37,7 @@ export function openTestSession(
 ): Result<Session> {
   const t = getTest(id);
   if (!t) return { ok: false, error: "Test introuvable" };
-  if (!t.sealedAt) return { ok: false, error: "Scelle d'abord le pari (DEC-03)." };
+  if (!t.sealedAt) return { ok: false, error: "Scelle d'abord le pari." };
   if (t.revealedAt) return { ok: false, error: "Ce test est déjà révélé." };
   const target = options.target && options.target > 0 ? Math.min(10_000, Math.round(options.target)) : null;
   const closesAt = options.closesAt && !Number.isNaN(Date.parse(options.closesAt)) ? new Date(options.closesAt).toISOString() : null;

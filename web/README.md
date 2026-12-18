@@ -29,6 +29,13 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 - **Libellé du 3ᵉ bouton de confiance** réglable par test : « J'ai deviné » ou « Au hasard » (DEC-50).
 - **Suivi du regard** (expérimental, DEC-52) : à activer par test. Le participant accepte ou non ; tout est calculé dans son appareil (MediaPipe), seule la trace du regard sur la maquette est envoyée. La caméra exige une page en HTTPS : pour une séance live, lance `npm run salle:https` (tunnel Cloudflare, DEC-53 ; prérequis : `winget install --id Cloudflare.cloudflared`) et ouvre la salle depuis l'adresse `https://…` affichée. Le QR code la reprend. Coupe le tunnel après la séance : tant qu'il tourne, l'app est joignable depuis Internet (espace designer protégé par son code).
 
+## Lire les résultats sans se raconter d'histoires (DEC-54 à DEC-59)
+
+- **Marge d'erreur partout** : le taux des humains s'affiche avec sa marge à 95 % (Wilson). Le champ « objectif de réponses » annonce la marge à laquelle s'attendre avant même de diffuser.
+- **Avant / après** : relie une v2 à sa v1 (« Version précédente », dans l'éditeur ou le rapport). Une fois les deux révélées, un onglet compare taux, marges, « sûrs mais ratés », temps et cartes de chaleur. Il ne déclare un gagnant que si l'écart dépasse le hasard, et sinon il dit combien de réponses il faudrait.
+- **Tableau de bord** : ton pari face au réel pour chaque test (graphique en haltère), et la prochaine étape de chaque test en cours.
+- **Copier le résumé** : cinq lignes de texte prêtes à coller dans Slack, Teams ou un mail.
+
 ## Trois sources de test (DEC-19)
 
 - **Maquette** : une capture importée (PNG, JPEG, WebP).

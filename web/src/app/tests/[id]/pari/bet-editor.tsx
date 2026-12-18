@@ -74,10 +74,10 @@ export function BetEditor({ test }: { test: Test }) {
               min={0}
               max={100}
               value={rate ?? 50}
-              className={rate == null ? "unset" : undefined}
+              className={rate == null ? "bet unset" : "bet"}
               onChange={(e) => setRate(Number(e.target.value))}
               onPointerDown={(e) => rate == null && setRate(Number(e.currentTarget.value))}
-              style={{ flex: 1, accentColor: rate == null ? "#D9D6CF" : "#121212" }}
+              style={{ flex: 1, ["--v" as string]: `${rate ?? 0}%` }}
             />
             <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
               <input

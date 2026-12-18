@@ -81,7 +81,7 @@ async function Content() {
         <span className="lab">Panel IA</span>
         <h1 className="h1">Tes personas</h1>
         <p className="muted">
-          Un persona est une façon de faire, pas un âge ou un métier (DEC-07). Ils passent tous chacun de tes tests ; plus il y en a, plus le panel coûte.
+          Un persona est une façon de faire, pas un âge ou un métier. Ils passent tous chacun de tes tests ; plus il y en a, plus le panel coûte.
         </p>
       </div>
       <div className="personas">

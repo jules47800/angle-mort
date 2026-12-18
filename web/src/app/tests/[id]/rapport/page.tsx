@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { io } from "next/cache";
 import { TestHeader } from "@/components/chrome";
 import { PageFallback } from "@/components/chrome";
-import { clientReport, loadReport } from "@/lib/load";
+import { clientReport, loadReport, versionOptions } from "@/lib/load";
 import { hasKey } from "@/lib/openrouter";
 import { ReportTabs } from "./report-tabs";
 
@@ -32,7 +32,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           Rejouer la révélation
         </Link>
       </TestHeader>
-      <ReportTabs report={clientReport(report)} initialTab={typeof onglet === "string" ? onglet : "resume"} hasKey={hasKey()} />
+      <ReportTabs report={clientReport(report)} initialTab={typeof onglet === "string" ? onglet : "resume"} hasKey={hasKey()} versions={versionOptions(id).filter((v) => v.revealed)} />
     </>
   );
 }

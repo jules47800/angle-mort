@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { BrandHeader, PageFallback, reachedStep, StateChip } from "@/components/chrome";
 import { latestRun, listAnswers, listSessions, listTests, testCounts, testState } from "@/lib/repo";
 import { pct, signed } from "@/lib/results";
+import { demoMissing } from "@/lib/demo";
 import type { Test, TestState } from "@/lib/types";
 import { newTestAction, seedDemoAction } from "../actions";
 import { TestMenu } from "./test-menu";
@@ -30,7 +31,18 @@ export default function Page() {
   );
 }
 
-type Row = { test: Test; state: TestState; answered: number; joined: number; rate: number | null; href: string; sub: string };
+type Row = { test: Test; state: TestState; answered: number; joined: number; rate: number | null; href: string; sub: string; next: string | null };
+
+/** Prochaine étape, en clair (DEC-56) : on reconnaît quoi faire au lieu de s'en souvenir (Nielsen, heuristique 6). */
+function nextStep(t: Test, state: TestState, hasRun: boolean): string | null {
+  if (state === "revele") return null;
+  if (state === "direct") return "Réponses en cours";
+  if (state === "attente") return "Prochaine étape : révéler";
+  if (state === "scelle") return hasRun ? "Prochaine étape : diffuser" : "Prochaine étape : panel IA ou diffusion";
+  if (!t.image) return "Prochaine étape : importer la maquette";
+  if (!t.correctZones.length) return "Prochaine étape : dessiner la bonne réponse";
+  return "Prochaine étape : parier";
+}
 
 function hrefFor(t: Test, state: TestState, hasRun: boolean, hasLive: boolean): string {
   const base = `/tests/${t.id}`;
@@ -70,14 +82,19 @@ async function Dashboard() {
           : state === "scelle"
             ? `${format} · ${hasRun ? "panel IA lancé" : "pari scellé"}`
             : `${format} · modifié le ${date(test.updatedAt)}`;
-    return { test, state, answered, joined, rate, sub, href: hrefFor(test, state, hasRun, hasLive) };
+    return { test, state, answered, joined, rate, sub, href: hrefFor(test, state, hasRun, hasLive), next: nextStep(test, state, hasRun) };
   });
+  const titles = new Map(rows.map((r) => [r.test.id, r.test.title]));
 
   const revealed = rows
     .filter((r) => r.rate != null && r.test.betRate != null)
     .sort((a, b) => a.test.revealedAt!.localeCompare(b.test.revealedAt!));
-  const last = revealed.slice(-5);
-  const gaps = revealed.map((r) => r.rate! - r.test.betRate!);
+  // Les exemples fictifs ne comptent pas dans ta lucidité, sauf s'il n'y a rien d'autre à montrer (DEC-56).
+  const real = revealed.filter((r) => !r.test.demo);
+  const pool = real.length ? real : revealed;
+  const onlyExample = !real.length && revealed.length > 0;
+  const last = pool.slice(-5);
+  const gaps = pool.map((r) => r.rate! - r.test.betRate!);
   const mean = gaps.length ? Math.round(gaps.reduce((s, g) => s + g, 0) / gaps.length) : null;
   const live = rows.filter((r) => r.state === "direct").length;
 
@@ -107,31 +124,12 @@ async function Dashboard() {
             {mean == null ? "—" : `${signed(mean)} pts`}
           </div>
           <p className="muted" style={{ fontSize: 15, maxWidth: 380 }}>
-            {lucidityText(mean)}
+            {onlyExample && mean != null
+              ? `Exemple fictif : ce designer se trompait de ${Math.abs(mean)} points en moyenne. Ton premier test révélé prendra sa place.`
+              : lucidityText(mean)}
           </p>
         </div>
-        {last.length > 0 && (
-          <figure style={{ margin: 0, flex: "2 1 440px" }} className="stack">
-            <figcaption className="lab" style={{ fontSize: 11 }}>
-              Écart pari / réel · derniers tests révélés
-            </figcaption>
-            <div style={{ display: "flex", gap: 18, alignItems: "flex-start", height: 132, borderTop: "2px solid #121212", paddingTop: 2 }}>
-              {last.map((r, i) => {
-                const g = r.rate! - r.test.betRate!;
-                const latest = i === last.length - 1;
-                return (
-                  <div key={r.test.id} style={{ flex: "0 1 120px", display: "flex", flexDirection: "column", alignItems: "center", gap: 6, minWidth: 0 }}>
-                    <div style={{ width: "100%", height: Math.max(3, Math.min(100, Math.abs(g) * 2)), background: "#121212", opacity: latest ? 1 : 0.35 }} />
-                    <span className="mono" style={{ fontSize: 12, fontWeight: latest ? 700 : 400, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: "100%" }}>
-                      {signed(g)}
-                      {latest ? ` · ${r.test.title.split(" — ")[0].toLowerCase()}` : ""}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </figure>
-        )}
+        {last.length > 0 && <BetVsReal rows={last} example={onlyExample} />}
       </section>
 
       <section className="stack" style={{ gap: 12 }}>
@@ -142,7 +140,7 @@ async function Dashboard() {
           <div className="card" style={{ padding: 28, display: "flex", flexDirection: "column", gap: 14, alignItems: "flex-start" }}>
             <p style={{ fontSize: 17, fontWeight: 600 }}>Aucun test pour l&apos;instant.</p>
             <p className="muted" style={{ maxWidth: 560 }}>
-              Importe une maquette, écris une mission, parie sur le résultat. Ou prépare la démo de soutenance : nos propres tarifs, piégés exprès (DEC-23).
+              Importe une maquette, écris une mission, parie sur le résultat. Ou prépare la démo de soutenance : nos propres tarifs, piégés exprès.
             </p>
             <div className="row">
               <form action={newTestAction}>
@@ -186,7 +184,14 @@ async function Dashboard() {
                           <div className="muted" style={{ fontSize: 13 }}>
                             {r.sub}
                             {r.test.demo ? " · données fictives" : ""}
+                            {r.test.parentId && titles.has(r.test.parentId) ? ` · suite de « ${titles.get(r.test.parentId)} »` : ""}
                           </div>
+                          {r.next && (
+                            <div style={{ fontSize: 13, fontWeight: 600, marginTop: 2 }}>
+                              {r.next}
+                              <span aria-hidden="true"> →</span>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </th>
@@ -221,7 +226,79 @@ async function Dashboard() {
             <button className="btn2 sm thin dash">Préparer la démo de soutenance</button>
           </form>
         )}
+        {rows.length > 0 && demoMissing(rows.map((r) => r.test)) && (
+          <form action={seedDemoAction} className="row muted" style={{ gap: 6, fontSize: 13 }}>
+            Besoin d&apos;un exemple complet, de la v1 à la v2 ?
+            <button className="linklike">Préparer la démo</button>
+            <span>(données fictives, étiquetées, sans doublon)</span>
+          </form>
+        )}
       </section>
     </main>
+  );
+}
+
+/*
+ * Ton pari face au réel (DEC-56) : un graphique « haltère » par test révélé.
+ * Le précédent graphique montrait seulement l'écart, sous forme de barre sans repère : avec un seul test,
+ * c'était un pavé noir illisible. Ici, chaque ligne garde ses deux ancres sur une échelle 0–100 :
+ * cercle creux = ton pari, point plein = le réel, trait = l'erreur. Forme et libellés portent le sens, pas la couleur.
+ */
+function BetVsReal({ rows, example }: { rows: Row[]; example: boolean }) {
+  const ticks = [0, 25, 50, 75, 100];
+  const grid = "minmax(80px, 150px) 1fr 92px";
+  return (
+    <figure style={{ margin: 0, flex: "2 1 440px", minWidth: 0 }} className="stack">
+      <figcaption className="row" style={{ justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+        <span className="lab" style={{ fontSize: 11 }}>
+          Ton pari face au réel{example ? " · exemple fictif" : " · derniers tests révélés"}
+        </span>
+        <span className="mono" style={{ fontSize: 11, display: "flex", gap: 14 }} aria-hidden="true">
+          <span>
+            <span style={{ display: "inline-block", width: 12, height: 12, borderRadius: "50%", border: "2px solid #4A4844", verticalAlign: "-2px", marginRight: 5 }} />
+            pari
+          </span>
+          <span>
+            <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", background: "#121212", verticalAlign: "-1px", marginRight: 5 }} />
+            réel
+          </span>
+        </span>
+      </figcaption>
+      <div role="img" aria-label={rows.map((r) => `${r.test.title} : pari ${r.test.betRate} %, réel ${r.rate} %`).join(" ; ")} className="stack" style={{ gap: 10 }}>
+        {rows.map((r) => {
+          const bet = r.test.betRate!;
+          const real = r.rate!;
+          const lo = Math.min(bet, real);
+          return (
+            <div key={r.test.id} title={`${r.test.title} : pari ${bet} %, réel ${real} %`} style={{ display: "grid", gridTemplateColumns: grid, gap: 12, alignItems: "center" }}>
+              <span style={{ fontSize: 13, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{r.test.title}</span>
+              <div style={{ position: "relative", height: 20 }}>
+                {ticks.map((t) => (
+                  <div key={t} aria-hidden="true" style={{ position: "absolute", left: `${t}%`, top: 0, bottom: 0, borderLeft: "1px solid #E4E1DA" }} />
+                ))}
+                <div aria-hidden="true" style={{ position: "absolute", left: `${lo}%`, width: `${Math.abs(real - bet)}%`, top: 9, borderTop: "2px solid #121212" }} />
+                {/* Point plein dessous, anneau évidé dessus : si pari = réel, on lit une cible, pas une tache. */}
+                <div aria-hidden="true" style={{ position: "absolute", left: `${real}%`, top: 5, width: 10, height: 10, transform: "translateX(-50%)", borderRadius: "50%", background: "#121212" }} />
+                <div aria-hidden="true" style={{ position: "absolute", left: `${bet}%`, top: 1, width: 18, height: 18, transform: "translateX(-50%)", borderRadius: "50%", border: "2px solid #4A4844" }} />
+              </div>
+              <span className="mono" style={{ fontSize: 12, textAlign: "right", whiteSpace: "nowrap" }}>
+                {bet}→{real} <strong>{signed(real - bet)}</strong>
+              </span>
+            </div>
+          );
+        })}
+        <div aria-hidden="true" style={{ display: "grid", gridTemplateColumns: grid, gap: 12 }}>
+          <span />
+          <div style={{ position: "relative", height: 14 }}>
+            {ticks.map((t) => (
+              <span key={t} className="mono muted" style={{ position: "absolute", left: `${t}%`, transform: "translateX(-50%)", fontSize: 10 }}>
+                {t}
+              </span>
+            ))}
+          </div>
+          <span />
+        </div>
+      </div>
+    </figure>
   );
 }

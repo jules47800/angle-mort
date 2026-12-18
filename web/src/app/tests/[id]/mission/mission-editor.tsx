@@ -1,5 +1,6 @@
 "use client";
 
+import { VersionPicker, type VersionOption } from "@/components/version-picker";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { DrawableShot } from "@/components/drawable-shot";
@@ -19,7 +20,7 @@ const PROBLEM_LABELS: Record<MissionReview["problemes"][number]["type"], string>
   autre: "À revoir",
 };
 
-export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean }) {
+export function MissionEditor({ test, hasKey, versions }: { test: Test; hasKey: boolean; versions: VersionOption[] }) {
   const router = useRouter();
   const [image, setImage] = useState({ file: test.image, w: test.imageW ?? 0, h: test.imageH ?? 0, name: !test.image ? "" : test.imageSource === "ia" ? "Retouchée par l'IA, à vérifier" : test.imageSource === "demo" ? "Maquette de démo" : test.imageSource === "url" ? "Capture du robot" : "Maquette importée" });
   const [title, setTitle] = useState(test.title);
@@ -122,7 +123,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
         {test.imageSource === "ia" && image.file && (
           <p className="callout" role="note">
             <strong>Maquette retouchée par l&apos;IA.</strong> Vérifie chaque texte et chaque chiffre avant de parier : un modèle d&apos;image peut écrire une faute ou un faux
-            prix. Remplace-la par ta propre v2 si besoin (DEC-20).
+            prix. Remplace-la par ta propre v2 si besoin.
           </p>
         )}
         {image.file ? (
@@ -187,7 +188,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
             <strong className="disp" style={{ fontSize: 24 }}>
               {uploading ? "Import en cours…" : "Glisse ici la capture de ton écran"}
             </strong>
-            <span className="muted">PNG, JPEG ou WebP, 10 Mo maximum. Un écran à la fois : on mesure le premier clic (DEC-14).</span>
+            <span className="muted">PNG, JPEG ou WebP, 10 Mo maximum. Un écran à la fois : on mesure le premier clic.</span>
             <span className="btn2 sm">Choisir un fichier</span>
             <input
               ref={fileInput}
@@ -291,7 +292,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
           </div>
           {format === "desktop" && (
             <p className="muted" style={{ fontSize: 13 }}>
-              En séance live, les participants testent sur leur téléphone : un écran d&apos;ordinateur réduit fausse la taille des cibles (Q-02).
+              En séance live, les participants testent sur leur téléphone : un écran d&apos;ordinateur réduit fausse la taille des cibles.
             </p>
           )}
         </div>
@@ -402,7 +403,7 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
             </button>
           </div>
           <span className="muted" style={{ fontSize: 13 }}>
-            « J&apos;ai deviné » est plus franc, « Au hasard » moins gênant à avouer (Q-04). Les deux comptent comme « hésitant ». Pour trancher, fais deux séances
+            « J&apos;ai deviné » est plus franc, « Au hasard » moins gênant à avouer. Les deux comptent comme « hésitant ». Pour trancher, fais deux séances
             et compare la part de « sûrs » : c&apos;est le rôle d&apos;Angle mort.
           </span>
         </div>
@@ -414,11 +415,13 @@ export function MissionEditor({ test, hasKey }: { test: Test; hasKey: boolean })
               <strong style={{ fontSize: 14 }}>Proposer le suivi du regard (expérimental)</strong>
               <span className="muted" style={{ fontSize: 13 }}>
                 Le participant peut accepter qu&apos;on estime où il regarde avant de cliquer. Tout est calculé sur son appareil ; seule la trace du regard sur
-                la maquette est envoyée. La caméra exige une page en HTTPS : pour une séance live, lance la salle avec <code>npm run salle:https</code> (DEC-53).
+                la maquette est envoyée. La caméra exige une page en HTTPS : pour une séance live, lance la salle avec <code>npm run salle:https</code>.
               </span>
             </span>
           </label>
         </div>
+
+        {versions.length > 0 && <VersionPicker testId={test.id} value={test.parentId} options={versions} />}
 
         <div className="stack">
           <span className="lab">Bonne réponse</span>

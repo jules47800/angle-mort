@@ -58,6 +58,12 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-51 | Prix fictifs à source unique, cohérence vérifiée par un test | Validé (répond à Q-11) |
 | DEC-52 | Suivi du regard expérimental : accord explicite, calcul sur l'appareil, verdict vu / pas vu | Validé (IDEE-02, proposé par Jules) |
 | DEC-53 | Séance live en HTTPS par tunnel ; suivi du regard proposé aussi sur téléphone | Validé (débloque DEC-52 en salle) |
+| DEC-54 | Avant / après : comparer une v2 à sa v1, avec un verdict | Validé |
+| DEC-55 | Marges d'erreur : un taux se lit toujours avec sa marge | Validé |
+| DEC-56 | Tableau de bord : pari face au réel, prochaine étape, filiation | Validé |
+| DEC-57 | Corrections d'interface issues de l'audit | Validé |
+| DEC-58 | Objectif de réponses : afficher la marge attendue | Validé |
+| DEC-59 | Copier le résumé, prêt à coller dans une messagerie | Validé |
 
 ---
 
@@ -429,6 +435,70 @@ Le suivi du regard est désormais proposé dès que la page est sécurisée, té
 Contrepartie assumée : pendant que le tunnel tourne, l'app est joignable depuis Internet. L'espace designer reste fermé par son code (DEC-41), le MCP par son jeton, et le parcours participant était déjà public par nature. On coupe le tunnel après la séance. Le lancement reste un geste du designer : l'outil ne l'ouvre jamais tout seul.
 
 Vérification : le pipeline complet du regard a tourné avec une webcam simulée affichant un portrait de synthèse. La détection du visage et des iris fonctionne, la calibration est acceptée, et 24 estimations sont enregistrées en 2,4 s avec la réponse, avant que la caméra s'éteigne au geste. La précision réelle, elle, se mesurera sur de vrais participants (voir `docs/protocole-tests.md`).
+
+## DEC-54 — Avant / après : la v2 fait-elle vraiment mieux ?
+
+**Constat d'audit.** Les tests gardaient un lien vers leur version précédente (« Dupliquer en v2 », « Générer la v2 avec l'IA »), mais rien ne s'en servait. Or une v2 n'a qu'une question : est-ce mieux qu'avant ? Le designer devait ouvrir deux rapports et comparer de tête, ce qui garantit les erreurs de lecture.
+
+**Décision.**
+- Un onglet **Avant / après** apparaît dans le rapport dès que la version précédente est révélée. Il est placé juste après le résumé : c'est la question n° 1 d'une v2.
+- La **phrase de tête répond** (« Cette version fait mieux : 32 % → 71 % ») avant tout graphique, comme le résumé (pyramide inversée).
+- Un **graphique d'intervalles** montre chaque taux avec sa marge (DEC-55). Deux marges qui se chevauchent beaucoup se lisent sans statistique : pas de gagnant.
+- Un **tableau** compare la réussite, les « sûrs mais ratés », le temps médian et l'effectif. Seule la réussite reçoit un verdict ; les autres lignes sont descriptives, et le temps n'est jamais jugé « mieux » ou « moins bien », seulement « plus rapide » ou « plus lent ». Une erreur est souvent rapide, une hésitation lente.
+- Les **deux cartes de chaleur** sont côte à côte, chacune avec sa bonne réponse : on voit le piège se déplacer ou disparaître.
+- Côté v1, le résumé signale qu'une suite a été testée, avec un lien vers la comparaison.
+
+**Version précédente modifiable à tout moment** (éditeur, ou « Comparer avec une version précédente » dans le rapport), même après le scellé : c'est un lien de parenté, pas une donnée du test. Un menu natif plutôt qu'un composant maison (clavier, lecteur d'écran et mobile marchent d'office), enregistrement immédiat annoncé. Les cycles sont refusés, et supprimer une v1 détache ses suites au lieu de les laisser pointer dans le vide.
+
+**Encre seule.** L'orange reste réservé à l'angle mort (DEC-25). La v1 est un point creux, la version courante un point plein : la forme porte l'identité, pas la couleur, et les valeurs sont écrites à côté.
+
+**Démo.** L'exemple fictif a maintenant sa v2, fictive elle aussi et étiquetée : la soutenance peut montrer la boucle entière, du pari raté à la preuve que la correction marche.
+
+## DEC-55 — Un taux se lit avec sa marge
+
+Avec 20 à 40 participants, un taux de réussite bouge beaucoup d'une séance à l'autre : 11 réussites sur 34 (32 %) sont compatibles avec un vrai taux entre 19 et 49 %. Afficher « 32 % » seul invite à sur-interpréter. Pour Angle mort, c'est un comble : l'outil existe pour corriger les certitudes mal placées.
+
+**Décision.**
+- **Marge à 95 % (intervalle de Wilson)** sous le taux des humains, et en bande grise sur l'échelle du résumé : on voit d'un coup d'œil si le pari tombait dans la marge ou en dehors.
+- **Comparaison de deux versions** par la méthode 10 de Newcombe (différence de deux proportions). Le verdict « fait mieux » n'est donné que si toute la marge de l'écart est positive. Sinon, on écrit « pas encore de gagnant », avec la fourchette de l'écart et **le nombre de réponses qu'il faudrait** pour trancher un écart de cette taille (risque 5 %, puissance 80 %).
+- Ces méthodes sont celles recommandées pour les petits échantillons en recherche utilisateur (Sauro et Lewis, *Quantifying the User Experience*, 2016). Le Wald classique est trop optimiste sous n = 30.
+
+Le vocabulaire reste celui du designer : « marge », « écart », « au-delà du hasard ». On ne parle ni de « p-value » ni d'« intervalle de confiance » dans l'interface. Le code (`src/lib/stats.ts`) est testé.
+
+## DEC-56 — Tableau de bord : pari face au réel, prochaine étape, filiation
+
+**Constat d'audit.** Le graphique « Écart pari / réel » ne montrait que l'écart, en barre sans axe. Avec un seul test révélé, c'était un pavé noir. On ne savait ni ce qu'on avait parié, ni ce qui s'était passé.
+
+**Décision.**
+- **Graphique en haltère** : une ligne par test révélé, sur une échelle 0–100 commune. Un anneau évidé pour le pari, un point plein pour le réel, et un trait pour l'erreur. Les deux ancres restent visibles, et la longueur du trait est l'erreur. Si le pari est juste, l'anneau entoure le point et on lit une cible : le réticule de la marque.
+- **Les exemples fictifs ne comptent pas dans « Ta lucidité »**, sauf s'il n'y a rien d'autre à montrer. Dans ce cas, le chiffre est présenté comme l'exemple d'un autre designer (« ce designer se trompait de 21 points »). Un score personnel ne doit pas être pollué par des données inventées.
+- **Prochaine étape en clair** sur chaque test non révélé (« Prochaine étape : dessiner la bonne réponse »). Reconnaître plutôt que se souvenir (Nielsen, heuristique 6) : on reprend un test laissé il y a une semaine sans rouvrir chaque écran.
+- **Filiation** (« suite de « Tarifs v1 » ») sous le titre des v2.
+- **« Préparer la démo »** reste accessible quand la démo est incomplète, en lien discret sous la liste, et plus seulement quand le tableau est vide.
+
+## DEC-57 — Corrections d'interface issues de l'audit
+
+Passage écran par écran, en designer, sur ordinateur et sur téléphone (390 px). Chaque point corrige un écart entre l'intention et ce qu'on voit réellement.
+
+- **Curseur du pari** : sans valeur, Chrome remplissait quand même la piste jusqu'à 50 %, ce qui recréait l'ancrage qu'on voulait éviter (Tversky et Kahneman, 1974). La piste est désormais dessinée à la main, uniforme tant que rien n'est choisi, et remplie à l'encre ensuite.
+- **Barre de rappel du participant** : sans rappel court, elle affichait « Mission : Ta mission ». Elle ne rappelait rien. Elle reprend maintenant la mission elle-même, tronquée proprement.
+- **Indicateur « ● regard suivi »** : il était coupé avec la mission trop longue. Il est sorti de la zone tronquée, parce que le participant doit toujours savoir que la caméra tourne.
+- **« Ce qu'on garde de ta réponse »** : le dépliant avait perdu son triangle (mise en page en flex), donc rien ne disait qu'il s'ouvrait. Il gagne un signe + / − (un signifiant, au sens de Norman).
+- **Jargon de projet** : 19 renvois « (DEC-xx) » ou « (Q-xx) » étaient visibles dans l'interface et les messages d'erreur. Ils servent au journal, pas aux utilisateurs. Retirés du texte affiché, gardés dans le code.
+- **Confiance en langage neutre** : « À quel point es-tu sûr ? » et « J'en suis sûr » excluaient la moitié des participants. Ils deviennent « Quelle confiance as-tu dans ton choix ? » et « Sans aucun doute », avec la même nuance de certitude.
+- **« ont touché zone A »** : les groupes sans nom prennent leur article (« la zone A »).
+
+## DEC-58 — Objectif de réponses : afficher la marge attendue
+
+Le champ « objectif de réponses » proposait 30 ou 50 sans dire pourquoi. Combien recruter dépend de la précision voulue, et un designer ne sait pas convertir un effectif en précision.
+
+**Décision.** Pendant la saisie, la marge attendue s'affiche sous le champ : « Marge attendue : environ ±13 points » pour 50 réponses, ±17 pour 30, ±10 pour 100. C'est le pire cas, à un taux de 50 %, annoncé poliment aux lecteurs d'écran. Le designer arbitre lui-même entre effort de recrutement et précision, au lieu d'un chiffre magique. C'est la même marge que celle du rapport (DEC-55) : ce qui est promis à la diffusion est ce qui est affiché à la révélation.
+
+## DEC-59 — Copier le résumé
+
+Les résultats d'un test se partagent d'abord dans Slack, Teams ou un mail. Le PDF est utile pour archiver, mais trop lourd pour dire « la v2 marche » à son équipe.
+
+**Décision.** Un bouton **Copier le résumé** dans la barre du rapport, à côté de l'export PDF. Il copie cinq ou six lignes de texte brut : le titre (avec la mention « données fictives » si besoin), la mission, la réussite avec sa marge, le pari et le panel IA, la phrase de l'angle mort, le verdict Avant / après, et la première piste du diagnostic non rejetée. Le bouton confirme « Résumé copié » sur place, et le message est annoncé aux lecteurs d'écran. Mêmes phrases que le rapport : le texte partagé ne peut pas dire autre chose que l'écran.
 
 ---
 

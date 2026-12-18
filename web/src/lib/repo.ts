@@ -112,6 +112,7 @@ type TestPatch = Partial<{
   betRisks: RiskZone[];
   sealedAt: string | null;
   revealedAt: string | null;
+  parentId: string | null;
 }>;
 
 const COLUMNS: Record<keyof TestPatch, string> = {
@@ -133,6 +134,7 @@ const COLUMNS: Record<keyof TestPatch, string> = {
   betRisks: "bet_risks",
   sealedAt: "sealed_at",
   revealedAt: "revealed_at",
+  parentId: "parent_id",
 };
 
 export function updateTest(id: string, patch: TestPatch): void {
@@ -150,7 +152,24 @@ export function updateTest(id: string, patch: TestPatch): void {
 }
 
 export function deleteTest(id: string): void {
+  // Les versions suivantes perdent leur « version précédente » au lieu de pointer dans le vide.
+  db.prepare("UPDATE tests SET parent_id = NULL WHERE parent_id = ?").run(id);
   db.prepare("DELETE FROM tests WHERE id = ?").run(id);
+}
+
+/** Versions suivantes d'un test (v2, v3…), de la plus ancienne à la plus récente. */
+export function listChildren(id: string): Test[] {
+  return (db.prepare("SELECT * FROM tests WHERE parent_id = ? ORDER BY created_at").all(id) as Row[]).map(toTest);
+}
+
+/** Vrai si `candidate` descend de `id` : interdit de choisir son propre descendant comme version précédente. */
+export function isDescendant(candidate: string, id: string): boolean {
+  let cur: string | null = candidate;
+  for (let i = 0; cur && i < 50; i++) {
+    if (cur === id) return true;
+    cur = getTest(cur)?.parentId ?? null;
+  }
+  return false;
 }
 
 /* ---------- Séances (live ou lien à partager, DEC-22) ---------- */

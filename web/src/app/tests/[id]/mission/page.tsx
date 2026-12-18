@@ -4,6 +4,7 @@ import { io } from "next/cache";
 import { PageFallback, Steps, TestHeader } from "@/components/chrome";
 import { hasKey } from "@/lib/openrouter";
 import { getTest, listSessions, testState } from "@/lib/repo";
+import { versionOptions } from "@/lib/load";
 import { MissionEditor } from "./mission-editor";
 
 export const metadata = { title: "Maquette et mission" };
@@ -33,7 +34,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
           {note.slice(0, 300)}
         </p>
       )}
-      <MissionEditor test={test} hasKey={hasKey()} />
+      <MissionEditor test={test} hasKey={hasKey()} versions={versionOptions(id)} />
     </>
   );
 }

@@ -30,7 +30,7 @@ export function AgentControl({ testId, models, hasKey, initial }: { testId: stri
         ))}
       </div>
       <p className="muted" style={{ fontSize: 13 }}>
-        Ici, varier les modèles a du sens : chaque agent est un vrai type d&apos;utilisateur (Q-01). Un passage par modèle, quelques centimes.
+        Ici, varier les modèles a du sens : chaque agent est un vrai type d&apos;utilisateur. Un passage par modèle, quelques centimes.
       </p>
       {error && (
         <p role="alert" className="callout">

@@ -93,7 +93,7 @@ export function PersonaForm() {
         </label>
         <textarea id="p-behavior" className="field" rows={4} maxLength={600} value={text} onChange={(e) => setBehavior(e.target.value)} />
         <span className="muted" style={{ fontSize: 13 }}>
-          Rédigé à partir des curseurs. Retouche-le si tu veux, mais garde des comportements, pas des clichés d&apos;âge ou de genre (DEC-07).
+          Rédigé à partir des curseurs. Retouche-le si tu veux, mais garde des comportements, pas des clichés d&apos;âge ou de genre.
           {behavior != null && (
             <>
               {" "}
