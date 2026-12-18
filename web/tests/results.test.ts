@@ -5,6 +5,7 @@ import type { CorrectZone, RiskZone } from "../src/lib/types.ts";
 import { cleanHypotheses } from "../src/lib/diagnostic-quality.ts";
 import { imageInfo } from "../src/lib/image-size.ts";
 import { quote } from "../src/lib/pricing.ts";
+import { auditSource, detectRoutes, parseRepo } from "../src/lib/github-parse.ts";
 
 // Repère de la démo : maquette de 300 × 600, ratio 2.
 const NOTE: CorrectZone = { x: 8 / 300, y: 382 / 600, w: 262 / 300, h: 30 / 600, label: "la note « crédits IA »" };
@@ -126,5 +127,39 @@ describe("pricing > quote", () => {
   });
   it("warns when the student plan cannot hold the participants", () => {
     assert.match(quote({ plan: "etudiant", participants: 50, tests: 1, panel: false, diagnostic: false }).warning ?? "", /30 participants/);
+  });
+});
+
+describe("github > detectRoutes", () => {
+  it("finds Next.js App Router screens, ignoring route groups and keeping dynamic segments", () => {
+    const routes = detectRoutes(["src/app/page.tsx", "src/app/(site)/tarifs/page.tsx", "src/app/tests/[id]/rapport/page.tsx", "src/app/api/x/route.ts", "node_modules/a/app/page.tsx"]);
+    assert.deepEqual(routes.map((r) => [r.path, r.dynamic]), [["/", false], ["/tarifs", false], ["/tests/:id/rapport", true]]);
+  });
+  it("finds pages-router screens and ignores HTML templates next to a framework", () => {
+    const paths = detectRoutes(["pages/index.tsx", "pages/contact.tsx", "pages/_app.tsx", "pages/api/hello.ts", "maquettes/a.html"]).map((r) => r.path);
+    assert.deepEqual(paths, ["/", "/contact"]);
+  });
+  it("turns catch-all segments into parameters", () => {
+    assert.deepEqual(detectRoutes(["app/docs/[[...slug]]/page.mdx", "app/blog/[...parts]/page.tsx"]).map((r) => r.path), ["/blog/:parts", "/docs/:slug"]);
+  });
+  it("treats HTML files as screens of a static site", () => {
+    assert.deepEqual(detectRoutes(["index.html", "about.html"]).map((r) => r.path), ["/", "/about"]);
+  });
+});
+
+describe("github > auditSource", () => {
+  it("flags images without alt and icon-only buttons, with file and line", () => {
+    const issues = auditSource([{ path: "a.tsx", text: 'const A = () => (\n  <div>\n    <img src="x.png" />\n    <button><svg /></button>\n  </div>\n);' }]);
+    assert.deepEqual(issues.map((i) => [i.code, i.examples[0]]), [["img-sans-alt", "a.tsx:3"], ["bouton-icone-muet", "a.tsx:4"]]);
+  });
+  it("accepts accessible markup", () => {
+    assert.deepEqual(auditSource([{ path: "b.tsx", text: '<img src="x.png" alt="" /><button aria-label="Fermer"><svg /></button>' }]), []);
+  });
+});
+
+describe("github > parseRepo", () => {
+  it("reads owner and name from a GitHub address", () => {
+    assert.deepEqual(parseRepo("https://github.com/jules47800/angle-mort.git"), { owner: "jules47800", name: "angle-mort" });
+    assert.equal(parseRepo("https://gitlab.com/a/b"), null);
   });
 });

@@ -1,5 +1,5 @@
 import "server-only";
-import { copyFile, unlink } from "node:fs/promises";
+import { copyFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { UPLOAD_DIR } from "./db";
 
@@ -12,4 +12,8 @@ export async function copyUpload(from: string, to: string): Promise<void> {
 
 export async function removeUpload(name: string): Promise<void> {
   await unlink(inUploads(name)).catch(() => {});
+}
+
+export async function writeUpload(name: string, bytes: Uint8Array): Promise<void> {
+  await writeFile(inUploads(name), bytes);
 }

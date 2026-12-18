@@ -53,11 +53,12 @@ export async function capturePage(rawUrl: string, format: Format): Promise<Captu
     page.on("request", (req) => {
       try {
         const u = new URL(req.url());
-        if (["http:", "https:"].includes(u.protocol) && looksPrivateHost(u.hostname)) return void req.abort();
+        if (["http:", "https:"].includes(u.protocol) && looksPrivateHost(u.hostname)) return void req.abort().catch(() => {});
       } catch {
         // adresses data:, blob: : laissées passer
       }
-      void req.continue();
+      // Si la page se ferme pendant la requête, la promesse échoue : sans importance, on l'ignore.
+      void req.continue().catch(() => {});
     });
     if (vp.userAgent) await page.setUserAgent(vp.userAgent);
     await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: vp.deviceScaleFactor, isMobile: vp.isMobile, hasTouch: vp.hasTouch });

@@ -8,16 +8,17 @@ import { MissionEditor } from "./mission-editor";
 
 export const metadata = { title: "Maquette et mission" };
 
-export default function Page({ params }: PageProps<"/tests/[id]/mission">) {
+export default function Page({ params, searchParams }: PageProps<"/tests/[id]/mission">) {
   return (
     <Suspense fallback={<PageFallback />}>
-      <Content params={params} />
+      <Content params={params} searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function Content({ params }: { params: Promise<{ id: string }> }) {
+async function Content({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { id } = await params;
+  const { note } = await searchParams;
   await io();
   const test = getTest(id);
   if (!test) notFound();
@@ -27,6 +28,11 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
     <>
       <TestHeader title={test.title} state={testState(test, listSessions(id))} />
       <Steps testId={id} current="mission" reached={0} />
+      {typeof note === "string" && (
+        <p className="callout" role="status" style={{ margin: "20px 32px 0" }}>
+          {note.slice(0, 300)}
+        </p>
+      )}
       <MissionEditor test={test} hasKey={hasKey()} />
     </>
   );

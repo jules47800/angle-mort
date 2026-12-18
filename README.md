@@ -17,6 +17,7 @@ SaaS fictif mais fonctionnel, réalisé pour le cours d'UX/UI. Un designer impor
 - [x] Outils IA testés avec une vraie clé : panel, agents, diagnostic, relecture de mission, v2 générée
 - [x] Serveur MCP (`/api/mcp`), voir [`web/README.md`](web/README.md)
 - [x] Page produit W1 codée (DEC-42), espace designer verrouillé (DEC-41)
-- [ ] Écrans URL / GitHub, lien à partager côté RGPD (Q-09)
+- [x] Sources URL (robot de capture, audit) et GitHub (écrans, audit, propositions IA), DEC-45 et DEC-46
+- [x] Lien à partager : information RGPD et droit de retrait (DEC-44)
 - [ ] Données pré-collectées auprès d'étudiants
 - [ ] Tests utilisateurs, itération v2

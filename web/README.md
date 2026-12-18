@@ -21,6 +21,12 @@ Sans clé OpenRouter, tout fonctionne sauf les outils IA (les écrans l'explique
 
 **En salle** : utilise `npm run demo` (build de production, plus rapide et plus stable). Les téléphones doivent être sur le même réseau Wi-Fi que l'ordinateur ; l'adresse affichée sous le QR code est celle du réseau local. Au premier lancement, Windows peut demander d'autoriser Node dans le pare-feu.
 
+## Trois sources de test (DEC-19)
+
+- **Maquette** : une capture importée (PNG, JPEG, WebP).
+- **URL** : un robot (Chrome sans interface, via `puppeteer-core`) capture une page publique à l'ouverture, relève ses éléments cliquables (on clique dessus pour poser la bonne réponse) et audite son code (WCAG). Il utilise le Chrome installé ; sinon, définis `CHROME_PATH`.
+- **GitHub** : `/tests/github` lit un dépôt public (lecture seule, sans jeton, sans copie), repère les écrans, audite le code et l'IA propose quoi tester ; le robot capture ensuite la préproduction.
+
 ## Outils IA
 
 | Outil | Où | Modèle par défaut | Coût indicatif |
@@ -45,7 +51,7 @@ L'app expose un serveur MCP (Streamable HTTP) sur `http://localhost:3000/api/mcp
 claude mcp add --transport http angle-mort http://localhost:3000/api/mcp --header "Authorization: Bearer <ton jeton>"
 ```
 
-Outils : `list_tests`, `get_test`, `create_test`, `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `generate_fix_v2`.
+Outils : `list_tests`, `get_test`, `create_test` (depuis une image ou une page web capturée), `review_mission`, `seal_bet`, `run_panel`, `run_agents`, `open_session`, `get_status`, `reveal`, `get_results`, `get_diagnostic`, `run_diagnostic`, `analyze_repo`, `generate_fix_v2`.
 
 Garde-fous, identiques à ceux de l'interface (`src/lib/commands.ts`) : aucun résultat avant la révélation (`get_results` refuse, `get_status` ne donne que des compteurs) ; le pari est irréversible et ses chiffres doivent venir du designer, jamais de l'agent ; `create_test` n'accepte que des adresses d'images publiques. Sans jeton, ou avec un mauvais jeton, le serveur répond 401 : il écoute sur le réseau local pour les téléphones de la salle, il ne doit pas être pilotable par n'importe qui sur le Wi-Fi.
 

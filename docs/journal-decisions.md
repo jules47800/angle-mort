@@ -50,6 +50,7 @@ Statuts : **Validé** (tranché avec l'équipe) · **Proposé** (à valider) · 
 | DEC-43 | Visuels générés (encre, papier, une touche d'orange sur l'angle mort), décoratifs | Validé (demande de Jules, DEC-25) |
 | DEC-44 | Lien à partager : information avant le test et droit de retrait, sans mur de consentement | Proposé (répond à Q-09) |
 | DEC-45 | Source URL : capture par robot, éléments cliquables, audit WCAG, agents qui lisent l'accessibilité | Validé (DEC-19, étape 2) |
+| DEC-46 | Source GitHub : écrans repérés, audit du code, propositions de l'IA validées par le designer | Validé (DEC-19, étape 3) |
 
 ---
 
@@ -356,6 +357,17 @@ Le robot lit aussi le code :
 
 Sécurité : seules les pages publiques sont visitées (adresse résolue et vérifiée, pas d'IP privée), et les requêtes de la page vers le réseau local sont bloquées pendant la capture, pour que l'app ne serve pas de relais vers le réseau de la salle.
 
+## DEC-46 — Source GitHub : lire sans recompiler (répond à Q-10)
+
+Troisième source (DEC-19). Plutôt que de recompiler l'app, ce qui est fragile (données, connexions, secrets), Angle mort **lit** le dépôt :
+- il repère les écrans d'après les conventions des frameworks (Next.js App Router et Pages Router, Nuxt, Astro, SvelteKit ; les fichiers HTML seulement pour un site statique), segments dynamiques compris ;
+- il audite une trentaine de fichiers par motifs : images sans `alt` (1.1.1), boutons-icônes sans nom (4.1.2), `div` cliquables sans rôle (2.1.1), contour de focus supprimé (2.4.7), page sans langue (3.1.1). C'est approximatif, et on le dit : la source URL vérifie ensuite la page rendue ;
+- l'IA propose 3 à 5 tests (écran, mission rédigée comme un objectif, pourquoi, risque pressenti). **Le designer choisit** (DEC-20). S'il donne l'adresse de sa préproduction, le robot capture l'écran choisi ; sinon il importe sa capture.
+
+Confiance (Q-10) : dépôts publics seulement, lecture seule par l'API publique de GitHub, **aucun jeton demandé, aucune copie gardée** ; la page le dit avant l'analyse, en une phrase. Demander un accès en écriture, ou même en lecture à des dépôts privés, aurait été disproportionné pour un test du premier clic.
+
+Essai réel sur `shadcn-ui/taxonomy` : 14 écrans, 4 propositions (tarifs, facturation, inscription, tableau de bord), un contour de focus supprimé relevé. Disponible aussi dans le MCP (`analyze_repo`, et `create_test` avec `page_url`).
+
 ---
 
 ## Idées pour après la v1
@@ -378,5 +390,5 @@ Sécurité : seules les pages publiques sont visitées (adresse résolue et vér
 | Q-07 | Combien d'étudiants pour les données pré-collectées, et quand ? | Une carte de chaleur à 5 points est vide |
 | Q-08 | Avec le lien à partager, le designer voit-il les résultats arriver avant de clore ? | Son pari est déjà scellé, mais il pourrait relancer la diffusion selon ce qu'il voit |
 | Q-09 | ~~Lien à partager : quel consentement et quelles données recueillir (RGPD) ?~~ Proposition : DEC-44 | Des inconnus testent depuis un lien public |
-| Q-10 | Confier son dépôt GitHub : quelles permissions demander et comment rassurer ? | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |
+| Q-10 | ~~Confier son dépôt GitHub : quelles permissions demander et comment rassurer ?~~ Tranché : DEC-46 | La confiance est un vrai sujet UX (lecture seule, suppression du code après analyse) |
 | Q-11 | Les prix : Pro 19 €/mois, Étudiant 5 €, Équipe 49 €, crédits IA environ 3 € par test ? | Fictifs pour l'instant ; il faut qu'ils soient cohérents entre W1, W2 et le diagnostic |

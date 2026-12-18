@@ -4,8 +4,10 @@ import path from "node:path";
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { applyDemoV2, seedDemo } from "@/lib/demo";
-import { copyUpload, removeUpload } from "@/lib/media";
+import { copyUpload, removeUpload, writeUpload } from "@/lib/media";
 import { startAgentCheck } from "@/lib/agents";
+import { capturePage } from "@/lib/capture";
+import { analyzeRepo, type RepoAnalysis } from "@/lib/github";
 import { openTestSession, revealTest, sealBet } from "@/lib/commands";
 import { startDiagnostic } from "@/lib/diagnostic";
 import { generateFixV2 } from "@/lib/fix-v2";
@@ -178,4 +180,38 @@ export async function generateV2Action(id: string, hypothesisIndex: number): Pro
     return { ok: false, error: message(e) };
   }
   redirect(`/tests/${v2Id}/mission`);
+}
+
+/** Source GitHub (DEC-46) : lecture du dépôt public, écrans, audit, propositions de l'IA. */
+export async function analyzeRepoAction(repo: string): Promise<{ ok: true; analysis: RepoAnalysis } | { ok: false; error: string }> {
+  try {
+    return { ok: true, analysis: await analyzeRepo(repo) };
+  } catch (e) {
+    return { ok: false, error: message(e) };
+  }
+}
+
+/** Le designer valide une proposition (DEC-20) : nouveau test, capture de la préproduction si on a son adresse. */
+export async function createFromProposalAction(input: {
+  repo: string;
+  route: string;
+  mission: string;
+  previewUrl: string;
+  format: Format;
+}): Promise<{ ok: true; id: string; warning: string | null } | { ok: false; error: string }> {
+  const name = input.repo.split("/").pop() ?? input.repo;
+  const t = createTest({ title: `${name} · ${input.route}`.slice(0, 80), format: input.format, mission: input.mission.slice(0, 200) });
+  if (!input.previewUrl.trim() || input.route.includes(":")) {
+    return { ok: true, id: t.id, warning: input.route.includes(":") ? "Écran à paramètre : importe une capture d'un cas réel." : null };
+  }
+  try {
+    const target = new URL(input.route.replace(/^\//, ""), input.previewUrl.trim().replace(/\/?$/, "/")).href;
+    const cap = await capturePage(target, input.format);
+    const file = `${t.id}-${newId()}.png`;
+    await writeUpload(file, cap.png);
+    updateTest(t.id, { image: file, imageSource: "url", imageW: cap.width, imageH: cap.height, sourceUrl: cap.finalUrl, pageElements: cap.elements, audit: cap.audit });
+    return { ok: true, id: t.id, warning: null };
+  } catch (e) {
+    return { ok: true, id: t.id, warning: `Capture impossible (${message(e)}) : importe l'écran à la main.` };
+  }
 }

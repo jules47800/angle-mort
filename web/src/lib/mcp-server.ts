@@ -1,16 +1,17 @@
 import "server-only";
-import { writeFile } from "node:fs/promises";
-import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { startAgentCheck } from "./agents";
+import { capturePage } from "./capture";
+import { analyzeRepo } from "./github";
 import { openTestSession, revealTest, sealBet } from "./commands";
-import { UPLOAD_DIR } from "./db";
 import { startDiagnostic } from "./diagnostic";
 import { generateFixV2 } from "./fix-v2";
 import { imageInfo } from "./image-size";
+import { assertPublicUrl } from "./net-guard";
 import { loadReport } from "./load";
 import { reviewMission } from "./mission-review";
+import { writeUpload } from "./media";
 import { joinBase } from "./network";
 import { estimatePanel, startPanel } from "./panel";
 import { personaById } from "./personas";
@@ -65,20 +66,6 @@ const rect = z.object({
   h: z.number().min(0).max(1).describe("Hauteur, de 0 à 1"),
 });
 const testId = z.string().min(4).max(20).describe("Identifiant du test (voir list_tests)");
-
-/** Refuse les adresses locales ou privées : le serveur ne doit pas servir de relais vers le réseau interne. */
-function isPublicHttpUrl(raw: string): boolean {
-  try {
-    const u = new URL(raw);
-    if (!["http:", "https:"].includes(u.protocol)) return false;
-    const h = u.hostname.toLowerCase();
-    if (h === "localhost" || h.endsWith(".local") || h === "[::1]") return false;
-    if (/^(127|10|0)\./.test(h) || /^192\.168\./.test(h) || /^169\.254\./.test(h) || /^172\.(1[6-9]|2\d|3[01])\./.test(h)) return false;
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 async function fetchImage(url: string): Promise<Uint8Array> {
   const res = await fetch(url, { signal: AbortSignal.timeout(20_000), redirect: "error" });
@@ -164,38 +151,43 @@ export function buildMcpServer(request?: Request): McpServer {
     {
       title: "Créer un test",
       description:
-        "Crée un test en brouillon à partir d'une maquette (adresse d'image publique PNG, JPEG ou WebP). Les bonnes réponses sont facultatives : le designer peut les dessiner ensuite dans l'interface.",
+        "Crée un test en brouillon à partir d'une maquette (image_url : PNG, JPEG ou WebP publics) ou d'une page web publique (page_url : le robot la capture au format choisi, relève ses éléments cliquables et audite son code). Les bonnes réponses sont facultatives : le designer peut les dessiner ensuite dans l'interface.",
       inputSchema: z.object({
         titre: z.string().min(1).max(80),
         mission: z.string().min(1).max(200).describe("Un objectif d'utilisateur, pas une action dans l'interface"),
         rappel: z.string().max(48).optional().describe("Rappel court affiché pendant le test"),
-        image_url: z.string().url().describe("Adresse publique de la capture d'écran à tester"),
+        image_url: z.string().url().optional().describe("Adresse publique d'une capture d'écran à tester"),
+        page_url: z.string().url().optional().describe("Adresse d'une page web publique à capturer"),
+        format: z.enum(["mobile", "desktop"]).default("mobile").describe("Format de la capture (page_url)"),
         bonnes_reponses: z.array(rect.extend({ nom: z.string().min(1).max(60) })).max(4).optional(),
       }),
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
     },
-    async ({ titre, mission, rappel, image_url, bonnes_reponses }) => {
-      if (!isPublicHttpUrl(image_url)) return fail("Adresse refusée : seules les adresses http(s) publiques sont acceptées.");
-      let bytes: Uint8Array;
+    async ({ titre, mission, rappel, image_url, page_url, format, bonnes_reponses }) => {
+      if (!image_url === !page_url) return fail("Donne soit image_url (une maquette), soit page_url (une page à capturer).");
+      const zones = (bonnes_reponses ?? []).map(({ nom, ...r }) => ({ ...r, label: nom }));
+      let patch: Parameters<typeof updateTest>[1];
+      let file: { name: string; bytes: Uint8Array };
       try {
-        bytes = await fetchImage(image_url);
+        if (page_url) {
+          const cap = await capturePage(page_url, format);
+          file = { name: `${newId()}.png`, bytes: cap.png };
+          patch = { imageSource: "url", imageW: cap.width, imageH: cap.height, format, sourceUrl: cap.finalUrl, pageElements: cap.elements, audit: cap.audit };
+        } else {
+          await assertPublicUrl(image_url!);
+          const bytes = await fetchImage(image_url!);
+          const info = imageInfo(bytes);
+          if (!info) return fail("Formats acceptés : PNG, JPEG ou WebP.");
+          file = { name: `${newId()}.${info.ext}`, bytes };
+          patch = { imageSource: "import", imageW: info.width, imageH: info.height, format: info.width > info.height ? "desktop" : "mobile" };
+        }
       } catch (e) {
         return fail(e instanceof Error ? e.message : String(e));
       }
-      const info = imageInfo(bytes);
-      if (!info) return fail("Formats acceptés : PNG, JPEG ou WebP.");
       const t = createTest({ title: titre, mission });
-      const name = `${t.id}-${newId()}.${info.ext}`;
-      await writeFile(path.join(UPLOAD_DIR, name), bytes);
-      updateTest(t.id, {
-        image: name,
-        imageSource: "import",
-        imageW: info.width,
-        imageH: info.height,
-        format: info.width > info.height ? "desktop" : "mobile",
-        missionShort: rappel ?? "",
-        correctZones: (bonnes_reponses ?? []).map(({ nom, ...r }) => ({ ...r, label: nom })),
-      });
+      const name = `${t.id}-${file.name}`;
+      await writeUpload(name, file.bytes);
+      updateTest(t.id, { ...patch, image: name, missionShort: rappel ?? "", correctZones: zones });
       return json({
         id: t.id,
         etape_suivante: bonnes_reponses?.length ? "Le designer peut maintenant parier (seal_bet avec SES chiffres)." : "Le designer doit dessiner la bonne réponse dans l'interface.",
@@ -415,6 +407,32 @@ export function buildMcpServer(request?: Request): McpServer {
       if (missing) return missing;
       if (!getTest(id)?.revealedAt) return fail("Le diagnostic n'existe qu'après la révélation.");
       return startDiagnostic(id) ? json({ lance: true, duree_estimee_secondes: 20 }) : fail("Il faut au moins une réponse humaine.");
+    },
+  );
+
+  server.registerTool(
+    "analyze_repo",
+    {
+      title: "Analyser un dépôt GitHub",
+      description:
+        "Lit un dépôt GitHub public (lecture seule, aucune copie gardée), repère les écrans, audite le code (accessibilité) et propose les missions de test les plus utiles. Pour créer un test, utilise ensuite create_test avec page_url (préproduction + écran).",
+      inputSchema: z.object({ repo: z.string().min(3).describe("github.com/propriétaire/dépôt") }),
+      annotations: { readOnlyHint: true, openWorldHint: true },
+    },
+    async ({ repo }) => {
+      try {
+        const a = await analyzeRepo(repo);
+        return json({
+          depot: a.repo,
+          framework: a.framework,
+          fichiers_lus: a.filesRead,
+          ecrans: a.routes.map((r) => r.path),
+          audit: a.issues.map((i) => ({ probleme: i.label, wcag: i.wcag, nombre: i.count, exemples: i.examples })),
+          propositions: a.proposals,
+        });
+      } catch (e) {
+        return fail(e instanceof Error ? e.message : String(e));
+      }
     },
   );
 
